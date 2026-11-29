@@ -17,6 +17,38 @@ using MUnique.OpenMU.Pathfinding;
 [TestFixture]
 public class GroundAreaSkillHitChanceTest
 {
+    /// <summary>Nearby players only join an untargeted area cast when PvP area hits are enabled.</summary>
+    /// <param name="areaHitsPlayer">Whether the operator allows PvP area hits.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task AreaCastHonorsPlayerHitSettingAsync(bool areaHitsPlayer)
+    {
+        var context = GameContextTestHelper.CreateGameContext();
+        context.Configuration.AreaSkillHitsPlayer = areaHitsPlayer;
+        var player = await PlayerTestHelper.CreatePlayerAsync(context).ConfigureAwait(false);
+        var victim = await PlayerTestHelper.CreatePlayerAsync(context).ConfigureAwait(false);
+
+        var skill = new MUnique.OpenMU.Persistence.BasicModel.Skill
+        {
+            SkillType = SkillType.AreaSkillAutomaticHits,
+            Range = 6,
+            AreaSkillSettings = new AreaSkillSettings { UseTargetAreaFilter = true, TargetAreaDiameter = 3 },
+        };
+        var targets = AreaSkillAttackAction.GetTargets(player, victim.Position, skill, 0, ushort.MaxValue).ToList();
+        Assert.That(targets.Contains(victim), Is.EqualTo(areaHitsPlayer));
+    }
+
+    /// <summary>Enabling area hits does not enable combat on a normal map of a non-PvP server.</summary>
+    [Test]
+    public async Task NonPvpServerRejectsPlayerDamageAsync()
+    {
+        var context = GameContextTestHelper.CreateGameContext();
+        context.Configuration.AreaSkillHitsPlayer = true;
+        var player = await PlayerTestHelper.CreatePlayerAsync(context).ConfigureAwait(false);
+        var victim = await PlayerTestHelper.CreatePlayerAsync(context).ConfigureAwait(false);
+        Assert.That(await victim.AttackByAsync(player, null, false).ConfigureAwait(false), Is.Null);
+    }
+
     /// <summary>All overlapping and adjacent monsters are selected, while distant monsters stay untouched.</summary>
     [Test]
     public async Task FlameSelectsEveryMonsterInsideItsImpactAsync()

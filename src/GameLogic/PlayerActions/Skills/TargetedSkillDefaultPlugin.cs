@@ -206,7 +206,7 @@ public class TargetedSkillDefaultPlugin : TargetedSkillPluginBase
                     player.CurrentMap?
                         .GetAttackablesInRange(player.Position, skill.Range)
                         .Where(a => a != player)
-                        .Where(a => player.GameContext.Configuration.AreaSkillHitsPlayer || a is NonPlayerCharacter)
+                        .Where(a => player.GameContext.Configuration.AreaSkillHitsPlayer || a is not Player)
                         .Where(a => !a.IsAtSafezone())
                         .Where(a => filterPlugin.IsTargetWithinBounds(player, a, player.Position, rotationToTarget))
                         .ToList();
@@ -223,12 +223,8 @@ public class TargetedSkillDefaultPlugin : TargetedSkillPluginBase
             else if (skill.ImplicitTargetRange > 0)
             {
                 var targetsOfTarget = targetedTarget.CurrentMap?.GetAttackablesInRange(targetedTarget.Position, skill.ImplicitTargetRange) ?? Enumerable.Empty<IAttackable>();
-                if (!player.GameContext.Configuration.AreaSkillHitsPlayer && targetedTarget is Monster)
-                {
-                    return targetsOfTarget.OfType<Monster>();
-                }
-
-                return targetsOfTarget;
+                return targetsOfTarget.Where(target => target != player
+                    && (target == targetedTarget || target is not Player || player.GameContext.Configuration.AreaSkillHitsPlayer));
             }
             else
             {

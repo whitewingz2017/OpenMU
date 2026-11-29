@@ -68,6 +68,8 @@ combat bonuses. Static badges are 10% smaller, while GIF badges display at
 When another player kills you, look for a letter from **System** in your
 mailbox naming the killer. **PvP death mail** is enabled independently of
 Rank Titles. Self deaths, wild monsters and server bots do not send letters.
+The notice goes to the character that died. Each letter keeps its place in the
+mailbox when other letters are deleted, so new notices remain visible.
 Repeated player kills, including duel kills, count toward the weekly standings.
 The PK penalty remains separate from these statistics.
 

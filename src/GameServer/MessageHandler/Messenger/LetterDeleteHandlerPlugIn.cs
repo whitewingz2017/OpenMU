@@ -39,9 +39,8 @@ internal class LetterDeleteHandlerPlugIn : IPacketHandlerPlugIn
 
         LetterDeleteRequest message = packet;
         var letterIndex = message.LetterIndex;
-        if (letterIndex < player.SelectedCharacter?.Letters.Count)
+        if (player.SelectedCharacter is { } character && player.Mailbox.Find(character, letterIndex) is { } letter)
         {
-            var letter = player.SelectedCharacter!.Letters[letterIndex];
             await this._deleteAction.DeleteLetterAsync(player, letter).ConfigureAwait(false);
         }
     }

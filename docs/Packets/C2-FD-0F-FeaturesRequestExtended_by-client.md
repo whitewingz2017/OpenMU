@@ -2,11 +2,11 @@
 
 ## Is sent when
 
-The custom client asks which of its features the server has active (0), when the character enters the game and from time to time.
+The custom client asks which features are active. On character entry it can also request configured item names by appending the first item type to include as a two-byte little-endian cursor in Data.
 
 ## Causes the following actions on the server side
 
-The server answers with the matching RequestId.
+The server answers with the matching RequestId and, when requested, a page of item names.
 
 ## Structure
 

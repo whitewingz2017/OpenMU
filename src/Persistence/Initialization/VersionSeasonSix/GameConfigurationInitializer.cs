@@ -48,6 +48,7 @@ public class GameConfigurationInitializer : GameConfigurationInitializerBase
     public override void Initialize()
     {
         base.Initialize();
+        this.GameConfiguration.AreaSkillHitsPlayer = true;
 
         foreach (var accessories in ExcellentDropGroups.Ensure(this.Context, this.GameConfiguration))
         {

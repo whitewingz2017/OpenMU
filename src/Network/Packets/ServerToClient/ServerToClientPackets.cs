@@ -43542,7 +43542,7 @@ public readonly struct ItemBonusesResponseExtended
 
 /// <summary>
 /// Is sent by the server when: A features request was processed.
-/// Causes reaction on client side: The client hides the menu entries and buttons of the inactive features: UTF-8 JSON with RequestId and Features, each feature's name with true when its plugin is active.
+/// Causes reaction on client side: The client reads UTF-8 JSON with RequestId, Features and ItemAttributesRevision. If present, ItemNames holds Names keyed by item type and Next, the cursor for the next page or zero for the last page.
 /// </summary>
 public readonly struct FeaturesResponseExtended
 {

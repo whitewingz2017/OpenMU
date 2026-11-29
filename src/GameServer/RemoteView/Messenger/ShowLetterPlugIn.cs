@@ -31,20 +31,20 @@ public class ShowLetterPlugIn : IShowLetterPlugIn
     public async ValueTask ShowLetterAsync(LetterBody letter)
     {
         var connection = this._player.Connection;
-        if (connection is null || this._player.SelectedCharacter is null)
+        if (connection is null || this._player.SelectedCharacter is not { } character || letter.Header is not { } header
+            || this._player.Mailbox.IndexOf(character, header.Id) is not { } letterIndex)
         {
             return;
         }
 
         var appearanceSerializer = this._player.AppearanceSerializer;
-        var letterIndex = this._player.SelectedCharacter.Letters.IndexOf(letter.Header!);
         int Write()
         {
             var size = OpenLetterRef.GetRequiredSize(letter.Message);
             var span = connection.Output.GetSpan(size)[..size];
             var result = new OpenLetterRef(span)
             {
-                LetterIndex = (ushort)letterIndex,
+                LetterIndex = letterIndex,
                 MessageSize = (ushort)Encoding.UTF8.GetByteCount(letter.Message),
                 Animation = letter.Animation,
                 Rotation = letter.Rotation,

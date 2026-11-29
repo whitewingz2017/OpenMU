@@ -19735,8 +19735,8 @@ public readonly struct ItemBonusesRequestExtended
 
 
 /// <summary>
-/// Is sent by the client when: The custom client asks which of its features the server has active (0), when the character enters the game and from time to time.
-/// Causes reaction on server side: The server answers with the matching RequestId.
+/// Is sent by the client when: The custom client asks which features are active. On character entry it can also request configured item names by appending the first item type to include as a two-byte little-endian cursor in Data.
+/// Causes reaction on server side: The server answers with the matching RequestId and, when requested, a page of item names.
 /// </summary>
 public readonly struct FeaturesRequestExtended
 {

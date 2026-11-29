@@ -17,6 +17,26 @@ using MUnique.OpenMU.Persistence.InMemory;
 [TestFixture]
 internal class AreaSkillSettingsUpdateTest
 {
+    /// <summary>Fresh and upgraded Season 6 installations enable the shared PvP area hit setting.</summary>
+    [Test]
+    public async Task EnablesPvpAreaSkillsAsync()
+    {
+        var (context, configuration) = await CreateSeason6ConfigurationAsync().ConfigureAwait(false);
+        using var _ = context;
+        Assert.That(configuration.AreaSkillHitsPlayer, Is.True);
+        foreach (var number in new[] { SkillNumber.AquaBeam, SkillNumber.Flame, SkillNumber.Twister, SkillNumber.EvilSpirit, SkillNumber.MultiShot })
+        {
+            Assert.That(configuration.Skills.Single(skill => skill.Number == (short)number).SkillType, Is.EqualTo(SkillType.AreaSkillAutomaticHits));
+        }
+
+        configuration.AreaSkillHitsPlayer = false;
+        var update = new EnablePvpAreaSkillsUpdatePlugIn();
+        Assert.That(update.IsMandatory, Is.False);
+        await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
+        await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
+        Assert.That(configuration.AreaSkillHitsPlayer, Is.True);
+    }
+
     /// <summary>Fresh installations use the four-projectile Multi Shot spread.</summary>
     [Test]
     public async Task FreshMultiShotUsesFourProjectilesAsync()

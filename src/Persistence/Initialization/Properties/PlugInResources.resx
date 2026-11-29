@@ -395,4 +395,10 @@
   <data name="FieldMonsterSpawnsUpdatePlugInBase_Description" xml:space="preserve"><value>Removes the monster spawns which are defined twice: 254 in Dungeon, which therefore had twice the intended monsters, and 2 in Lost Tower. Other spawns are kept.</value></data>
   <data name="FieldMonsterSpawnsUpdatePlugInSeason6_Name" xml:space="preserve"><value>Season 6 monster spawns of Devias, Noria and Elvenland</value></data>
   <data name="FieldMonsterSpawnsUpdatePlugInSeason6_Description" xml:space="preserve"><value>Replaces the monster spawns of Devias, Noria and Elvenland, which are spread over quarters of the map, with the Season 6 layout of smaller areas and single spots. It adds the spiders to Noria and Elvenland. Customized spawns of the field monsters of these maps are overwritten. Also removes the duplicate monster spawns of Dungeon (254) and Lost Tower (2).</value></data>
+  <data name="EnablePvpAreaSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Enable PvP area skills</value>
+  </data>
+  <data name="EnablePvpAreaSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>Allows area skills to hit eligible players where PvP is permitted.</value>
+  </data>
 </root>

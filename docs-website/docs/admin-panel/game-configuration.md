@@ -116,6 +116,13 @@ Item definitions with their requirements, level tables, possible options, socket
 and the classes which may equip them. Items use a dedicated editor with a
 graphical representation instead of the plain generic form.
 
+To rename an item in the game, open its definition and edit the default
+**Name**. For example, change armor `8:44` to **Goku (Super Saiyan)**.
+After the game server loads the saved configuration, players on updated
+TwinMU clients see the name when they next enter the game. The rename
+applies to every copy of that item and keeps its existing options and level.
+Items with level-specific names continue to use their client naming rules.
+
 ## Item options, option types and item sets
 
 The game configuration menu provides separate entries for these lists:
@@ -243,6 +250,12 @@ and jumps directly to the edit page of a result. It is usually much faster than
 walking the tree — if you know an item, monster or skill by name, search for it.
 
 ## Monster detection and ground skills
+
+On an existing Season 6 installation, enable **Area Skill Hits Player** in
+**Game configuration → General**, or apply the **Enable PvP area skills**
+configuration update. This allows Aqua Beam, Flame, Twister (Tornado), Evil
+Spirit, and other area skills to hit eligible players. PvP server settings and
+safe zones still apply. Fresh Season 6 configurations enable this option.
 
 A monster's `ViewRange` limits acquisition of new targets, including player summons. Seeing a player in the observation list does not extend detection beyond that range. Existing target retention uses the same configured range; no global aggro distance override is needed.
 

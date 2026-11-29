@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameServer.MessageHandler.Cosmetics;
 
+using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Cosmetics;
@@ -72,7 +73,9 @@ internal sealed class CosmeticArmorHandlerPlugIn : IPacketHandlerPlugIn
             && packet.Span[4] == FeaturesRequestExtended.SubCode)
         {
             FeaturesRequestExtended featuresRequest = packet;
-            await this._features.ExecuteAsync(player, featuresRequest.RequestId).ConfigureAwait(false);
+            var data = packet.Span[featuresHeaderSize..];
+            int? itemNameStart = data.Length == sizeof(ushort) ? BinaryPrimitives.ReadUInt16LittleEndian(data) : null;
+            await this._features.ExecuteAsync(player, featuresRequest.RequestId, itemNameStart).ConfigureAwait(false);
             return;
         }
 

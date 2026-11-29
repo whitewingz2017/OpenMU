@@ -10,12 +10,14 @@ using System.Globalization;
 using System.Threading;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.CastleSiege;
 using MUnique.OpenMU.GameLogic.GuildWar;
 using MUnique.OpenMU.GameLogic.MiniGames;
 using MUnique.OpenMU.GameLogic.MuHelper;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Pet;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
+using MUnique.OpenMU.GameLogic.PlayerActions.Messenger;
 using MUnique.OpenMU.GameLogic.PlayerActions.Skills;
 using MUnique.OpenMU.GameLogic.PlayerActions.Trade;
 using MUnique.OpenMU.GameLogic.PlugIns;
@@ -279,6 +281,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// Gets the selected character.
     /// </summary>
     public Character? SelectedCharacter => this._selectedCharacter;
+
+    /// <summary>Gets the selected character's session mailbox.</summary>
+    public PlayerMailbox Mailbox { get; } = new();
 
     /// <summary>
     /// Gets or sets the pose of the currently selected character.
@@ -742,10 +747,12 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             this.DuelRoom = null;
 
             this._selectedCharacter = null;
+            this.Mailbox.Reset();
         }
         else
         {
             this._selectedCharacter = character;
+            this.Mailbox.Reset();
             await this.OnPlayerEnteredWorldAsync().ConfigureAwait(false);
             await this.PlayerEnteredWorld.SafeInvokeAsync(this).ConfigureAwait(false);
 
@@ -789,13 +796,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
 
         if (this.IsAttackBlockedBySafezone(attacker)
-            || this.IsAttackPreventedByPlugIns(attacker))
-        {
-            return null;
-        }
-
-        if (!this.GameContext.PvpEnabled && this.CurrentMap?.Definition.BattleZone == null &&
-            this.CurrentMiniGame?.AllowPlayerKilling is false)
+            || this.IsAttackPreventedByPlugIns(attacker)
+            || !this.IsPlayerCombatAllowed(attacker))
         {
             return null;
         }
@@ -2118,6 +2120,32 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// </summary>
     /// <param name="attacker">The attacker.</param>
     /// <returns><c>true</c>, if the attack is prevented; otherwise, <c>false</c>.</returns>
+    private bool IsPlayerCombatAllowed(IAttacker attacker)
+    {
+        if (this.GameContext.PvpEnabled
+            || attacker.GetControllingPlayer() is not { } player || player == this
+            || this.CurrentMap?.Definition.BattleZone is not null
+            || this.CurrentMiniGame?.AllowPlayerKilling is true)
+        {
+            return true;
+        }
+
+        if (this.DuelRoom is { State: DuelState.DuelStarted } duel && duel.IsDuelist(this) && duel.IsDuelist(player))
+        {
+            return true;
+        }
+
+        if (this.GuildWarContext is { } war && player.GuildWarContext is { } opponent
+            && war.Score == opponent.Score && war.Team != opponent.Team)
+        {
+            return true;
+        }
+
+        return this.CurrentMap is { } map && ReferenceEquals(map, player.CurrentMap)
+            && CastleSiegeContextResolver.GetContext(this) is { IsEventRunning: true } siege
+            && siege.Configuration.CastleSiegeMapDefinition?.Number == map.Definition.Number;
+    }
+
     private bool IsAttackPreventedByPlugIns(IAttacker attacker)
     {
         if ((attacker as Player ?? (attacker as IPlayerSurrogate)?.Owner ?? (attacker as NPC.Monster)?.SummonedBy) is not { } attackerPlayer

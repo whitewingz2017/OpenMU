@@ -32,11 +32,12 @@ public class InitializeMessengerPlugIn : IInitializeMessengerPlugIn
     public async ValueTask InitializeMessengerAsync(MessengerInitializationData data, int maxLetters)
     {
         var connection = this._player.Connection;
-        if (connection is null || this._player.SelectedCharacter is null)
+        if (connection is null || this._player.SelectedCharacter is not { } character)
         {
             return;
         }
 
+        var letters = this._player.Mailbox.List(character);
         int Write()
         {
             var friendList = data.Friends;
@@ -45,7 +46,7 @@ public class InitializeMessengerPlugIn : IInitializeMessengerPlugIn
             var message = new MessengerInitializationRef(span)
             {
                 FriendCount = (byte)friendList.Count,
-                LetterCount = (byte)this._player.SelectedCharacter.Letters.Count,
+                LetterCount = (byte)Math.Min(letters.Count, byte.MaxValue),
                 MaximumLetterCount = (byte)maxLetters,
             };
 
@@ -68,10 +69,9 @@ public class InitializeMessengerPlugIn : IInitializeMessengerPlugIn
             await this._player.InvokeViewPlugInAsync<IShowFriendRequestPlugIn>(p => p.ShowFriendRequestAsync(requesterName)).ConfigureAwait(false);
         }
 
-        var letters = this._player.SelectedCharacter.Letters;
-        for (ushort l = 0; l < letters.Count; l++)
+        foreach (var (index, letter) in letters)
         {
-            await this._player.InvokeViewPlugInAsync<IAddToLetterListPlugIn>(p => p.AddToLetterListAsync(letters[l], l, false)).ConfigureAwait(false);
+            await this._player.InvokeViewPlugInAsync<IAddToLetterListPlugIn>(p => p.AddToLetterListAsync(letter, index, false)).ConfigureAwait(false);
         }
     }
 }

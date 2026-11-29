@@ -271,7 +271,7 @@ public sealed class GameServer : IGameServer, IDisposable, IAsyncDisposable, IGa
             return;
         }
 
-        if (player.SelectedCharacter?.Letters.Contains(letter) ?? true)
+        if (player.SelectedCharacter is not { } character || player.Mailbox.IndexOf(character, letter.Id) is not null)
         {
             // We already know this letter, so we do nothing.
             // This usually never happens, but who knows...
@@ -289,14 +289,10 @@ public sealed class GameServer : IGameServer, IDisposable, IAsyncDisposable, IGa
             return;
         }
 
-        var letterIndex = player.SelectedCharacter.Letters.IndexOf(loadedLetter);
-        if (letterIndex < 0)
+        if (ReferenceEquals(player.SelectedCharacter, character) && player.Mailbox.Add(character, loadedLetter) is { } letterIndex)
         {
-            letterIndex = player.SelectedCharacter!.Letters.Count;
-            player.SelectedCharacter.Letters.Add(loadedLetter);
+            await player.InvokeViewPlugInAsync<IAddToLetterListPlugIn>(p => p.AddToLetterListAsync(letter, letterIndex, true)).ConfigureAwait(false);
         }
-
-        await player.InvokeViewPlugInAsync<IAddToLetterListPlugIn>(p => p.AddToLetterListAsync(letter, (ushort)letterIndex, true)).ConfigureAwait(false);
     }
 
     /// <inheritdoc />

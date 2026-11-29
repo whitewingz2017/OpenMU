@@ -4,6 +4,8 @@
 
 namespace MUnique.OpenMU.GameLogic.Features;
 
+using System.Text.Json.Serialization;
+
 /// <summary>Which features of the custom client are active.</summary>
 public sealed class FeatureListAnswer
 {
@@ -18,4 +20,8 @@ public sealed class FeatureListAnswer
     /// when it changes, the client asks for the lines again.
     /// </summary>
     public int ItemAttributesRevision { get; set; }
+
+    /// <summary>Gets or sets the requested page of configured item names.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ItemNamePage? ItemNames { get; set; }
 }

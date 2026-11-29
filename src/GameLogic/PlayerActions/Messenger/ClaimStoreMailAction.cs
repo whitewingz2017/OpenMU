@@ -18,14 +18,14 @@ public sealed class ClaimStoreMailAction
     private static async ValueTask ClaimCoreAsync(Player player, ushort index)
     {
         if (player.SelectedCharacter is not { } character || player.Inventory is null
-            || index >= character.Letters.Count || player.PlayerState.CurrentState != PlayerState.EnteredWorld
+            || player.PlayerState.CurrentState != PlayerState.EnteredWorld
             || player.ShopStorage?.StoreOpen == true || player.OpenedNpc is not null
-            || player.TemporaryStorage?.Items.Any() == true || player.IsCashShopOpen)
+            || player.TemporaryStorage?.Items.Any() == true || player.IsCashShopOpen
+            || player.Mailbox.Find(character, index) is not { } header)
         {
             return;
         }
 
-        var header = character.Letters[index];
         var context = player.PersistenceContext;
         var body = await context.GetLetterBodyByHeaderIdAsync(header.Id).ConfigureAwait(false);
         if (body?.Attachment is not { } item)
