@@ -83,7 +83,8 @@ public sealed class DuelRoom : AsyncDisposable
     /// <param name="area">The duel area.</param>
     /// <param name="requester">The requester.</param>
     /// <param name="opponent">The opponent.</param>
-    public DuelRoom(DuelArea area, Player requester, Player opponent)
+    /// <param name="firstTo">The winning score, or null for the server default.</param>
+    public DuelRoom(DuelArea area, Player requester, Player opponent, int? firstTo = null)
     {
         this.Area = area;
         this.Index = area.Index;
@@ -91,7 +92,7 @@ public sealed class DuelRoom : AsyncDisposable
         this.Opponent = opponent;
         this.CreatedAt = DateTime.UtcNow;
 
-        this._maximumScore = requester.GameContext.Configuration.DuelConfiguration?.MaximumScore ?? 10;
+        this._maximumScore = firstTo ?? requester.GameContext.Configuration.DuelConfiguration?.MaximumScore ?? 10;
         this._maximumSpectators = requester.GameContext.Configuration.DuelConfiguration?.MaximumSpectatorsPerDuelRoom ?? 10;
     }
 
@@ -206,6 +207,9 @@ public sealed class DuelRoom : AsyncDisposable
 
     /// <summary>Gets or sets the terms of a WCoinC duel offered before acceptance.</summary>
     internal DuelWager? Wager { get; set; }
+
+    /// <summary>Gets the countdown for a private duel.</summary>
+    internal int PrivateCountdownSeconds { get; init; } = CombatCountdownSeconds;
 
     /// <summary>Gets or sets the public countdown presented on the invitation.</summary>
     internal int PublicCountdownSeconds { get; set; }
@@ -498,8 +502,10 @@ public sealed class DuelRoom : AsyncDisposable
             hasBet,
             this.CanSpectate(viewer),
             this.WinningScore,
+            this.Wager is { Currency: DuelBetCurrency.WCoinC } coins ? coins.Amount : 0,
+            hasBetting,
             this.Wager?.Amount ?? 0,
-            hasBetting);
+            this.Wager?.Currency);
 
     /// <summary>Checks whether the match has space and the player can enter as a spectator.</summary>
     /// <param name="viewer">The player requesting to spectate.</param>
@@ -602,11 +608,12 @@ public sealed class DuelRoom : AsyncDisposable
         var opponent = this.Opponent.Account?.GetId() ?? Guid.Empty;
         if (!this.AllowBetting || settings is null || requester == Guid.Empty || opponent == Guid.Empty || requester == opponent)
         {
-            return DateTime.UtcNow.AddSeconds(CombatCountdownSeconds);
+            return DateTime.UtcNow.AddSeconds(this.PrivateCountdownSeconds);
         }
 
         var deadline = DateTime.UtcNow.AddSeconds(this.PublicCountdownSeconds > 0 ? this.PublicCountdownSeconds : settings.BettingSeconds);
-        this.Betting = new DuelBetRoom(this, new DuelBetBook(requester, opponent, deadline, settings, this.Wager is not null));
+        this.Betting = new DuelBetRoom(this, new DuelBetBook(requester, opponent, deadline, settings,
+            this.Wager?.Currency == DuelBetCurrency.WCoinC));
         return deadline;
     }
 

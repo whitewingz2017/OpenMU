@@ -1190,7 +1190,7 @@ Claim the item from this letter.</value></data>
     <value>This duel wager offer is no longer available.</value>
   </data>
   <data name="DuelBetting_ConfirmWager" xml:space="preserve">
-    <value>Update your client to see and accept WCoinC duel wager terms.</value>
+    <value>Update your client to see and accept the duel wager terms.</value>
   </data>
   <data name="DuelBetting_WagerCannotFund" xml:space="preserve">
     <value>Both duelists need enough WCoinC to cover the wager.</value>
@@ -1203,6 +1203,9 @@ Claim the item from this letter.</value></data>
   </data>
   <data name="DuelBetting_CoinsCredited" xml:space="preserve">
     <value>Added {0} WCoinC from your duel payout or refund.</value>
+  </data>
+  <data name="DuelBetting_PayoutCredited" xml:space="preserve">
+    <value>Your duel payout or refund was credited.</value>
   </data>
   <data name="DuelBetting_ClaimedBalances" xml:space="preserve">
     <value>Your available duel payouts and refunds were credited.</value>

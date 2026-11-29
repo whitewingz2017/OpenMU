@@ -28,8 +28,8 @@ public class DuelActions
     /// <param name="player">The player which sends the request.</param>
     /// <param name="target">The target player which receives the request.</param>
     /// <param name="allowBetting">Whether the challenger opted into public betting.</param>
-    /// <param name="wagerAmount">The proposed stake per fighter in WCoinC.</param>
-    public async ValueTask HandleDuelRequestAsync(Player player, Player target, bool allowBetting = false, int wagerAmount = 0)
+    /// <param name="terms">The challenger's proposed rules and optional stake.</param>
+    public async ValueTask HandleDuelRequestAsync(Player player, Player target, bool allowBetting = false, DuelChallengeTerms? terms = null)
     {
         ArgumentNullException.ThrowIfNull(player);
         ArgumentNullException.ThrowIfNull(target);
@@ -51,7 +51,7 @@ public class DuelActions
             return;
         }
 
-        if (await player.GameContext.DuelRoomManager.GetFreeDuelRoomAsync(player, target, allowBetting: allowBetting, wagerAmount: wagerAmount).ConfigureAwait(false) is not { } duelRoom)
+        if (await player.GameContext.DuelRoomManager.GetFreeDuelRoomAsync(player, target, allowBetting: allowBetting, terms: terms).ConfigureAwait(false) is not { } duelRoom)
         {
             await player.InvokeViewPlugInAsync<IShowDuelRequestResultPlugIn>(p => p.ShowDuelRequestResultAsync(DuelStartResult.FailedByNoFreeRoom, target)).ConfigureAwait(false);
             return;
@@ -63,10 +63,12 @@ public class DuelActions
             player.Name,
             player.SelectedCharacter?.CharacterClass?.Number,
             publicDuel,
-            publicDuel ? duelRoom.PublicCountdownSeconds : DuelRoom.CombatCountdownSeconds,
+            publicDuel ? duelRoom.PublicCountdownSeconds : duelRoom.PrivateCountdownSeconds,
             duelRoom.WinningScore,
             duelRoom.Wager?.OfferId,
-            wagerAmount);
+            duelRoom.Wager is { Currency: DuelBetCurrency.WCoinC } coins ? coins.Amount : 0,
+            duelRoom.Wager?.Amount ?? 0,
+            duelRoom.Wager?.Currency);
         await target.InvokeViewPlugInAsync<IDuelBettingView>(view => view.ShowInvitationAsync(settings)).ConfigureAwait(false);
         await target.InvokeViewPlugInAsync<IShowDuelRequestPlugIn>(p => p.ShowDuelRequestAsync(player)).ConfigureAwait(false);
     }

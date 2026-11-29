@@ -7,10 +7,11 @@ namespace MUnique.OpenMU.GameLogic.DuelBetting;
 using System.Threading;
 using MUnique.OpenMU.Persistence;
 
-/// <summary>The accepted terms and escrow of the two fighters' equal WCoinC stakes.</summary>
+/// <summary>The accepted terms and escrow of the two fighters' equal stakes.</summary>
 /// <param name="amount">The agreed stake per fighter.</param>
 /// <param name="settings">The betting settings used to offer the wager.</param>
-internal sealed class DuelWager(int amount, DuelBettingSettings settings)
+/// <param name="currency">The currency both fighters stake.</param>
+internal sealed class DuelWager(int amount, DuelBettingSettings settings, DuelBetCurrency currency = DuelBetCurrency.WCoinC)
 {
     /// <summary>Time for which an escrow remains active without renewal.</summary>
     internal static readonly TimeSpan LeaseDuration = TimeSpan.FromMinutes(2);
@@ -20,8 +21,11 @@ internal sealed class DuelWager(int amount, DuelBettingSettings settings)
     /// <summary>Gets the unique identifier that the opponent must acknowledge.</summary>
     internal Guid OfferId { get; } = Guid.NewGuid();
 
-    /// <summary>Gets the WCoinC stake per fighter.</summary>
+    /// <summary>Gets the stake per fighter.</summary>
     internal int Amount { get; } = amount;
+
+    /// <summary>Gets the currency both fighters stake.</summary>
+    internal DuelBetCurrency Currency { get; } = currency;
 
     /// <summary>Gets the betting settings used to offer the wager.</summary>
     internal DuelBettingSettings Settings { get; } = settings;
@@ -49,8 +53,8 @@ internal sealed class DuelWager(int amount, DuelBettingSettings settings)
 
         DuelBetTicket[] stakes =
         [
-            new(Guid.NewGuid(), first, DuelBetCurrency.WCoinC, DuelBetSide.Requester, this.Amount),
-            new(Guid.NewGuid(), second, DuelBetCurrency.WCoinC, DuelBetSide.Opponent, this.Amount),
+            new(Guid.NewGuid(), first, this.Currency, DuelBetSide.Requester, this.Amount),
+            new(Guid.NewGuid(), second, this.Currency, DuelBetSide.Opponent, this.Amount),
         ];
         var leaseUntil = DateTime.UtcNow.Add(LeaseDuration);
 
@@ -65,7 +69,7 @@ internal sealed class DuelWager(int amount, DuelBettingSettings settings)
 
         if (escrowId == Guid.Empty)
         {
-            return DuelBetRejection.NotEnoughWCoins;
+            return this.Currency == DuelBetCurrency.WCoinC ? DuelBetRejection.NotEnoughWCoins : DuelBetRejection.NotEnoughJewels;
         }
 
         this.Stakes = stakes;

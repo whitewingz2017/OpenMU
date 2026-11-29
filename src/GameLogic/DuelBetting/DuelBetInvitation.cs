@@ -11,5 +11,8 @@ namespace MUnique.OpenMU.GameLogic.DuelBetting;
 /// <param name="Seconds">The countdown before combat.</param>
 /// <param name="FirstTo">The score that wins the duel.</param>
 /// <param name="OfferId">The identity required to consent to a wager.</param>
-/// <param name="Wager">The WCoinC stake per fighter.</param>
-public sealed record DuelBetInvitation(string Requester, byte? RequesterClass, bool Public, int Seconds, int FirstTo, Guid? OfferId = null, int Wager = 0);
+/// <param name="Wager">The WCoinC stake per fighter, for clients which only support WCoinC wagers.</param>
+/// <param name="Stake">The stake per fighter in the selected currency.</param>
+/// <param name="StakeCurrency">The selected currency when a stake is required.</param>
+public sealed record DuelBetInvitation(string Requester, byte? RequesterClass, bool Public, int Seconds, int FirstTo,
+    Guid? OfferId = null, int Wager = 0, int Stake = 0, DuelBetCurrency? StakeCurrency = null);

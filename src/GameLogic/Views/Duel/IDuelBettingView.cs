@@ -20,8 +20,9 @@ public interface IDuelBettingView : IViewPlugIn
     /// <param name="wagerMinimum">The smallest allowed WCoinC wager.</param>
     /// <param name="wagerMaximum">The largest allowed WCoinC wager.</param>
     /// <param name="setupStatus">Explains why wagers are unavailable.</param>
+    /// <param name="jewelLimits">The enabled jewel currencies and their stake ranges.</param>
     /// <returns>The asynchronous completion.</returns>
-    ValueTask ShowAsync(uint requestId, bool enabled, string status, IReadOnlyList<DuelBetBoardEntry> duels, int publicSeconds = 0, int privateSeconds = 0, int firstTo = 0, int wagerMinimum = 0, int wagerMaximum = 0, string setupStatus = "");
+    ValueTask ShowAsync(uint requestId, bool enabled, string status, IReadOnlyList<DuelBetBoardEntry> duels, int publicSeconds = 0, int privateSeconds = 0, int firstTo = 0, int wagerMinimum = 0, int wagerMaximum = 0, string setupStatus = "", IReadOnlyDictionary<DuelBetCurrency, DuelBetLimit>? jewelLimits = null);
 
     /// <summary>Provides presentation details for the following standard invitation packet.</summary>
     /// <param name="invitation">The incoming challenge settings.</param>

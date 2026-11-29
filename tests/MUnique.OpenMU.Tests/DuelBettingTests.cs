@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.DuelBetting;
 using MUnique.OpenMU.GameLogic.Views;
@@ -387,8 +388,13 @@ public class DuelBettingTests
     }
 
     /// <summary>Only explicit acceptance can charge both fighters, and an unfinished match refunds them.</summary>
-    [Test]
-    public async Task WagerRequiresConsentAndBothBalancesAsync()
+    /// <param name="currency">The offered stake currency.</param>
+    /// <param name="bankKey">The Jewel Bank entry, or null for WCoinC.</param>
+    [TestCase(DuelBetCurrency.WCoinC, null)]
+    [TestCase(DuelBetCurrency.Bless, "7181:0")]
+    [TestCase(DuelBetCurrency.Soul, "7182:0")]
+    [TestCase(DuelBetCurrency.Life, "7184:0")]
+    public async Task WagerRequiresConsentAndBothBalancesAsync(DuelBetCurrency currency, string? bankKey)
     {
         var challenger = await CreateBettorAsync().ConfigureAwait(false);
         var context = (GameContext)challenger.GameContext;
@@ -406,35 +412,54 @@ public class DuelBettingTests
         context.DuelRoomManager = new(config.Object);
         context.FeaturePlugIns.AddPlugIn(new DuelBettingFeaturePlugIn(), true);
 
-        challenger.Account!.WCoinC = 25;
-        opponent.Account!.WCoinC = 9;
+        var first = challenger.Account!;
+        var second = opponent.Account!;
+        SetStakeBalance(first, bankKey, 25);
+        SetStakeBalance(second, bankKey, 9);
         await challenger.AddObserverAsync(opponent).ConfigureAwait(false);
         var actions = new DuelBettingActions();
-        var challenge = JsonSerializer.SerializeToUtf8Bytes(new { TargetId = opponent.Id, TargetName = opponent.Name, Amount = 10 });
+        foreach (var (firstTo, seconds) in new[] { (0, 60), (11, 60), (3, 15), (3, 121) })
+        {
+            var invalid = JsonSerializer.SerializeToUtf8Bytes(new { TargetId = opponent.Id, TargetName = opponent.Name, FirstTo = firstTo, Seconds = seconds });
+            await actions.ExecuteAsync(challenger, 0, (byte)DuelBetOperation.Challenge, invalid).ConfigureAwait(false);
+            Assert.That(challenger.DuelRoom, Is.Null);
+        }
+
+        var challenge = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            TargetId = opponent.Id, TargetName = opponent.Name, Amount = 10,
+            Currency = currency, Public = true, FirstTo = 3, Seconds = 60,
+        });
         await actions.ExecuteAsync(challenger, 0, (byte)DuelBetOperation.Challenge, challenge).ConfigureAwait(false);
         var room = challenger.DuelRoom!;
         var wager = room.Wager!;
         Assert.That(wager.Amount, Is.EqualTo(10));
+        Assert.That(wager.Currency, Is.EqualTo(currency));
+        Assert.That(room.WinningScore, Is.EqualTo(3));
+        Assert.That(room.PublicCountdownSeconds, Is.EqualTo(60));
+        var board = room.CreateBoardEntry(challenger, []);
+        Assert.That(board.Stake, Is.EqualTo(10));
+        Assert.That(board.StakeCurrency, Is.EqualTo(currency));
         var reply = JsonSerializer.SerializeToUtf8Bytes(new { wager.OfferId, Accepted = true });
         await new DuelStartResponseHandlerPlugIn().HandlePacketAsync(opponent, CreateDuelReply(challenger, true, true)).ConfigureAwait(false);
         await actions.ExecuteAsync(challenger, 0, (byte)DuelBetOperation.RespondToWager, reply).ConfigureAwait(false);
         Assert.That(room.State, Is.EqualTo(DuelState.DuelRequested));
-        Assert.That(challenger.Account.WCoinC, Is.EqualTo(25));
+        Assert.That(StakeBalance(first, bankKey), Is.EqualTo(25));
         await actions.ExecuteAsync(opponent, 0, (byte)DuelBetOperation.RespondToWager, reply).ConfigureAwait(false);
         Assert.That(room.State, Is.EqualTo(DuelState.DuelStartFailed));
-        Assert.That(challenger.Account.WCoinC, Is.EqualTo(25));
-        Assert.That(opponent.Account.WCoinC, Is.EqualTo(9));
+        Assert.That(StakeBalance(first, bankKey), Is.EqualTo(25));
+        Assert.That(StakeBalance(second, bankKey), Is.EqualTo(9));
 
         await actions.ExecuteAsync(challenger, 0, (byte)DuelBetOperation.Challenge, challenge).ConfigureAwait(false);
         room = challenger.DuelRoom!;
         await actions.ExecuteAsync(opponent, 0, (byte)DuelBetOperation.RespondToWager, reply).ConfigureAwait(false);
         Assert.That(room.State, Is.EqualTo(DuelState.DuelRequested));
-        opponent.Account.WCoinC = 30;
+        SetStakeBalance(second, bankKey, 30);
         reply = JsonSerializer.SerializeToUtf8Bytes(new { room.Wager!.OfferId, Accepted = true });
         await actions.ExecuteAsync(opponent, 0, (byte)DuelBetOperation.RespondToWager, reply).ConfigureAwait(false);
         Assert.That(room.State, Is.EqualTo(DuelState.DuelAccepted));
-        Assert.That(challenger.Account.WCoinC, Is.EqualTo(15));
-        Assert.That(opponent.Account.WCoinC, Is.EqualTo(20));
+        Assert.That(StakeBalance(first, bankKey), Is.EqualTo(15));
+        Assert.That(StakeBalance(second, bankKey), Is.EqualTo(20));
         await room.CancelDuelAsync().ConfigureAwait(false);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         while (opponent.DuelRoom is not null)
@@ -444,8 +469,8 @@ public class DuelBettingTests
 
         Assert.That(await DuelBetWallet.ClaimAsync(challenger).ConfigureAwait(false), Is.EqualTo(10));
         Assert.That(await DuelBetWallet.ClaimAsync(opponent).ConfigureAwait(false), Is.EqualTo(10));
-        Assert.That(challenger.Account.WCoinC, Is.EqualTo(25));
-        Assert.That(opponent.Account.WCoinC, Is.EqualTo(30));
+        Assert.That(StakeBalance(first, bankKey), Is.EqualTo(25));
+        Assert.That(StakeBalance(second, bankKey), Is.EqualTo(30));
     }
 
     /// <summary>The fighter takes both stakes. A correct spectator pick pays double, including in a one-sided market.</summary>
@@ -492,6 +517,28 @@ public class DuelBettingTests
         Assert.That(other.Account!.WCoinC, Is.EqualTo(15));
         Assert.That(correct.Account!.WCoinC, Is.EqualTo(40));
         Assert.That(incorrect.Account!.WCoinC, Is.EqualTo(opposingBet ? 25 : 30));
+    }
+
+    /// <summary>The winner receives both jewel stakes in their bank without moving WCoinC.</summary>
+    [Test]
+    public async Task JewelWinnerTakesBothStakesAsync()
+    {
+        var winner = await CreateBettorAsync().ConfigureAwait(false);
+        var other = await CreateBettorAsync(winner.GameContext).ConfigureAwait(false);
+        const string LifeBankKey = "7184:0";
+        SetStakeBalance(winner.Account!, LifeBankKey, 20);
+        SetStakeBalance(other.Account!, LifeBankKey, 50);
+        var settings = new DuelBettingSettings();
+        var wager = new DuelWager(10, settings, DuelBetCurrency.Life);
+        var room = new DuelRoom(new(), winner, other) { Wager = wager };
+        Assert.That(await wager.FundAsync(winner, other).ConfigureAwait(false), Is.EqualTo(DuelBetRejection.None));
+        await room.SettleBetsAsync(DuelBetSide.Requester, creditOnline: false).ConfigureAwait(false);
+        Assert.That(await DuelBetWallet.ClaimAsync(winner).ConfigureAwait(false), Is.EqualTo(20));
+        Assert.That(await DuelBetWallet.ClaimAsync(other).ConfigureAwait(false), Is.Zero);
+        Assert.That(StakeBalance(winner.Account!, LifeBankKey), Is.EqualTo(30));
+        Assert.That(StakeBalance(other.Account!, LifeBankKey), Is.EqualTo(40));
+        Assert.That(winner.Account!.WCoinC, Is.Zero);
+        Assert.That(other.Account!.WCoinC, Is.Zero);
     }
 
     /// <summary>After an abandoned match lease expires, the stake can be recovered from a new session.</summary>
@@ -542,18 +589,35 @@ public class DuelBettingTests
     {
         var (player, output) = CastleSiegeRemoteViewTestHelper.CreatePlayer();
         var id = Guid.NewGuid();
-        await new DuelBettingView(player).ShowInvitationAsync(new("Alice", 4, true, 30, 10, id, 15)).ConfigureAwait(false);
+        await new DuelBettingView(player).ShowInvitationAsync(new("Alice", 4, true, 120, 7, id, Stake: 15, StakeCurrency: DuelBetCurrency.Life)).ConfigureAwait(false);
         var data = output.ToArray();
         Assert.That(data[3..5], Is.EqualTo(new byte[] { 0xFD, 0x10 }));
         using var json = JsonDocument.Parse(data.AsMemory(5));
         var offer = json.RootElement.GetProperty("Invitation");
         Assert.That(offer.GetProperty("Requester").GetString(), Is.EqualTo("Alice"));
         Assert.That(offer.GetProperty("Public").GetBoolean(), Is.True);
-        Assert.That(offer.GetProperty("Seconds").GetInt32(), Is.EqualTo(30));
-        Assert.That(offer.GetProperty("FirstTo").GetInt32(), Is.EqualTo(10));
+        Assert.That(offer.GetProperty("Seconds").GetInt32(), Is.EqualTo(120));
+        Assert.That(offer.GetProperty("FirstTo").GetInt32(), Is.EqualTo(7));
         Assert.That(offer.GetProperty("OfferId").GetGuid(), Is.EqualTo(id));
-        Assert.That(offer.GetProperty("Wager").GetInt32(), Is.EqualTo(15));
+        Assert.That(offer.GetProperty("Wager").GetInt32(), Is.Zero);
+        Assert.That(offer.GetProperty("Stake").GetInt32(), Is.EqualTo(15));
+        Assert.That(offer.GetProperty("StakeCurrency").GetInt32(), Is.EqualTo((int)DuelBetCurrency.Life));
     }
+
+    private static void SetStakeBalance(Account account, string? bankKey, int amount)
+    {
+        if (bankKey is null)
+        {
+            account.WCoinC = amount;
+        }
+        else
+        {
+            account.JewelBankBalances = JsonSerializer.Serialize(new Dictionary<string, int> { [bankKey] = amount });
+        }
+    }
+
+    private static int StakeBalance(Account account, string? bankKey)
+        => bankKey is null ? account.WCoinC : JsonSerializer.Deserialize<Dictionary<string, int>>(account.JewelBankBalances)![bankKey];
 
     private static byte[] CreateDuelReply(Player requester, bool windowsClient, bool accepted)
     {

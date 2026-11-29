@@ -75,10 +75,9 @@ internal static class DuelBetWallet
             return null;
         }
 
-        var amount = tickets[0].Amount;
-        var firstBalance = first.WCoinC;
-        var secondBalance = second.WCoinC;
-        if (firstBalance < amount || secondBalance < amount)
+        var firstDebit = PrepareWagerDebit(first, tickets[0]);
+        var secondDebit = PrepareWagerDebit(second, tickets[1]);
+        if (firstDebit is null || secondDebit is null)
         {
             return Guid.Empty;
         }
@@ -93,8 +92,8 @@ internal static class DuelBetWallet
         var saved = false;
         try
         {
-            first.WCoinC = firstBalance - amount;
-            second.WCoinC = secondBalance - amount;
+            firstDebit.Apply();
+            secondDebit.Apply();
             saved = await context.SaveChangesAsync().ConfigureAwait(false);
             return saved ? escrow.GetId() : null;
         }
@@ -102,10 +101,41 @@ internal static class DuelBetWallet
         {
             if (!saved)
             {
-                first.WCoinC = firstBalance;
-                second.WCoinC = secondBalance;
+                firstDebit.Restore();
+                secondDebit.Restore();
             }
         }
+    }
+
+    /// <summary>Checks the fighter's balance before offering a challenge.</summary>
+    /// <param name="account">The fighter's account.</param>
+    /// <param name="currency">The offered currency.</param>
+    /// <param name="amount">The offered stake.</param>
+    /// <returns>Whether the stake is affordable.</returns>
+    internal static bool HasBalance(Account account, DuelBetCurrency currency, int amount)
+        => (currency == DuelBetCurrency.WCoinC
+            ? account.WCoinC
+            : ReadBalances(account).GetValueOrDefault(BankKey(currency))) >= amount;
+
+    private static WagerDebit? PrepareWagerDebit(Account account, DuelBetTicket ticket)
+    {
+        var coins = account.WCoinC;
+        var bank = account.JewelBankBalances;
+        if (ticket.Currency == DuelBetCurrency.WCoinC)
+        {
+            return coins < ticket.Amount ? null : new(account, coins, bank, coins - ticket.Amount, bank);
+        }
+
+        var balances = ReadBalances(account);
+        var key = BankKey(ticket.Currency);
+        var balance = balances.GetValueOrDefault(key);
+        if (balance < ticket.Amount)
+        {
+            return null;
+        }
+
+        balances[key] = balance - ticket.Amount;
+        return new(account, coins, bank, coins, JsonSerializer.Serialize(balances));
     }
 
     /// <summary>Renews a live lease or replaces escrowed stakes with resolved payouts.</summary>
@@ -188,7 +218,10 @@ internal static class DuelBetWallet
                     ? ClaimAsync(player, id) : ValueTask.FromResult(0L)).ConfigureAwait(false);
                 if (credited > 0)
                 {
-                    await player.ShowLocalizedBlueMessageAsync("DuelBetting_CoinsCredited", credited).ConfigureAwait(false);
+                    var creditedJewels = payouts.Any(payout => payout.Amount > 0 && payout.Ticket.AccountId == account
+                        && payout.Ticket.Currency != DuelBetCurrency.WCoinC);
+                    await player.ShowLocalizedBlueMessageAsync(
+                        creditedJewels ? "DuelBetting_PayoutCredited" : "DuelBetting_CoinsCredited", credited).ConfigureAwait(false);
                 }
             }
             catch (Exception ex)
@@ -302,4 +335,19 @@ internal static class DuelBetWallet
 
     private static IPlayerContext CreateContext(IGameContext context)
         => context.PersistenceContextProvider.CreateNewPlayerContext(context.Configuration);
+
+    private sealed record WagerDebit(Account Account, int Coins, string Bank, int NewCoins, string NewBank)
+    {
+        internal void Apply()
+        {
+            this.Account.WCoinC = this.NewCoins;
+            this.Account.JewelBankBalances = this.NewBank;
+        }
+
+        internal void Restore()
+        {
+            this.Account.WCoinC = this.Coins;
+            this.Account.JewelBankBalances = this.Bank;
+        }
+    }
 }

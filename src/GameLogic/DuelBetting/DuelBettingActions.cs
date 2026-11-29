@@ -52,7 +52,8 @@ public sealed class DuelBettingActions
             firstTo,
             settings?.WCoinLimit.Minimum ?? 0,
             settings?.WCoinLimit.Maximum ?? 0,
-            setupStatus)).ConfigureAwait(false);
+            setupStatus,
+            settings?.Limits)).ConfigureAwait(false);
     }
 
     private static async ValueTask<string> RunAsync(Player player, Guid accountId, DuelBetOperation operation, ReadOnlyMemory<byte> data, DuelBettingSettings? settings)
@@ -70,9 +71,7 @@ public sealed class DuelBettingActions
                 case DuelBetOperation.Place:
                     return await PlaceAsync(player, accountId, JsonSerializer.Deserialize<DuelBetRequest>(data.Span)).ConfigureAwait(false);
                 case DuelBetOperation.Challenge:
-                    return settings is not null
-                        ? await ChallengeAsync(player, JsonSerializer.Deserialize<DuelBetRequest>(data.Span), settings).ConfigureAwait(false)
-                        : player.GetLocalizedMessage("DuelBetting_Disabled");
+                    return await ChallengeAsync(player, JsonSerializer.Deserialize<DuelBetRequest>(data.Span), settings).ConfigureAwait(false);
                 case DuelBetOperation.RespondToWager:
                     return await RespondToWagerAsync(player, JsonSerializer.Deserialize<DuelBetRequest>(data.Span)).ConfigureAwait(false);
                 default:
@@ -90,7 +89,7 @@ public sealed class DuelBettingActions
         }
     }
 
-    private static async ValueTask<string> ChallengeAsync(Player player, DuelBetRequest? request, DuelBettingSettings settings)
+    private static async ValueTask<string> ChallengeAsync(Player player, DuelBetRequest? request, DuelBettingSettings? settings)
     {
         if (request?.TargetName is not { Length: > 0 } name
             || await player.GetObservingPlayerWithIdAsync(request.TargetId).ConfigureAwait(false) is not { } target
@@ -99,20 +98,30 @@ public sealed class DuelBettingActions
             return player.GetLocalizedMessage("DuelBetting_Invalid");
         }
 
-        if (request.Amount != 0)
+        var publicDuel = request.Public ?? true;
+        var terms = new DuelChallengeTerms(request.FirstTo, request.Seconds, request.Amount, request.Currency ?? DuelBetCurrency.WCoinC);
+        if (!terms.HasValidRules || (!publicDuel && terms.Amount != 0))
         {
-            if (request.Amount < settings.WCoinLimit.Minimum || request.Amount > settings.WCoinLimit.Maximum)
-            {
-                return player.GetLocalizedMessage("DuelBetting_InvalidAmount");
-            }
-
-            if (player.Account!.WCoinC < request.Amount)
-            {
-                return player.GetLocalizedMessage("DuelBetting_NotEnoughWCoins");
-            }
+            return player.GetLocalizedMessage("DuelBetting_Invalid");
         }
 
-        await Duels.HandleDuelRequestAsync(player, target, allowBetting: true, wagerAmount: request.Amount).ConfigureAwait(false);
+        if (publicDuel && settings is null)
+        {
+            return player.GetLocalizedMessage("DuelBetting_Disabled");
+        }
+
+        if (terms.Amount != 0 && settings?.AllowsWager(terms.Currency, terms.Amount) != true)
+        {
+            return player.GetLocalizedMessage("DuelBetting_InvalidAmount");
+        }
+
+        if (terms.Amount > 0 && !DuelBetWallet.HasBalance(player.Account!, terms.Currency, terms.Amount))
+        {
+            var reason = terms.Currency == DuelBetCurrency.WCoinC ? DuelBetRejection.NotEnoughWCoins : DuelBetRejection.NotEnoughJewels;
+            return player.GetLocalizedMessage($"DuelBetting_{reason}");
+        }
+
+        await Duels.HandleDuelRequestAsync(player, target, allowBetting: publicDuel, terms: terms).ConfigureAwait(false);
         return string.Empty;
     }
 

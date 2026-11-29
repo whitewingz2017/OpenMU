@@ -40,12 +40,19 @@ public class DuelRoomManager
     /// <param name="player2">The second player.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <param name="allowBetting">Whether the challenger elected public betting.</param>
-    /// <param name="wagerAmount">The WCoinC stake proposed for each fighter.</param>
+    /// <param name="terms">The challenger's rules and optional stake.</param>
     /// <returns>A <see cref="ValueTask"/> with a free <see cref="DuelRoom"/>.</returns>
-    public async ValueTask<DuelRoom?> GetFreeDuelRoomAsync(Player player1, Player player2, CancellationToken cancellationToken = default, bool allowBetting = false, int wagerAmount = 0)
+    public async ValueTask<DuelRoom?> GetFreeDuelRoomAsync(Player player1, Player player2, CancellationToken cancellationToken = default, bool allowBetting = false, DuelChallengeTerms? terms = null)
     {
         using var l = await this._lock.LockAsync(cancellationToken).ConfigureAwait(false);
         if (player1.DuelRoom is not null || player2.DuelRoom is not null)
+        {
+            return null;
+        }
+
+        var settings = allowBetting ? DuelBettingFeaturePlugIn.GetSettings(player1.GameContext) : null;
+        if (terms is { HasValidRules: false }
+            || (terms is { Amount: not 0 } stake && settings?.AllowsWager(stake.Currency, stake.Amount) != true))
         {
             return null;
         }
@@ -56,19 +63,18 @@ public class DuelRoomManager
             {
                 var area = this._configuration.DuelAreas.First(a => a.Index == i);
 
-                var room = new DuelRoom(area, player1, player2) { State = DuelState.DuelRequested, AllowBetting = allowBetting };
-                var settings = allowBetting ? DuelBettingFeaturePlugIn.GetSettings(player1.GameContext) : null;
-                if (wagerAmount > 0)
+                var room = new DuelRoom(area, player1, player2, terms?.FirstTo)
                 {
-                    if (settings is null || wagerAmount < settings.WCoinLimit.Minimum || wagerAmount > settings.WCoinLimit.Maximum)
-                    {
-                        return null;
-                    }
-
-                    room.Wager = new(wagerAmount, settings);
+                    State = DuelState.DuelRequested,
+                    AllowBetting = allowBetting,
+                    PublicCountdownSeconds = settings is null ? 0 : terms?.Seconds ?? settings.BettingSeconds,
+                    PrivateCountdownSeconds = terms?.Seconds ?? DuelRoom.CombatCountdownSeconds,
+                };
+                if (terms is { Amount: > 0 } wager && settings is not null)
+                {
+                    room.Wager = new(wager.Amount, settings, wager.Currency);
                 }
 
-                room.PublicCountdownSeconds = settings?.BettingSeconds ?? 0;
                 this._duelRooms[i] = room;
                 player1.DuelRoom = room;
                 player2.DuelRoom = room;

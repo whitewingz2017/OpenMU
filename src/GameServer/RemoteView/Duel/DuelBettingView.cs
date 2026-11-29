@@ -21,8 +21,22 @@ using MUnique.OpenMU.PlugIns;
 public sealed class DuelBettingView(RemotePlayer player) : IDuelBettingView
 {
     /// <inheritdoc />
-    public ValueTask ShowAsync(uint requestId, bool enabled, string status, IReadOnlyList<DuelBetBoardEntry> duels, int publicSeconds = 0, int privateSeconds = 0, int firstTo = 0, int wagerMinimum = 0, int wagerMaximum = 0, string setupStatus = "")
-        => this.SendAsync(new { RequestId = requestId, Enabled = enabled, Status = status, Duels = duels, PublicSeconds = publicSeconds, PrivateSeconds = privateSeconds, FirstTo = firstTo, WagerMinimum = wagerMinimum, WagerMaximum = wagerMaximum, SetupStatus = setupStatus });
+    public ValueTask ShowAsync(uint requestId, bool enabled, string status, IReadOnlyList<DuelBetBoardEntry> duels, int publicSeconds = 0, int privateSeconds = 0, int firstTo = 0, int wagerMinimum = 0, int wagerMaximum = 0, string setupStatus = "", IReadOnlyDictionary<DuelBetCurrency, DuelBetLimit>? jewelLimits = null)
+        => this.SendAsync(new
+        {
+            RequestId = requestId,
+            Enabled = enabled,
+            Status = status,
+            Duels = duels,
+            PublicSeconds = publicSeconds,
+            PrivateSeconds = privateSeconds,
+            FirstTo = firstTo,
+            WagerMinimum = wagerMinimum,
+            WagerMaximum = wagerMaximum,
+            SetupStatus = setupStatus,
+            CustomRules = true,
+            JewelLimits = jewelLimits?.Select(entry => new { Currency = entry.Key, entry.Value.Minimum, Maximum = Math.Min(entry.Value.Maximum, int.MaxValue / 2) }).ToArray(),
+        });
 
     /// <inheritdoc />
     public ValueTask ShowInvitationAsync(DuelBetInvitation invitation) => this.SendAsync(new { Invitation = invitation });

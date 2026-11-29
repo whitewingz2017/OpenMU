@@ -43,4 +43,18 @@ public sealed class DuelBettingSettings
             && this.Limits is { Count: > 0 } && this.Limits.All(pair => Enum.IsDefined(pair.Key) && pair.Key != DuelBetCurrency.WCoinC
                 && pair.Value is { } limit && Validator.TryValidateObject(limit, new ValidationContext(limit), null, true)
                 && limit.Minimum <= limit.Maximum && limit.Maximum <= this.MaximumPool);
+
+    /// <summary>Gets the stake limit for a currency enabled on this channel.</summary>
+    /// <param name="currency">The proposed currency.</param>
+    /// <returns>The currency's limit, if enabled.</returns>
+    internal DuelBetLimit? GetLimit(DuelBetCurrency currency)
+        => currency == DuelBetCurrency.WCoinC ? this.WCoinLimit : this.Limits.GetValueOrDefault(currency);
+
+    /// <summary>Checks that each stake fits the configured range and the combined pot fits a payout.</summary>
+    /// <param name="currency">The proposed currency.</param>
+    /// <param name="amount">The stake per fighter.</param>
+    /// <returns>Whether the wager is supported.</returns>
+    internal bool AllowsWager(DuelBetCurrency currency, int amount)
+        => this.GetLimit(currency) is { } limit && amount >= limit.Minimum
+            && amount <= Math.Min(limit.Maximum, int.MaxValue / 2);
 }

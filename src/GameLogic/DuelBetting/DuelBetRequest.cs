@@ -22,6 +22,15 @@ internal sealed class DuelBetRequest
     /// <summary>Gets the amount staked.</summary>
     public int Amount { get; init; }
 
+    /// <summary>Gets whether spectators may place bets. Legacy challenge requests default to public.</summary>
+    public bool? Public { get; init; }
+
+    /// <summary>Gets the proposed winning score.</summary>
+    public int? FirstTo { get; init; }
+
+    /// <summary>Gets the proposed countdown before combat.</summary>
+    public int? Seconds { get; init; }
+
     /// <summary>Gets the observed player identity for the challenge.</summary>
     public ushort TargetId { get; init; }
 
