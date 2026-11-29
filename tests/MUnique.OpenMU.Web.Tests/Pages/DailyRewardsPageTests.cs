@@ -71,6 +71,13 @@ public class DailyRewardsPageTests
         page.Find(".daily-package button.btn-outline-primary").Click();
         page.Find("#daily-item-picker").Change("6145");
         Assert.That(page.Find(".daily-package").TextContent, Does.Contain(helm.Name.ValueInNeutralLanguage).And.Contain(wings.Name.ValueInNeutralLanguage));
+        for (var index = 2; index < 15; index++)
+        {
+            page.Find(".daily-package button.btn-outline-primary").Click();
+            page.Find("#daily-item-picker").Change("6145");
+        }
+
+        Assert.That(page.Find(".daily-package button.btn-outline-primary").HasAttribute("disabled"), Is.True);
 
         page.Find("#daily-add-package").Click();
         page.Find("#daily-new-package").Input("agi elf");
@@ -92,7 +99,7 @@ public class DailyRewardsPageTests
         Assert.That(saved.ChooseOneItem, Is.True);
         var choices = saved.GetChoices();
         Assert.That(choices, Has.Length.EqualTo(3));
-        Assert.That(choices[0].Select(item => item.Item), Is.EqualTo(new[] { helm, wings }));
+        Assert.That(choices[0].Select(item => item.Item), Is.EqualTo(Enumerable.Repeat(wings, 14).Prepend(helm)));
         Assert.That(choices[0].Select(item => item.PackageName), Is.All.EqualTo("Agi Elf"));
         Assert.That(choices[1].Select(item => item.Item), Is.EqualTo(new[] { mace, helm }));
         Assert.That(choices[1].Select(item => item.PackageName), Is.All.EqualTo("Energy Elf (Buffer)"));

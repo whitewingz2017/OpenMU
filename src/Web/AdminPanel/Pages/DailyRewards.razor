@@ -100,7 +100,7 @@
                                 }
                                 <button type="button" class="btn btn-sm btn-outline-primary"
                                         aria-label="@string.Format(Text("AddItemToPackage"), package)"
-                                        disabled="@(editing.ItemCount >= DailyRewardDay.MaximumConfiguredItems || choice.Length >= DailyRewardDay.MaximumItems)"
+                                        disabled="@(editing.ItemCount >= DailyRewardDay.MaximumConfiguredItems || choice.Length >= DailyRewardDay.MaximumPackageItems)"
                                         @onclick="() => this.AddItem(package, family)">@Text("AddItem")</button>
                             </div>
                         }

@@ -8,7 +8,6 @@ using System.IO;
 using System.IO.Pipelines;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
-using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameServer;
 using MUnique.OpenMU.GameServer.RemoteView;
@@ -16,6 +15,7 @@ using MUnique.OpenMU.Network;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
 using Nito.AsyncEx;
+using GameConfiguration = MUnique.OpenMU.Persistence.BasicModel.GameConfiguration;
 
 /// <summary>
 /// Creates remote players with an in-memory packet output for Castle Siege view tests.

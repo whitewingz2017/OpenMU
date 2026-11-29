@@ -66,14 +66,15 @@ The feature is disabled by default. In the admin panel, open
    **Add package** turns on **Let the player
    choose one item or package**. Add another package or use **Add standalone
    item** for a standalone choice. A class can see up to eight choices,
-   with up to eight items in each package. The editor accepts up to 56 item
+   with up to 15 items in each named package. The editor accepts up to 56 item
    entries per day. With choice disabled, the day grants one bundle of up to
    eight eligible items per class.
 7. Click **Save changes**. **Clear day** removes all rewards from that day.
    **Discard changes** reloads the saved rewards.
 
-Update the game client to see package names and contents in the reward window.
-Multi-item days require a client with support for daily reward offers.
+Multi-item days require a client with support for daily reward offers. Update
+Windows and Android clients before publishing packages with more than eight
+items so players can open the calendar and claim those packages.
 
 A red slot has no reward. Days 29 to 31 only appear in months which have
 them.

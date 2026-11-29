@@ -74,9 +74,12 @@ public sealed class DailyRewardView : IDailyRewardView
 
     private static object ProjectDay(DailyRewardDay day, int month, int today, bool includePreviewItems)
     {
-        var rows = day.ChooseOneItem ? day.GetChoices() : day.GetItems().Select(item => new[] { item }).ToArray();
+        // The sole eligible package is directly claimable. Keep it grouped if its pieces would exceed the bundle limit.
+        var showPackages = day.ChooseOneItem || day.ItemCount > DailyRewardDay.MaximumItems;
+        var rows = showPackages ? day.GetChoices() : day.GetItems().Select(item => new[] { item }).ToArray();
         var firstRow = rows.FirstOrDefault();
-        var includeRows = (includePreviewItems || day.Day == today) && day.RequiresOffer;
+        var includeContents = includePreviewItems || day.Day == today;
+        var includeRows = includeContents && rows.Length > 1;
         return new
         {
             day.Day,
@@ -86,8 +89,9 @@ public sealed class DailyRewardView : IDailyRewardView
             day.GoblinPoints,
             ItemCount = rows.Length,
             day.ChooseOneItem,
-            Item = firstRow is null ? null : ProjectItem(firstRow[0], day.ChooseOneItem ? firstRow[0].PackageName : null),
-            Items = includeRows ? rows.Select(row => ProjectItem(row[0], day.ChooseOneItem ? row[0].PackageName : null, row)).ToArray() : null,
+            Item = firstRow is null ? null : ProjectItem(firstRow[0], showPackages ? firstRow[0].PackageName : null,
+                rows.Length == 1 && includeContents ? firstRow : null),
+            Items = includeRows ? rows.Select(row => ProjectItem(row[0], showPackages ? row[0].PackageName : null, row)).ToArray() : null,
             OfferKey = day.Day == today && day.RequiresOffer ? day.GetOfferKey(month) : 0,
         };
     }

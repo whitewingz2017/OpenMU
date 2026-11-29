@@ -13,8 +13,11 @@ using MUnique.OpenMU.DataModel.Configuration;
 /// <summary>The daily login reward of one day of the month.</summary>
 public sealed class DailyRewardDay : DailyRewardItem
 {
-    /// <summary>The maximum number of visible choices or items in a single package.</summary>
+    /// <summary>The maximum number of visible choices or items in a regular bundle.</summary>
     public const int MaximumItems = 8;
+
+    /// <summary>The maximum number of items in a named package.</summary>
+    public const int MaximumPackageItems = 15;
 
     /// <summary>Limits the total number of entries in the calendar editor.</summary>
     public const int MaximumConfiguredItems = 56;
@@ -63,7 +66,8 @@ public sealed class DailyRewardDay : DailyRewardItem
     /// <summary>Gets a value indicating whether the values are within their limits.</summary>
     internal bool IsValid => this is { Day: >= 1 and <= DailyRewardCalendar.MaximumDays, Zen: >= 0, WCoinC: >= 0, WCoinP: >= 0, GoblinPoints: >= 0, Items: not null }
         && this.ItemCount <= MaximumConfiguredItems && (!this.ChooseOneItem || this.ItemCount > 0)
-        && this.HasValidOptions && this.Items.All(item => item is { Item: not null, HasValidOptions: true });
+        && this.HasValidOptions && this.Items.All(item => item is { Item: not null, HasValidOptions: true })
+        && (!this.ChooseOneItem || this.ItemCount <= MaximumPackageItems || this.GetChoices().All(choice => choice.Length <= MaximumPackageItems));
 
     private bool HasCurrency => this.Zen > 0 || this.WCoinC > 0 || this.WCoinP > 0 || this.GoblinPoints > 0;
 
@@ -162,7 +166,7 @@ public sealed class DailyRewardDay : DailyRewardItem
         }
 
         var choices = GroupChoices(items);
-        return choices.Length <= MaximumItems && choices.All(choice => choice.Length <= MaximumItems);
+        return choices.Length <= MaximumItems && choices.All(choice => choice.Length <= MaximumPackageItems);
     }
 
     private List<DailyRewardItem> GetAvailableItems(CharacterClass? family) => this.ChooseOneItem
