@@ -9,6 +9,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.CashShop;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.RankTitles;
 using MUnique.OpenMU.GameLogic.Views.CashShop;
 using MUnique.OpenMU.Interfaces;
@@ -94,25 +95,38 @@ public class CompetitiveRankTests
         Assert.That(second.SelectedCharacter.DuelWins, Is.EqualTo(2), "Weekly resets leave duel wins intact.");
     }
 
-    /// <summary>The durable mailbox letter names the actual killer, and self/monster deaths do not count.</summary>
-    [Test]
-    public async Task DeathMailAndScoreValidationAsync()
+    /// <summary>Combat sends one system letter independently of rank scores.</summary>
+    /// <param name="rankTitlesEnabled">Whether the Rank Titles feature is active.</param>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task DeathMailAndScoreValidationAsync(bool rankTitlesEnabled)
     {
-        var killer = await CreateAsync("Killer").ConfigureAwait(false);
-        var victim = await CreateAsync("Victim", killer.GameContext).ConfigureAwait(false);
-        var feature = killer.GameContext.FeaturePlugIns.GetPlugIn<RankTitleFeaturePlugIn>()!;
-        await feature.AttackableGotKilledAsync(victim, killer).ConfigureAwait(false);
+        var killer = await CreateAsync("Killer", rankTitlesEnabled: rankTitlesEnabled).ConfigureAwait(false);
+        var victim = await CreateAsync("Victim", killer.GameContext, rankTitlesEnabled).ConfigureAwait(false);
+        var manager = killer.GameContext.PlugInManager;
+        manager.RegisterPlugInAtPlugInPoint<IAttackableGotKilledPlugIn>(new PlayerDeathMailPlugIn());
+        if (killer.GameContext.FeaturePlugIns.GetPlugIn<RankTitleFeaturePlugIn>() is { } feature)
+        {
+            manager.RegisterPlugInAtPlugInPoint<IAttackableGotKilledPlugIn>(feature);
+        }
+        else
+        {
+            killer.SelectedCharacter!.CharacterStatus = CharacterStatus.GameMaster;
+        }
+
+        await victim.ReflectDamageAsync(killer, 10_000).ConfigureAwait(false);
         using var context = killer.GameContext.PersistenceContextProvider.CreateNewPlayerContext(killer.GameContext.Configuration);
         var body = (await context.GetAsync<LetterBody>().ConfigureAwait(false)).Single();
         Assert.That(body.Header!.ReceiverName, Is.EqualTo("Victim"));
-        Assert.That(body.Header.SenderName, Is.EqualTo("Killer"));
-        Assert.That(body.Message, Does.Contain("Killer"));
+        Assert.That(body.Header.SenderName, Is.EqualTo("System"));
+        Assert.That(body.Message, Is.EqualTo("You were killed by Killer."));
         Assert.That(body.Attachment, Is.Null);
-        await feature.AttackableGotKilledAsync(killer, killer).ConfigureAwait(false);
-        await feature.AttackableGotKilledAsync(victim, null).ConfigureAwait(false);
+        var killHook = manager.GetPlugInPoint<IAttackableGotKilledPlugIn>()!;
+        await killHook.AttackableGotKilledAsync(killer, killer).ConfigureAwait(false);
+        await killHook.AttackableGotKilledAsync(victim, null).ConfigureAwait(false);
         killer.Account!.IsBot = true;
-        await feature.AttackableGotKilledAsync(victim, killer).ConfigureAwait(false);
-        Assert.That(killer.SelectedCharacter!.WeeklyPlayerKills, Is.EqualTo(1));
+        await killHook.AttackableGotKilledAsync(victim, killer).ConfigureAwait(false);
+        Assert.That(killer.SelectedCharacter!.WeeklyPlayerKills, Is.EqualTo(rankTitlesEnabled ? 1 : 0));
         Assert.That(await context.GetAsync<LetterBody>().ConfigureAwait(false), Has.Count.EqualTo(1));
     }
 
@@ -140,11 +154,11 @@ public class CompetitiveRankTests
             Is.EqualTo(new DateTime(2026, 11, 8, 16, 0, 0, DateTimeKind.Utc)));
     }
 
-    private static async ValueTask<Player> CreateAsync(string name, IGameContext? game = null)
+    private static async ValueTask<Player> CreateAsync(string name, IGameContext? game = null, bool rankTitlesEnabled = true)
     {
         var player = game is null ? await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false)
             : await PlayerTestHelper.CreatePlayerAsync(game).ConfigureAwait(false);
-        if (player.GameContext.FeaturePlugIns.GetPlugIn<RankTitleFeaturePlugIn>() is null)
+        if (rankTitlesEnabled && player.GameContext.FeaturePlugIns.GetPlugIn<RankTitleFeaturePlugIn>() is null)
         {
             player.GameContext.FeaturePlugIns.AddPlugIn(new RankTitleFeaturePlugIn(), true);
         }

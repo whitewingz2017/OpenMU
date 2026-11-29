@@ -760,6 +760,17 @@ public static class AttackableExtensions
             ? Math.Clamp(1 - (defenseRate / attackRate), MinimumHitChance, 1)
             : MinimumHitChance;
 
+    /// <summary>Gets the player controlling the attacker, including a pet or summoned monster.</summary>
+    /// <param name="attacker">The attacker to attribute.</param>
+    /// <returns>The controlling player, if any.</returns>
+    internal static Player? GetControllingPlayer(this IAttacker? attacker) => attacker switch
+    {
+        Player player => player,
+        IPlayerSurrogate surrogate => surrogate.Owner,
+        Monster monster => monster.SummonedBy,
+        _ => null,
+    };
+
     private static bool IsInPublicDuelCountdown(Player? player)
         => player?.DuelRoom is { Betting: not null, State: DuelState.DuelAccepted } room && room.IsDuelist(player);
 

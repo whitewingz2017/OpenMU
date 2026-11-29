@@ -65,10 +65,11 @@ and VIP. **Unequip** hides all titles until another is equipped. Titles grant no
 combat bonuses. Static badges are 10% smaller, while GIF badges display at
 80 by 20 units with a two-unit upward offset in both clients.
 
-Player deaths caused by another player also send mailbox mail naming the killer.
-Self deaths and deaths to monsters do not send this mail or count toward
-Destroyer. Repeated player kills, including duel kills, count toward the weekly
-standings. The PK penalty remains separate from these statistics.
+When another player kills you, look for a letter from **System** in your
+mailbox naming the killer. **PvP death mail** is enabled independently of
+Rank Titles. Self deaths, wild monsters and server bots do not send letters.
+Repeated player kills, including duel kills, count toward the weekly standings.
+The PK penalty remains separate from these statistics.
 
 Deploy the updated server and apply the **RankTitles** database schema migration
 and **EarnedRankStandingsAndEquipmentDrops** through the normal server database

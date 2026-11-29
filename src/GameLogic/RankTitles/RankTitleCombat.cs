@@ -4,9 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.RankTitles;
 
-using MUnique.OpenMU.Interfaces;
-
-/// <summary>Persists competitive scores and sends a durable mailbox notification for player deaths.</summary>
+/// <summary>Persists competitive scores.</summary>
 internal static class RankTitleCombat
 {
     /// <summary>Resolves a player or the owner of a player-controlled attacker.</summary>
@@ -34,42 +32,6 @@ internal static class RankTitleCombat
     /// <summary>Saves one completed duel win.</summary>
     /// <param name="player">The winning player.</param>
     public static ValueTask RecordDuelWinAsync(Player player) => RecordScoreAsync(player, true);
-
-    /// <summary>Saves and forwards the victim's mailbox notification.</summary>
-    /// <param name="victim">The player receiving the notification.</param>
-    /// <param name="killer">The player named in the notification.</param>
-    public static async ValueTask SendDeathMailAsync(Player victim, Player killer)
-    {
-        try
-        {
-            using var context = victim.GameContext.PersistenceContextProvider.CreateNewPlayerContext(victim.GameContext.Configuration);
-            var header = context.CreateNew<LetterHeader>();
-            header.SenderName = killer.Name;
-            header.ReceiverName = victim.Name;
-            header.Subject = victim.GetLocalizedMessage("PlayerKilledMailSubject");
-            header.LetterDate = DateTime.UtcNow;
-            var body = context.CreateNew<LetterBody>();
-            body.Header = header;
-            body.Message = string.Format(victim.GetLocalizedMessage("PlayerKilledMailBody"), killer.Name);
-            body.SenderAppearance = context.CreateNew<AppearanceData>();
-            body.SenderAppearance.CharacterClass = killer.AppearanceData.CharacterClass;
-            if (!await context.CanSaveLetterAsync(header).ConfigureAwait(false)
-                || !await context.SaveChangesAsync().ConfigureAwait(false))
-            {
-                victim.Logger.LogError("Could not save the death notification for {Player}.", victim);
-                return;
-            }
-
-            if (victim.GameContext is IGameServerContext server)
-            {
-                await server.FriendServer.ForwardLetterAsync(header).ConfigureAwait(false);
-            }
-        }
-        catch (Exception exception)
-        {
-            victim.Logger.LogError(exception, "Saving or forwarding the death notification failed for {Player}.", victim);
-        }
-    }
 
     private static ValueTask RecordScoreAsync(Player player, bool duel) => player.RunPersistenceExclusiveAsync(async () =>
     {

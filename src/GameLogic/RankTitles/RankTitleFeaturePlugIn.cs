@@ -128,7 +128,6 @@ public sealed class RankTitleFeaturePlugIn : IFeaturePlugIn, IPlayerStateChanged
             && RankTitleCombat.Qualifies(player, victim) && Settings(player.GameContext) is not null)
         {
             await RankTitleCombat.RecordKillAsync(player).ConfigureAwait(false);
-            await RankTitleCombat.SendDeathMailAsync(victim, player).ConfigureAwait(false);
             await this.RefreshLeadersAsync(player.GameContext, true).ConfigureAwait(false);
             await this.BroadcastAsync(player.GameContext).ConfigureAwait(false);
         }

@@ -1845,4 +1845,6 @@
   <data name="KalimaTicketConsumeHandlerConfiguration_SpecialCharacterMinimumLevels_Name" xml:space="preserve">
     <value>Minimum levels of the Kalima levels for special characters</value>
   </data>
+  <data name="PlayerDeathMailPlugIn_Name" xml:space="preserve"><value>PvP death mail</value></data>
+  <data name="PlayerDeathMailPlugIn_Description" xml:space="preserve"><value>Sends a system letter naming the player responsible for a PvP death.</value></data>
 </root>

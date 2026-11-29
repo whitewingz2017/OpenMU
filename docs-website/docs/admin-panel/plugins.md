@@ -228,8 +228,9 @@ click **Activate** there. Each row is one boss: choose it from the monster list
 (e.g. *Kundun (275)*), enter the **WCoinC**, **WCoinP** and **Goblin Points**
 which the player who kills it gets, and untick **Enabled** to pause a boss
 without removing it. **Add boss** adds a row; **Save changes** stores the list,
-which requires a boss in every row and each boss only once. Only the killer gets the points, not the party;
-the player sees a message with the received points. With **Announce who killed
+which requires a boss in every row and each boss only once. The killer gets a
+private system chat message for each currency credited, such as *Obtained 5 WCoinC
+for defeating Kundun.* A summon earns the reward for its owner. With **Announce who killed
 the boss**, all players see a golden message like *Player has defeated Kundun!*
 A boss which isn't listed gives no points and isn't announced.
 

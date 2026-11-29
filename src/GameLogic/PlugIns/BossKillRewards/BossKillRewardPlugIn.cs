@@ -25,9 +25,6 @@ public sealed class BossKillRewardPlugIn : IAttackableGotKilledPlugIn, ISupportC
     /// <summary>The key of the announcement in the player messages.</summary>
     internal const string AnnouncementKey = "BossKillReward_Announcement";
 
-    /// <summary>The key of the message to the killer in the player messages.</summary>
-    internal const string RewardMessageKey = "BossKillReward_Received";
-
     /// <inheritdoc />
     public BossKillRewardConfiguration? Configuration { get; set; }
 
@@ -40,7 +37,7 @@ public sealed class BossKillRewardPlugIn : IAttackableGotKilledPlugIn, ISupportC
         if (killed is not AttackableNpcBase monster
             || killed.IsSummonedMonster
             || this.Configuration is not { } configuration
-            || (killer as Player ?? (killer as IPlayerSurrogate)?.Owner) is not { } player
+            || killer.GetControllingPlayer() is not { } player
             || configuration.Rewards.FirstOrDefault(r => r.Enabled && r.MonsterNumber == monster.Definition.Number) is not { } reward)
         {
             return;
@@ -56,18 +53,29 @@ public sealed class BossKillRewardPlugIn : IAttackableGotKilledPlugIn, ISupportC
             return;
         }
 
-        var granted = await player.RunPersistenceExclusiveAsync(() => GrantAsync(player, reward)).ConfigureAwait(false);
-        if (granted)
+        var (wCoinC, wCoinP, goblinPoints) = await player.RunPersistenceExclusiveAsync(() => GrantAsync(player, reward)).ConfigureAwait(false);
+        var bossName = monster.Definition.Designation.GetTranslation(player.Culture);
+        if (wCoinC > 0)
         {
-            await player.ShowLocalizedBlueMessageAsync(RewardMessageKey, reward.WCoinC, reward.WCoinP, reward.GoblinPoints, monster.Definition.Designation.ValueInNeutralLanguage).ConfigureAwait(false);
+            await player.ShowLocalizedBlueMessageAsync("BossKillReward_WCoinCReceived", wCoinC, bossName).ConfigureAwait(false);
+        }
+
+        if (wCoinP > 0)
+        {
+            await player.ShowLocalizedBlueMessageAsync("BossKillReward_WCoinPReceived", wCoinP, bossName).ConfigureAwait(false);
+        }
+
+        if (goblinPoints > 0)
+        {
+            await player.ShowLocalizedBlueMessageAsync("BossKillReward_GoblinPointsReceived", goblinPoints, bossName).ConfigureAwait(false);
         }
     }
 
-    private static async ValueTask<bool> GrantAsync(Player player, BossKillReward reward)
+    private static async ValueTask<(int WCoinC, int WCoinP, int GoblinPoints)> GrantAsync(Player player, BossKillReward reward)
     {
         if (player.Account is not { } account)
         {
-            return false;
+            return default;
         }
 
         await player.ApplyPendingCashShopCoinGrantsAsync().ConfigureAwait(false);
@@ -78,13 +86,19 @@ public sealed class BossKillRewardPlugIn : IAttackableGotKilledPlugIn, ISupportC
             account.WCoinC = Add(oldWCoinC, reward.WCoinC);
             account.WCoinP = Add(oldWCoinP, reward.WCoinP);
             account.GoblinPoints = Add(oldGoblinPoints, reward.GoblinPoints);
+            var granted = (account.WCoinC - oldWCoinC, account.WCoinP - oldWCoinP, account.GoblinPoints - oldGoblinPoints);
+            if (granted == default)
+            {
+                return default;
+            }
+
             committed = await player.SaveProgressAsync().ConfigureAwait(false);
-            return committed;
+            return committed ? granted : default;
         }
         catch (Exception exception)
         {
             player.Logger.LogError(exception, "Granting the boss kill reward failed for {Player}.", player);
-            return false;
+            return default;
         }
         finally
         {
