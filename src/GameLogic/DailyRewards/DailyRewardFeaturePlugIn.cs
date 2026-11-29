@@ -42,10 +42,13 @@ public sealed class DailyRewardFeaturePlugIn : IFeaturePlugIn, IPlayerStateChang
     /// <inheritdoc />
     public async ValueTask PlayerStateChangedAsync(Player player, State previousState, State currentState)
     {
-        if (currentState == PlayerState.EnteredWorld && player.Account is not null && Settings(player.GameContext) is not null)
+        if (previousState != PlayerState.CharacterSelection || currentState != PlayerState.EnteredWorld
+            || player.Account is null || Settings(player.GameContext) is null)
         {
-            // The client opens the calendar by itself when today's reward can still be claimed.
-            await player.InvokeViewPlugInAsync<IDailyRewardView>(view => view.ShowAsync(0, null)).ConfigureAwait(false);
+            return;
         }
+
+        // The client opens the calendar by itself when today's reward can still be claimed.
+        await player.InvokeViewPlugInAsync<IDailyRewardView>(view => view.ShowAsync(0, null)).ConfigureAwait(false);
     }
 }

@@ -11,6 +11,7 @@ using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.DailyRewards;
 using MUnique.OpenMU.GameLogic.PlugIns;
+using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameServer.RemoteView.Inventory;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
@@ -21,6 +22,26 @@ using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 public class DailyRewardTests
 {
     private static readonly DateTime Now = new(2026, 11, 14, 12, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>Only entering from character selection sends the automatic calendar.</summary>
+    [Test]
+    public async Task CalendarAutoOpensOnlyOnCharacterLoginAsync()
+    {
+        var (player, _, _) = await CreateAsync().ConfigureAwait(false);
+        var plugin = new DailyRewardFeaturePlugIn();
+        var view = Mock.Get(player.ViewPlugIns.GetPlugIn<IDailyRewardView>()!);
+
+        await plugin.PlayerStateChangedAsync(player, PlayerState.CharacterSelection, PlayerState.EnteredWorld).ConfigureAwait(false);
+        foreach (var state in new[] { PlayerState.Dead, PlayerState.ChangingMap, PlayerState.NpcDialogOpened, PlayerState.TradeOpened })
+        {
+            await plugin.PlayerStateChangedAsync(player, state, PlayerState.EnteredWorld).ConfigureAwait(false);
+        }
+
+        view.Verify(v => v.ShowAsync(0, null), Times.Once);
+
+        await plugin.PlayerStateChangedAsync(player, PlayerState.CharacterSelection, PlayerState.EnteredWorld).ConfigureAwait(false);
+        view.Verify(v => v.ShowAsync(0, null), Times.Exactly(2));
+    }
 
     /// <summary>Includes every preview item while issuing a claim offer for today's reward only.</summary>
     [Test]
