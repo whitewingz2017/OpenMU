@@ -13,10 +13,10 @@ using MUnique.OpenMU.DataModel.Configuration;
 /// <summary>The daily login reward of one day of the month.</summary>
 public sealed class DailyRewardDay : DailyRewardItem
 {
-    /// <summary>The largest number of items a single class family can see on a day.</summary>
+    /// <summary>The maximum number of visible choices or items in a single package.</summary>
     public const int MaximumItems = 8;
 
-    /// <summary>Allows eight items for each of the seven Season 6 class families in the calendar editor.</summary>
+    /// <summary>Limits the total number of entries in the calendar editor.</summary>
     public const int MaximumConfiguredItems = 56;
 
     /// <summary>Gets or sets the day of the month, from 1 to 31.</summary>
@@ -48,7 +48,7 @@ public sealed class DailyRewardDay : DailyRewardItem
     [MemberOfAggregate]
     public List<DailyRewardItem> Items { get; set; } = [];
 
-    /// <summary>Gets or sets a value indicating whether the player selects exactly one item.</summary>
+    /// <summary>Gets or sets a value indicating whether the player selects one item or package.</summary>
     public bool ChooseOneItem { get; set; }
 
     /// <summary>Gets a value indicating whether anything is granted on this day.</summary>
@@ -62,7 +62,7 @@ public sealed class DailyRewardDay : DailyRewardItem
 
     /// <summary>Gets a value indicating whether the values are within their limits.</summary>
     internal bool IsValid => this is { Day: >= 1 and <= DailyRewardCalendar.MaximumDays, Zen: >= 0, WCoinC: >= 0, WCoinP: >= 0, GoblinPoints: >= 0, Items: not null }
-        && this.ItemCount <= MaximumConfiguredItems && (!this.ChooseOneItem || this.ItemCount > 1)
+        && this.ItemCount <= MaximumConfiguredItems && (!this.ChooseOneItem || this.ItemCount > 0)
         && this.HasValidOptions && this.Items.All(item => item is { Item: not null, HasValidOptions: true });
 
     private bool HasCurrency => this.Zen > 0 || this.WCoinC > 0 || this.WCoinP > 0 || this.GoblinPoints > 0;
@@ -70,6 +70,10 @@ public sealed class DailyRewardDay : DailyRewardItem
     /// <summary>Gets all offered items in the order displayed by the client.</summary>
     /// <returns>The configured items.</returns>
     public IEnumerable<DailyRewardItem> GetItems() => this.Item is null ? this.Items : this.Items.Prepend(this);
+
+    /// <summary>Gets the selectable item lists in order of their first appearance.</summary>
+    /// <returns>One array per standalone item or named package.</returns>
+    public DailyRewardItem[][] GetChoices() => GroupChoices(this.GetItems());
 
     /// <summary>Projects this day into the offer the current character is able to claim.</summary>
     /// <param name="family">The base class of the selected character.</param>
@@ -81,20 +85,21 @@ public sealed class DailyRewardDay : DailyRewardItem
             return this.HasCurrency ? this : null;
         }
 
-        var items = this.GetItems().Where(item => item.IsAvailableTo(family)).ToList();
-        if (items.Count > MaximumItems || (items.Count == 0 && !this.HasCurrency))
+        var items = this.GetAvailableItems(family);
+        if (!FitsOffer(items, this.ChooseOneItem) || (items.Count == 0 && !this.HasCurrency))
         {
             return null;
         }
 
-        return items.Count == this.ItemCount ? this : new DailyRewardDay
+        var chooseOne = this.ChooseOneItem && GroupChoices(items).Length > 1;
+        return items.Count == this.ItemCount && chooseOne == this.ChooseOneItem ? this : new DailyRewardDay
         {
             Day = this.Day,
             Zen = this.Zen,
             WCoinC = this.WCoinC,
             WCoinP = this.WCoinP,
             GoblinPoints = this.GoblinPoints,
-            ChooseOneItem = this.ChooseOneItem && items.Count > 1,
+            ChooseOneItem = chooseOne,
             Items = items,
         };
     }
@@ -124,6 +129,7 @@ public sealed class DailyRewardDay : DailyRewardItem
                 entry.ItemLuck,
                 entry.ItemOption,
                 entry.ItemExcellentOptions,
+                Package = entry.PackageName?.Trim(),
             }),
         });
         var key = BinaryPrimitives.ReadUInt32LittleEndian(SHA256.HashData(data));
@@ -132,4 +138,34 @@ public sealed class DailyRewardDay : DailyRewardItem
 
     /// <inheritdoc />
     public override string ToString() => FormattableString.Invariant($"{this.Day}: {this.Item?.Name.ValueInNeutralLanguage ?? string.Empty} {this.Zen}");
+
+    internal bool FitsOfferForClass(CharacterClass? family) => FitsOffer(this.GetAvailableItems(family), this.ChooseOneItem);
+
+    private static DailyRewardItem[][] GroupChoices(IEnumerable<DailyRewardItem> items) => items
+        .Select((entry, index) => (entry, index))
+        .GroupBy(value => string.IsNullOrWhiteSpace(value.entry.PackageName)
+            ? (Name: string.Empty, Index: value.index)
+            : (Name: value.entry.PackageName.Trim().ToUpperInvariant(), Index: -1))
+        .Select(group => group.Select(value => value.entry).ToArray())
+        .ToArray();
+
+    private static bool FitsOffer(List<DailyRewardItem> items, bool chooseOne)
+    {
+        if (items.Count <= MaximumItems)
+        {
+            return true;
+        }
+
+        if (!chooseOne)
+        {
+            return false;
+        }
+
+        var choices = GroupChoices(items);
+        return choices.Length <= MaximumItems && choices.All(choice => choice.Length <= MaximumItems);
+    }
+
+    private List<DailyRewardItem> GetAvailableItems(CharacterClass? family) => this.ChooseOneItem
+        ? this.GetChoices().Where(choice => choice.All(item => item.IsAvailableTo(family))).SelectMany(choice => choice).ToList()
+        : this.GetItems().Where(item => item.IsAvailableTo(family)).ToList();
 }

@@ -67,23 +67,32 @@ public sealed class DailyRewardView : IDailyRewardView
             DaysInMonth = daysInMonth,
             ClaimedMask = this._player.Account is { } account ? DailyRewardCalendar.ClaimedDays(account, month) : 0,
             Days = (settings?.Days ?? []).Where(day => day.HasReward && day.Day <= daysInMonth)
-                .Select(day => day.ForClass(family)).OfType<DailyRewardDay>().OrderBy(day => day.Day).Select(day => new
-            {
-                day.Day,
-                day.Zen,
-                day.WCoinC,
-                day.WCoinP,
-                day.GoblinPoints,
-                day.ItemCount,
-                day.ChooseOneItem,
-                Item = day.GetItems().Select(ProjectItem).FirstOrDefault(),
-                Items = (includePreviewItems || day.Day == today) && day.RequiresOffer ? day.GetItems().Select(ProjectItem).ToArray() : null,
-                OfferKey = day.Day == today && day.RequiresOffer ? day.GetOfferKey(month) : 0,
-            }),
+                .Select(day => day.ForClass(family)).OfType<DailyRewardDay>().OrderBy(day => day.Day)
+                .Select(day => ProjectDay(day, month, today, includePreviewItems)),
         });
     }
 
-    private static object ProjectItem(DailyRewardItem entry)
+    private static object ProjectDay(DailyRewardDay day, int month, int today, bool includePreviewItems)
+    {
+        var rows = day.ChooseOneItem ? day.GetChoices() : day.GetItems().Select(item => new[] { item }).ToArray();
+        var firstRow = rows.FirstOrDefault();
+        var includeRows = (includePreviewItems || day.Day == today) && day.RequiresOffer;
+        return new
+        {
+            day.Day,
+            day.Zen,
+            day.WCoinC,
+            day.WCoinP,
+            day.GoblinPoints,
+            ItemCount = rows.Length,
+            day.ChooseOneItem,
+            Item = firstRow is null ? null : ProjectItem(firstRow[0], day.ChooseOneItem ? firstRow[0].PackageName : null),
+            Items = includeRows ? rows.Select(row => ProjectItem(row[0], day.ChooseOneItem ? row[0].PackageName : null, row)).ToArray() : null,
+            OfferKey = day.Day == today && day.RequiresOffer ? day.GetOfferKey(month) : 0,
+        };
+    }
+
+    private static object ProjectItem(DailyRewardItem entry, string? packageName, DailyRewardItem[]? contents = null)
     {
         var item = entry.Item!;
         var isStackable = item.Durability > 1 && item.ItemSlot is null;
@@ -100,6 +109,8 @@ public sealed class DailyRewardView : IDailyRewardView
             Option = entry.ItemOption,
             Excellent = entry.ItemExcellentOptions,
             DurationHours = entry.ItemDurationHours,
+            PackageName = string.IsNullOrWhiteSpace(packageName) ? null : packageName.Trim(),
+            PackageContents = string.IsNullOrWhiteSpace(packageName) ? null : contents?.Select(part => part.Item!.Name.ValueInNeutralLanguage).ToArray(),
         };
     }
 }

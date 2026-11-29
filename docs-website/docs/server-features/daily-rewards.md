@@ -18,10 +18,11 @@ Season 6 clients don't have this window.
 - Rewards are tracked per account: when one character claims the day's reward,
   the account's other characters can't claim it again that day.
 - Days follow the server's local time. A new day starts at the server's midnight.
-- The same day can offer different items to different class families. Each
-  character sees up to eight eligible items. Players receive every eligible
-  item in a bundle or one eligible item on a choice day. When only one item
-  matches, the player can claim it directly.
+- The same day can offer rewards to different class families. On a choice day,
+  the player selects one standalone item or one named package. A package counts
+  as one choice and grants all its items together. Characters see a package
+  only when they can receive every piece. A sole eligible reward can be claimed
+  directly.
 - Configured currency is available to every class. Zen and items go to the
   claiming character, while coins go to the account. A currency-only claim
   still uses the account's claim for that day.
@@ -51,18 +52,23 @@ The feature is disabled by default. In the admin panel, open
    classes across their full promotion chains. Select a family to narrow an
    item to that family. For example, on day 3 assign Silk Helm to Elf and
    Dragon Helm to Dark Knight. Muse Elf and High Elf see Silk Helm. Blade
-   Knight and Blade Master see Dragon Helm. To give complete sets, add each
-   piece to the same day and leave **Choose one** unchecked.
+   Knight and Blade Master see Dragon Helm.
 5. Set **Item duration (hours)** for each item. Enter `24` for one day or `0`
    for permanent. The timer starts on claim and continues offline. Timed items
    require the **Item expiration** plugin.
-6. Check **Let the player choose one item** if the day offers two or more
-   alternatives. Leave it unchecked to grant every item as a bundle.
+6. Click **Add package**, enter a name such as **Knight Starter Kit**, and pick
+   the first item. Use **Add item** inside that package to add the other armor
+   pieces, wings, a weapon or a pet. **Add package** turns on **Let the player
+   choose one item or package**. Add another package or use **Add standalone
+   item** for a standalone choice. A class can see up to eight choices,
+   with up to eight items in each package. The editor accepts up to 56 item
+   entries per day. With choice disabled, the day grants one bundle of up to
+   eight eligible items per class.
 7. Click **Save changes**. **Clear day** removes all rewards from that day.
    **Discard changes** reloads the saved rewards.
 
-Multi-item days require an updated client. Older clients can still claim
-single-item and currency-only days.
+Update the game client to see package names and contents in the reward window.
+Multi-item days require a client with support for daily reward offers.
 
 A red slot has no reward. Days 29 to 31 only appear in months which have
 them.

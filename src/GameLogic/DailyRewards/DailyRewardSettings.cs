@@ -50,10 +50,9 @@ public sealed class DailyRewardSettings : IValidatableObject
             return true;
         }
 
-        var families = CharacterClassFamily.Roots(configuration).ToArray();
+        var families = CharacterClassFamily.Roots(configuration).DefaultIfEmpty().ToArray();
         return this.Days.All(day => day.ItemCount <= DailyRewardDay.MaximumItems
-            || (families.Length > 0 && families.All(family =>
-                day.GetItems().Count(item => item.IsAvailableTo(family)) <= DailyRewardDay.MaximumItems)));
+            || families.All(day.FitsOfferForClass));
     }
 
     /// <inheritdoc />

@@ -10,6 +10,9 @@ using MUnique.OpenMU.DataModel.Configuration.Items;
 /// <summary>An item and its configured options and lifetime.</summary>
 public class DailyRewardItem
 {
+    /// <summary>The maximum length of a package name in the calendar editor.</summary>
+    public const int MaximumPackageNameLength = 48;
+
     /// <summary>The maximum item level of a reward item.</summary>
     internal const byte MaximumItemLevel = 15;
 
@@ -25,6 +28,10 @@ public class DailyRewardItem
     /// <summary>Gets or sets the item definition granted to the character.</summary>
     [Display(Name = nameof(DailyRewardResources.Item), ResourceType = typeof(DailyRewardResources))]
     public ItemDefinition? Item { get; set; }
+
+    /// <summary>Gets or sets the name shared by items offered as a single choice.</summary>
+    [StringLength(MaximumPackageNameLength)]
+    public string? PackageName { get; set; }
 
     /// <summary>Gets or sets a base class which further restricts who may claim the item.</summary>
     [Display(Name = nameof(DailyRewardResources.ClassFamily), ResourceType = typeof(DailyRewardResources))]
@@ -68,7 +75,8 @@ public class DailyRewardItem
 
     /// <summary>Gets a value indicating whether the item options are within their limits.</summary>
     internal bool HasValidOptions => this.ItemLevel <= MaximumItemLevel && this.ItemOption <= MaximumItemOption
-        && this.ItemExcellentOptions <= AllExcellentOptions && this.ItemDurationHours is >= 0 and <= MaximumItemDurationHours;
+        && this.ItemExcellentOptions <= AllExcellentOptions && this.ItemDurationHours is >= 0 and <= MaximumItemDurationHours
+        && (this.PackageName is null || (this.PackageName.Length <= MaximumPackageNameLength && !this.PackageName.Any(char.IsControl)));
 
     /// <summary>Checks the item definition and the optional restriction set for this reward.</summary>
     /// <param name="family">The base class of the character claiming the reward.</param>

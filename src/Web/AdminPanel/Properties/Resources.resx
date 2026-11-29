@@ -2582,12 +2582,19 @@
   <data name="DailyRewardsLoadFailed" xml:space="preserve">
     <value>The daily reward configuration could not be loaded.</value>
   </data>
-  <data name="DailyRewardsChooseOne" xml:space="preserve"><value>Let the player choose one item</value></data>
+  <data name="DailyRewardsChooseOne" xml:space="preserve"><value>Let the player choose one item or package</value></data>
+  <data name="DailyRewardsPackageName" xml:space="preserve"><value>Package name</value></data>
+  <data name="DailyRewardsPackageHint" xml:space="preserve"><value>Change this item's package here. Clear the name to make it a standalone choice.</value></data>
+  <data name="DailyRewardsAddPackage" xml:space="preserve"><value>Add package</value></data>
+  <data name="DailyRewardsAddStandaloneItem" xml:space="preserve"><value>Add standalone item</value></data>
+  <data name="DailyRewardsAddItemToPackage" xml:space="preserve"><value>Add item to {0}</value></data>
+  <data name="DailyRewardsPackageExists" xml:space="preserve"><value>This package already exists. Use its Add item button to add another piece.</value></data>
+  <data name="DailyRewardsPackageItemCount" xml:space="preserve"><value>Items in package ({0})</value></data>
   <data name="DailyRewardsAutomaticClassFamily" xml:space="preserve"><value>Automatic (use item class restrictions)</value></data>
   <data name="DailyRewardsAddItem" xml:space="preserve"><value>Add item</value></data>
   <data name="DailyRewardsPermanent" xml:space="preserve"><value>Permanent</value></data>
   <data name="DailyRewardsInvalid" xml:space="preserve">
-    <value>The rewards are invalid. Check the amounts, item values, and the limit of eight eligible items per class family on each day.</value>
+    <value>The rewards are invalid. Each class family can receive up to eight eligible items in a bundle or see up to eight choices. Each package can contain up to eight items.</value>
   </data>
   <data name="DailyRewardsSaved" xml:space="preserve">
     <value>Daily rewards saved. They apply to the next claim.</value>

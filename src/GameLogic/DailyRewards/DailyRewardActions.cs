@@ -78,12 +78,13 @@ public sealed class DailyRewardActions
             return ("DailyReward_OfferChanged", false);
         }
 
-        if (reward.ChooseOneItem ? choice < 1 || choice > reward.ItemCount : choice != 0)
+        var choices = reward.ChooseOneItem ? reward.GetChoices() : [];
+        if (reward.ChooseOneItem ? choice < 1 || choice > choices.Length : choice != 0)
         {
             return ("DailyReward_SelectItem", false);
         }
 
-        var items = reward.ChooseOneItem ? [reward.GetItems().ElementAt(choice - 1)] : reward.GetItems().ToArray();
+        var items = reward.ChooseOneItem ? choices[choice - 1] : reward.GetItems().ToArray();
         if (ValidateExpiration(player, items, utcNow) is { } expirationError)
         {
             return (expirationError, false);

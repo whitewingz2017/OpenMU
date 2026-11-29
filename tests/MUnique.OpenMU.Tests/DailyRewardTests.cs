@@ -44,8 +44,10 @@ public class DailyRewardTests
     }
 
     /// <summary>Includes every preview item while issuing a claim offer for today's reward only.</summary>
-    [Test]
-    public async Task CalendarIncludesItemsForOtherDaysWithoutAnOfferAsync()
+    /// <param name="package">Whether two items share the first preview row.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task CalendarIncludesItemsForOtherDaysWithoutAnOfferAsync(bool package)
     {
         var (player, output) = CastleSiegeRemoteViewTestHelper.CreatePlayer();
         using (output)
@@ -60,7 +62,9 @@ public class DailyRewardTests
                 {
                     Day = day,
                     ChooseOneItem = true,
-                    Items = [new DailyRewardItem { Item = item }, restricted, new DailyRewardItem { Item = item }],
+                    Items = package
+                        ? [new DailyRewardItem { Item = item, PackageName = "Knight kit" }, restricted, new DailyRewardItem { Item = item }, new DailyRewardItem { Item = item, PackageName = "Knight kit" }]
+                        : [new DailyRewardItem { Item = item }, restricted, new DailyRewardItem { Item = item }],
                 }).ToList(),
             };
             player.GameContext.FeaturePlugIns.AddPlugIn(new DailyRewardFeaturePlugIn { Configuration = settings }, true);
@@ -71,6 +75,14 @@ public class DailyRewardTests
             var preview = days.Single(day => day.GetProperty("Day").GetInt32() == previewDay);
             var current = days.Single(day => day.GetProperty("Day").GetInt32() == today);
             Assert.That(preview.GetProperty("Items").GetArrayLength(), Is.EqualTo(2));
+            Assert.That(current.GetProperty("ItemCount").GetInt32(), Is.EqualTo(2));
+            if (package)
+            {
+                var first = preview.GetProperty("Items")[0];
+                Assert.That(first.GetProperty("PackageName").GetString(), Is.EqualTo("Knight kit"));
+                Assert.That(first.GetProperty("PackageContents").GetArrayLength(), Is.EqualTo(2));
+            }
+
             Assert.That(preview.GetProperty("OfferKey").GetUInt32(), Is.Zero);
             Assert.That(current.GetProperty("OfferKey").GetUInt32(), Is.Not.Zero);
         }
@@ -294,6 +306,50 @@ public class DailyRewardTests
         Assert.That(player.Account.WCoinC, Is.EqualTo(10));
     }
 
+    /// <summary>One selection grants the whole package, with an atomic retry if a piece cannot fit.</summary>
+    /// <param name="hasAlternative">Whether the player has another package to choose from.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task PackageClaimGrantsOnlyTheSelectedBundleAsync(bool hasAlternative)
+    {
+        var (player, actions, today) = await CreateAsync().ConfigureAwait(false);
+        var settings = DailyRewardFeaturePlugIn.Settings(player.GameContext)!;
+        var day = settings.GetDay(today)!;
+        day.ChooseOneItem = true;
+        day.PackageName = "Armor kit";
+        Assert.That(settings.IsValid(player.GameContext.Configuration), Is.True);
+        var piece = AddSkin(day, 0);
+        var family = CharacterClassFamily.Of(player);
+        var staleKey = OfferKey(day.ForClass(family)!);
+        piece.PackageName = "armor kit";
+        if (hasAlternative)
+        {
+            for (var index = 0; index < 7; index++)
+            {
+                AddSkin(day, 0).PackageName = "Pet kit";
+            }
+        }
+
+        Assert.That(settings.IsValid(player.GameContext.Configuration), Is.True);
+        Assert.That(day.GetChoices().Select(choice => choice.Length), Is.EqualTo(hasAlternative ? new[] { 2, 7 } : new[] { 2 }));
+        var offer = day.ForClass(family)!;
+        Assert.That(offer.ChooseOneItem, Is.EqualTo(hasAlternative));
+        var key = OfferKey(offer);
+        var selection = hasAlternative ? (byte)1 : (byte)0;
+        await actions.ExecuteAsync(player, 1, DailyRewardActions.ClaimOperation, today, Now, staleKey, selection).ConfigureAwait(false);
+        Assert.That(player.Inventory!.Items, Is.Empty);
+
+        piece.Item!.Width = 9;
+        await actions.ExecuteAsync(player, 2, DailyRewardActions.ClaimOperation, today, Now, key, selection).ConfigureAwait(false);
+        Assert.That(player.Inventory.Items, Is.Empty);
+        Assert.That(player.Account!.DailyRewardClaimedDays, Is.Zero);
+
+        piece.Item.Width = 1;
+        await actions.ExecuteAsync(player, 3, DailyRewardActions.ClaimOperation, today, Now, key, selection).ConfigureAwait(false);
+        Assert.That(player.Inventory.Items.Select(item => item.Definition), Is.EquivalentTo(new[] { day.Item, piece.Item }));
+        Assert.That(player.Account.WCoinC, Is.EqualTo(10));
+    }
+
     /// <summary>Items already added during the attempt are removed if a later item cannot fit.</summary>
     [Test]
     public async Task PartialBundleDoesNotGrantAnythingAsync()
@@ -319,8 +375,9 @@ public class DailyRewardTests
     public void ConfiguredChoicesRoundTrip()
     {
         var primary = new BasicModel.ItemDefinition { Id = Guid.NewGuid(), Group = 12, Number = 319, Name = "Permanent skin" };
-        var day = new DailyRewardDay { Day = 1, Item = primary, ChooseOneItem = true };
+        var day = new DailyRewardDay { Day = 1, Item = primary, ChooseOneItem = true, PackageName = "Starter kit" };
         var timed = AddSkin(day, 24);
+        timed.PackageName = day.PackageName;
         var skin = (BasicModel.ItemDefinition)timed.Item!;
         skin.Id = Guid.NewGuid();
         var family = new BasicModel.CharacterClass { Id = Guid.NewGuid(), Number = 4 };
@@ -339,6 +396,7 @@ public class DailyRewardTests
         Assert.That(saved.ChooseOneItem, Is.True);
         Assert.That(saved.GetItems().Select(item => item.Item), Is.EqualTo(new[] { primary, skin }));
         Assert.That(saved.GetItems().Select(item => item.ItemDurationHours), Is.EqualTo(new[] { 0, 24 }));
+        Assert.That(saved.GetChoices().Single().Select(item => item.PackageName), Is.All.EqualTo("Starter kit"));
         Assert.That(saved.Items.Single().ClassFamily, Is.SameAs(family));
     }
 
@@ -414,6 +472,23 @@ public class DailyRewardTests
         Assert.That(offer.ChooseOneItem, Is.False);
         await actions.ExecuteAsync(player, 2, DailyRewardActions.ClaimOperation, today, Now).ConfigureAwait(false);
         Assert.That(player.Inventory!.Items.Single().Definition, Is.SameAs(day.Item));
+    }
+
+    /// <summary>A package is available only when its entire contents match the selected class.</summary>
+    [Test]
+    public void InvalidClassHidesWholePackage()
+    {
+        var elf = new BasicModel.CharacterClass { Number = 8 };
+        var knight = new BasicModel.CharacterClass { Number = 4 };
+        var day = new DailyRewardDay { ChooseOneItem = true };
+        var wings = AddSkin(day, 0);
+        wings.ClassFamily = elf;
+        wings.PackageName = "Elf kit";
+        AddSkin(day, 0).PackageName = wings.PackageName;
+        var standalone = AddSkin(day, 0);
+
+        Assert.That(day.ForClass(knight)!.GetItems().Single(), Is.SameAs(standalone));
+        Assert.That(day.ForClass(elf)!.GetChoices().Select(choice => choice.Length), Is.EqualTo(new[] { 2, 1 }));
     }
 
     private static uint OfferKey(DailyRewardDay reward) => reward.GetOfferKey(DailyRewardCalendar.Today(Now).Month);

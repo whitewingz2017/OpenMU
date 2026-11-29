@@ -35,6 +35,8 @@ public partial class DailyRewards
     private DailyRewardDay? _editing;
     private DailyRewardItem? _editingItem;
     private bool _addingItem;
+    private bool _addingPackage;
+    private string? _targetPackage;
     private string _itemSearch = string.Empty;
     private string _status = string.Empty;
     private bool _statusIsError;
@@ -66,9 +68,12 @@ public partial class DailyRewards
             yield return Text("ChooseOne");
         }
 
-        foreach (var entry in day.GetItems())
+        foreach (var choice in EditorChoices(day))
         {
-            yield return ItemSummary(entry);
+            var package = choice[0].PackageName?.Trim();
+            yield return day.ChooseOneItem && !string.IsNullOrEmpty(package)
+                ? $"{package} · {string.Format(CultureInfo.CurrentCulture, Text("PackageItemCount"), choice.Length)}"
+                : ItemSummary(choice[0]);
         }
 
         if (day.Zen > 0)
@@ -91,6 +96,15 @@ public partial class DailyRewards
             yield return string.Format(CultureInfo.CurrentCulture, "{0:N0} {1}", day.GoblinPoints, DailyRewardResources.GoblinPoints);
         }
     }
+
+    private static IEnumerable<DailyRewardItem[]> EditorChoices(DailyRewardDay day)
+        => day.ChooseOneItem ? day.GetChoices() : day.GetItems().Select(item => new[] { item });
+
+    private static bool PackageExists(DailyRewardDay day, string? name)
+        => !string.IsNullOrWhiteSpace(name) && day.GetItems().Any(item => string.Equals(item.PackageName?.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    private static bool CanCreatePackage(DailyRewardDay day, string? name)
+        => !string.IsNullOrWhiteSpace(name) && name.Trim().Length <= DailyRewardItem.MaximumPackageNameLength && !PackageExists(day, name);
 
     private static string ItemSummary(DailyRewardItem entry)
     {
@@ -181,18 +195,31 @@ public partial class DailyRewards
     private void Edit(DailyRewardDay day)
     {
         this._editing = day;
-        this._editingItem = day.GetItems().FirstOrDefault();
-        this._addingItem = this._editingItem is null;
-        this._itemSearch = string.Empty;
+        if (day.GetItems().FirstOrDefault() is { } item)
+        {
+            this.EditItem(item);
+        }
+        else
+        {
+            this.AddItem();
+        }
     }
 
     private void CloseEditor() => this._editing = null;
 
-    private void AddItem()
+    private void AddItem(string? package = null)
     {
         this._addingItem = true;
+        this._addingPackage = false;
+        this._targetPackage = package;
         this._editingItem = null;
         this._itemSearch = string.Empty;
+    }
+
+    private void AddPackage()
+    {
+        this.AddItem();
+        this._addingPackage = true;
     }
 
     private void EditItem(DailyRewardItem item)
@@ -203,15 +230,18 @@ public partial class DailyRewards
 
     private void SelectItem(DailyRewardDay day, string? value)
     {
-        if (day.ItemCount >= DailyRewardDay.MaximumConfiguredItems
+        if (!this._addingItem || day.ItemCount >= DailyRewardDay.MaximumConfiguredItems
+            || (this._addingPackage && !CanCreatePackage(day, this._targetPackage))
             || !int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var type)
             || this._gameConfiguration?.Items.FirstOrDefault(item => (item.Group * ItemsPerGroup) + item.Number == type) is not { } definition)
         {
             return;
         }
 
-        var entry = new DailyRewardItem { Item = definition };
+        var package = this._addingPackage || day.ChooseOneItem ? this._targetPackage?.Trim() : null;
+        var entry = new DailyRewardItem { Item = definition, PackageName = package };
         day.Items.Add(entry);
+        day.ChooseOneItem |= this._addingPackage;
         this.EditItem(entry);
     }
 
@@ -233,13 +263,14 @@ public partial class DailyRewards
         {
             day.Item = null;
             day.ClassFamily = null;
+            day.PackageName = null;
         }
         else
         {
             day.Items.Remove(item);
         }
 
-        if (day.ItemCount < 2)
+        if (day.ItemCount == 0)
         {
             day.ChooseOneItem = false;
         }
@@ -264,6 +295,7 @@ public partial class DailyRewards
         day.Item = null;
         day.Items.Clear();
         day.ClassFamily = null;
+        day.PackageName = null;
         day.ChooseOneItem = false;
         day.ItemDurationHours = 0;
         (day.Zen, day.WCoinC, day.WCoinP, day.GoblinPoints) = (0, 0, 0, 0);

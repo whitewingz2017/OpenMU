@@ -80,23 +80,57 @@
             <fieldset class="daily-item-box">
                 <legend class="form-label">@DailyRewardResources.Item</legend>
                 <label class="form-check mb-2">
-                    <input type="checkbox" class="form-check-input" disabled="@(editing.ItemCount < 2)" @bind="editing.ChooseOneItem" />
+                    <input id="daily-choose-one" type="checkbox" class="form-check-input" disabled="@(editing.ItemCount == 0)" @bind="editing.ChooseOneItem" />
                     @Text("ChooseOne")
                 </label>
-                @foreach (var offered in editing.GetItems())
+                @foreach (var choice in EditorChoices(editing))
                 {
-                    <button type="button" @key="offered" class="btn btn-sm btn-outline-secondary me-1 mb-1"
-                            aria-pressed="@(offered == entry)" @onclick="() => this.EditItem(offered)">
-                        @ItemSummary(offered)
-                    </button>
+                    var package = choice[0].PackageName?.Trim();
+                    var isPackage = editing.ChooseOneItem && !string.IsNullOrEmpty(package);
+                    <div @key="choice[0]" class="@(isPackage ? "daily-package border rounded p-2 mb-2" : "d-inline-block")">
+                        @if (isPackage)
+                        {
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <strong class="flex-grow-1 text-break">@package</strong>
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        aria-label="@string.Format(Text("AddItemToPackage"), package)"
+                                        disabled="@(editing.ItemCount >= DailyRewardDay.MaximumConfiguredItems || choice.Length >= DailyRewardDay.MaximumItems)"
+                                        @onclick="() => this.AddItem(package)">@Text("AddItem")</button>
+                            </div>
+                        }
+                        @foreach (var offered in choice)
+                        {
+                            <button type="button" @key="offered" class="btn btn-sm btn-outline-secondary me-1 mb-1"
+                                    aria-pressed="@(offered == entry)" @onclick="() => this.EditItem(offered)">
+                                @ItemSummary(offered)
+                            </button>
+                        }
+                    </div>
                 }
-                <button type="button" class="btn btn-sm btn-outline-primary mb-1" disabled="@(editing.ItemCount >= DailyRewardDay.MaximumConfiguredItems)"
-                        @onclick="this.AddItem">@Text("AddItem")</button>
+                <button type="button" id="daily-add-item" class="btn btn-sm btn-outline-primary mb-1" disabled="@(editing.ItemCount >= DailyRewardDay.MaximumConfiguredItems)"
+                        @onclick="() => this.AddItem()">@Text(editing.ChooseOneItem ? "AddStandaloneItem" : "AddItem")</button>
+                <button type="button" id="daily-add-package" class="btn btn-sm btn-outline-primary mb-1" disabled="@(editing.ItemCount >= DailyRewardDay.MaximumConfiguredItems)"
+                        @onclick="this.AddPackage">@Text("AddPackage")</button>
                 @if (this._addingItem)
                 {
+                    @if (this._addingPackage)
+                    {
+                        <label class="form-label" for="daily-new-package">@Text("PackageName")</label>
+                        <input id="daily-new-package" class="form-control mb-2" maxlength="@DailyRewardItem.MaximumPackageNameLength"
+                               @bind="this._targetPackage" @bind:event="oninput" />
+                        @if (PackageExists(editing, this._targetPackage))
+                        {
+                            <div class="text-danger small mb-2">@Text("PackageExists")</div>
+                        }
+                    }
+                    else if (editing.ChooseOneItem && this._targetPackage is { } targetPackage)
+                    {
+                        <div class="form-label">@string.Format(Text("AddItemToPackage"), targetPackage)</div>
+                    }
                     <input type="search" class="form-control mb-2" placeholder="@Text("SearchItem")" aria-label="@Text("SearchItem")"
                            @bind="this._itemSearch" @bind:event="oninput" />
-                    <select class="form-select" size="8" aria-label="@DailyRewardResources.Item" @onchange="args => this.SelectItem(editing, args.Value as string)">
+                    <select id="daily-item-picker" class="form-select" size="8" aria-label="@DailyRewardResources.Item"
+                            disabled="@(this._addingPackage && !CanCreatePackage(editing, this._targetPackage))" @onchange="args => this.SelectItem(editing, args.Value as string)">
                         @foreach (var match in this.ItemMatches())
                         {
                             <option value="@((match.Group * 512) + match.Number)">@match.Name.ValueInNeutralLanguage (@match.Group:@match.Number)</option>
@@ -110,6 +144,20 @@
                         <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => this.RemoveItem(editing, entry)">@Text("RemoveItem")</button>
                     </div>
                     <div class="row g-2">
+                        @if (editing.ChooseOneItem)
+                        {
+                            <div class="col-12">
+                                <label class="form-label" for="daily-package">@Text("PackageName")</label>
+                                <input id="daily-package" class="form-control" list="daily-packages" maxlength="@DailyRewardItem.MaximumPackageNameLength" @bind="entry.PackageName" />
+                                <datalist id="daily-packages">
+                                    @foreach (var package in editing.GetItems().Select(item => item.PackageName?.Trim()).Where(name => !string.IsNullOrEmpty(name)).Distinct(StringComparer.OrdinalIgnoreCase))
+                                    {
+                                        <option value="@package"></option>
+                                    }
+                                </datalist>
+                                <small class="text-muted">@Text("PackageHint")</small>
+                            </div>
+                        }
                         <div class="col-sm-6">
                             <label class="form-label" for="daily-class-family">@DailyRewardResources.ClassFamily</label>
                             <select id="daily-class-family" class="form-select" value="@entry.ClassFamily?.Number"
