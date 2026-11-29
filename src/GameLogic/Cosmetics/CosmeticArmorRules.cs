@@ -22,19 +22,15 @@ public static class CosmeticArmorRules
     public static byte GearSlot(int part) => part < 5 ? (byte)(part + FirstGearSlot)
         : part == 5 ? (byte)0 : part == 6 ? (byte)1 : part == 7 ? (byte)7 : (byte)8;
 
-    /// <summary>Checks the configured class restrictions; Set 315 always requires a female class.</summary>
+    /// <summary>Checks the configured class restrictions.</summary>
     public static bool CanEquip(Player player, ItemDefinition? definition)
     {
         if (definition is null || player.SelectedCharacter?.CharacterClass is not { } characterClass)
         {
             return false;
         }
-        if (definition.Group is >= 7 and <= 11 && definition.Number == 315)
-        {
-            return characterClass.Number is 8 or 10 or 11 or 20 or 22 or 23;
-        }
-
-        return definition.QualifiedCharacters.Count == 0 || definition.QualifiedCharacters.Contains(characterClass);
+        return definition.QualifiedCharacters.Count == 0
+            || definition.QualifiedCharacters.Any(qualified => qualified.Number == characterClass.Number);
     }
 
     /// <summary>Checks whether the selected character's family can buy or rent the skin.</summary>
@@ -42,9 +38,7 @@ public static class CosmeticArmorRules
     /// <param name="definition">The skin definition.</param>
     /// <returns>Whether the selected character can acquire the skin in the shop.</returns>
     public static bool CanPurchase(Player player, ItemDefinition definition)
-        => definition.Group is >= 7 and <= 11 && definition.Number == 315
-            ? CanEquip(player, definition)
-            : CharacterClassFamily.Of(player) is { } family && CharacterClassFamily.Allows(definition, family);
+        => CharacterClassFamily.Of(player) is { } family && CharacterClassFamily.Allows(definition, family);
 
     /// <summary>Gets the configured cosmetic slot, or null for ordinary items.</summary>
     public static byte? GetSlot(ItemDefinition? definition)

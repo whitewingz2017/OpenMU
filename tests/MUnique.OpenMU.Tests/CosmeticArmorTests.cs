@@ -186,6 +186,7 @@ public class CosmeticArmorTests
     {
         var (player, item) = await CreateAsync().ConfigureAwait(false);
         item.Definition!.Number = 315;
+        item.Definition.QualifiedCharacters.Add(new BasicModel.CharacterClass { Number = 8 });
         player.SelectedCharacter!.CharacterClass = new BasicModel.CharacterClass { Number = 8 };
         var actions = new CosmeticArmorActions();
         await actions.ExecuteAsync(player, 1, 1, item.ItemSlot, 1).ConfigureAwait(false);
@@ -205,10 +206,17 @@ public class CosmeticArmorTests
     [TestCase(11, true)]
     [TestCase(20, true)]
     [TestCase(23, true)]
-    public async Task FemaleArmorRequiresElfOrSummonerAsync(byte classNumber, bool allowed)
+    [TestCase(6, true)]
+    [TestCase(7, false)]
+    public async Task SkinUsesTheConfiguredClassListAsync(byte classNumber, bool allowed)
     {
         var (player, item) = await CreateAsync().ConfigureAwait(false);
         item.Definition!.Number = 315;
+        foreach (var qualified in new byte[] { 6, 8, 10, 11, 20, 22, 23 })
+        {
+            item.Definition.QualifiedCharacters.Add(new BasicModel.CharacterClass { Number = qualified });
+        }
+
         player.SelectedCharacter!.CharacterClass = new BasicModel.CharacterClass { Number = classNumber };
         await new CosmeticArmorActions().ExecuteAsync(player, 1, 1, item.ItemSlot, 1).ConfigureAwait(false);
         Assert.That(CosmeticArmorRules.Equipped(player).Any(), Is.EqualTo(allowed));

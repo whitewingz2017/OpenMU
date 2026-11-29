@@ -49,4 +49,19 @@ public class ItemNamePageTests
         var item = new BasicModel.ItemDefinition { Name = prefix + "\U0001F525" };
         Assert.That(ItemNamePage.Create([item], 0).Names[0], Is.EqualTo(prefix));
     }
+
+    /// <summary>The cosmetic class list is sent even when the name is level-dependent.</summary>
+    [Test]
+    public void SendsExactConfiguredClasses()
+    {
+        var slot = new BasicModel.ItemSlotType();
+        slot.ItemSlots.Add(241);
+        var armor = new BasicModel.ItemDefinition { Group = 8, Number = 32, ItemSlot = slot, Name = "Low;High" };
+        armor.QualifiedCharacters.Add(new BasicModel.CharacterClass { Number = 4 });
+        armor.QualifiedCharacters.Add(new BasicModel.CharacterClass { Number = 6 });
+        var page = ItemNamePage.Create([armor], 0);
+
+        Assert.That(page.Names, Is.Empty);
+        Assert.That(page.QualifiedClasses[(8 * 512) + 32], Is.EqualTo((1u << 4) | (1u << 6)));
+    }
 }

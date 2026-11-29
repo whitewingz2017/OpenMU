@@ -5,8 +5,10 @@
 namespace MUnique.OpenMU.GameLogic.Features;
 
 using MUnique.OpenMU.DataModel.Configuration.Items;
+using MUnique.OpenMU.GameLogic.Cosmetics;
+using MUnique.OpenMU.GameLogic.ItemBonuses;
 
-/// <summary>A page of names from the game configuration, keyed by the custom client's item type.</summary>
+/// <summary>A page of display names and custom equipment classes, keyed by the client's item type.</summary>
 public sealed class ItemNamePage
 {
     /// <summary>The number of item types supported by the client (16 groups of 512).</summary>
@@ -23,6 +25,9 @@ public sealed class ItemNamePage
     /// <summary>Gets the display names in this page.</summary>
     public IReadOnlyDictionary<int, string> Names { get; init; } = new Dictionary<int, string>();
 
+    /// <summary>Gets the qualified class masks, with the server class number as the bit index.</summary>
+    public IReadOnlyDictionary<int, uint> QualifiedClasses { get; init; } = new Dictionary<int, uint>();
+
     /// <summary>Gets the next item type to request, or zero at the end.</summary>
     public int Next { get; init; }
 
@@ -37,16 +42,39 @@ public sealed class ItemNamePage
             .Select(item => (Type: (item.Group * ItemsPerGroup) + item.Number, Definition: item))
             .Where(item => item.Type >= start)
             .OrderBy(item => item.Type)
-            .Select(item => (item.Type, Name: DisplayName(item.Definition)))
-            .Where(item => item.Name.Length > 0)
+            .Select(item => (item.Type, Name: DisplayName(item.Definition), Classes: ClassMask(item.Definition)))
+            .Where(item => item.Name.Length > 0 || item.Classes.HasValue)
             .DistinctBy(item => item.Type)
             .Take(PageSize + 1)
             .ToArray();
         return new ItemNamePage
         {
-            Names = entries.Take(PageSize).ToDictionary(item => item.Type, item => item.Name),
+            Names = entries.Take(PageSize).Where(item => item.Name.Length > 0).ToDictionary(item => item.Type, item => item.Name),
+            QualifiedClasses = entries.Take(PageSize).Where(item => item.Classes.HasValue)
+                .ToDictionary(item => item.Type, item => item.Classes!.Value),
             Next = entries.Length > PageSize ? entries[PageSize].Type : 0,
         };
+    }
+
+    private static uint? ClassMask(ItemDefinition definition)
+    {
+        if (definition.ItemSlot is null || !ItemBonusFeaturePlugIn.IsCustom(definition))
+        {
+            return null;
+        }
+
+        if (CosmeticArmorRules.GetSlot(definition) is not null && definition.QualifiedCharacters.Count == 0)
+        {
+            return uint.MaxValue;
+        }
+
+        uint mask = 0;
+        foreach (var characterClass in definition.QualifiedCharacters.Where(characterClass => characterClass.Number < 32))
+        {
+            mask |= 1u << characterClass.Number;
+        }
+
+        return mask;
     }
 
     private static string DisplayName(ItemDefinition definition)
