@@ -350,6 +350,55 @@ public class DailyRewardTests
         Assert.That(player.Account.WCoinC, Is.EqualTo(10));
     }
 
+    /// <summary>An Elf can select either build, and the account can claim only the selected package.</summary>
+    /// <param name="selection">The chosen one-based package index.</param>
+    [TestCase(1)]
+    [TestCase(2)]
+    public async Task ElfCanChooseBetweenFullBuildPackagesAsync(byte selection)
+    {
+        var (player, actions, today) = await CreateAsync().ConfigureAwait(false);
+        var configuration = player.GameContext.Configuration;
+        var elf = configuration.CharacterClasses.FirstOrDefault(characterClass => characterClass.Number == 8);
+        if (elf is null)
+        {
+            elf = new BasicModel.CharacterClass { Number = 8 };
+            configuration.CharacterClasses.Add(elf);
+        }
+
+        player.SelectedCharacter!.CharacterClass = elf;
+        var settings = DailyRewardFeaturePlugIn.Settings(player.GameContext)!;
+        var day = settings.GetDay(today)!;
+        day.Item = null;
+        day.ChooseOneItem = true;
+        var set = Enumerable.Range(7, 5).Select(group => MakeEquipment((byte)group, "Elf set piece")).ToArray();
+        var agi = set.Append(MakeEquipment(4, "Elf Bow")).ToArray();
+        var energy = set.Append(MakeEquipment(2, "Elf Mace")).Append(MakeEquipment(6, "Elf Shield")).ToArray();
+        day.Items.AddRange(agi.Select(item => new DailyRewardItem { Item = item, ClassFamily = elf, PackageName = "Agi Elf" }));
+        day.Items.AddRange(energy.Select(item => new DailyRewardItem { Item = item, ClassFamily = elf, PackageName = "Energy Elf (Buffer)" }));
+
+        Assert.That(settings.IsValid(configuration), Is.True);
+        var offer = day.ForClass(CharacterClassFamily.Of(player))!;
+        Assert.That(offer.GetChoices().Select(choice => choice.Length), Is.EqualTo(new[] { 6, 7 }));
+        var key = OfferKey(offer);
+        await actions.ExecuteAsync(player, 1, DailyRewardActions.ClaimOperation, today, Now, key, selection).ConfigureAwait(false);
+        var other = (byte)(selection == 1 ? 2 : 1);
+        await actions.ExecuteAsync(player, 2, DailyRewardActions.ClaimOperation, today, Now, key, other).ConfigureAwait(false);
+
+        Assert.That(player.Inventory!.Items.Select(item => item.Definition), Is.EquivalentTo(selection == 1 ? agi : energy));
+        Assert.That(player.Account!.DailyRewardClaimedDays, Is.EqualTo(DailyRewardCalendar.DayBit(today)));
+
+        BasicModel.ItemDefinition MakeEquipment(byte group, string name) => new()
+        {
+            Group = group,
+            Number = 100,
+            Name = name,
+            Width = 1,
+            Height = 1,
+            Durability = 1,
+            QualifiedCharacters = { elf },
+        };
+    }
+
     /// <summary>Items already added during the attempt are removed if a later item cannot fit.</summary>
     [Test]
     public async Task PartialBundleDoesNotGrantAnythingAsync()

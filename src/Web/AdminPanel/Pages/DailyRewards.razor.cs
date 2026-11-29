@@ -37,6 +37,7 @@ public partial class DailyRewards
     private bool _addingItem;
     private bool _addingPackage;
     private string? _targetPackage;
+    private CharacterClass? _packageFamily;
     private string _itemSearch = string.Empty;
     private string _status = string.Empty;
     private bool _statusIsError;
@@ -106,6 +107,11 @@ public partial class DailyRewards
     private static bool CanCreatePackage(DailyRewardDay day, string? name)
         => !string.IsNullOrWhiteSpace(name) && name.Trim().Length <= DailyRewardItem.MaximumPackageNameLength && !PackageExists(day, name);
 
+    private static CharacterClass? PackageFamily(DailyRewardItem[] choice)
+        => choice[0].ClassFamily is { } family && choice.All(item => item.ClassFamily?.Number == family.Number)
+            ? family
+            : null;
+
     private static string ItemSummary(DailyRewardItem entry)
     {
         var name = entry.Item!.Name.ValueInNeutralLanguage ?? string.Empty;
@@ -162,6 +168,7 @@ public partial class DailyRewards
     {
         var search = this._itemSearch.Trim();
         return (this._gameConfiguration?.Items ?? [])
+            .Where(this.CanAddDefinition)
             .Where(item => search.Length == 0
                 || item.Name.ValueInNeutralLanguage?.Contains(search, StringComparison.OrdinalIgnoreCase) == true
                 || FormattableString.Invariant($"{item.Group}:{item.Number}") == search)
@@ -169,6 +176,9 @@ public partial class DailyRewards
             .ThenBy(item => item.Number)
             .Take(MaximumItemMatches);
     }
+
+    private bool CanAddDefinition(ItemDefinition definition)
+        => this._packageFamily is null || CharacterClassFamily.Allows(definition, this._packageFamily);
 
     private async Task LoadAsync()
     {
@@ -207,11 +217,12 @@ public partial class DailyRewards
 
     private void CloseEditor() => this._editing = null;
 
-    private void AddItem(string? package = null)
+    private void AddItem(string? package = null, CharacterClass? family = null)
     {
         this._addingItem = true;
         this._addingPackage = false;
         this._targetPackage = package;
+        this._packageFamily = family;
         this._editingItem = null;
         this._itemSearch = string.Empty;
     }
@@ -221,6 +232,11 @@ public partial class DailyRewards
         this.AddItem();
         this._addingPackage = true;
     }
+
+    private void SelectPackageFamily(string? value)
+        => this._packageFamily = byte.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+            ? this.ClassFamilies().FirstOrDefault(family => family.Number == number)
+            : null;
 
     private void EditItem(DailyRewardItem item)
     {
@@ -233,22 +249,26 @@ public partial class DailyRewards
         if (!this._addingItem || day.ItemCount >= DailyRewardDay.MaximumConfiguredItems
             || (this._addingPackage && !CanCreatePackage(day, this._targetPackage))
             || !int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var type)
-            || this._gameConfiguration?.Items.FirstOrDefault(item => (item.Group * ItemsPerGroup) + item.Number == type) is not { } definition)
+            || this._gameConfiguration?.Items.FirstOrDefault(item => (item.Group * ItemsPerGroup) + item.Number == type) is not { } definition
+            || !this.CanAddDefinition(definition))
         {
             return;
         }
 
         var package = this._addingPackage || day.ChooseOneItem ? this._targetPackage?.Trim() : null;
-        var entry = new DailyRewardItem { Item = definition, PackageName = package };
+        var entry = new DailyRewardItem { Item = definition, PackageName = package, ClassFamily = package is null ? null : this._packageFamily };
         day.Items.Add(entry);
         day.ChooseOneItem |= this._addingPackage;
         this.EditItem(entry);
     }
 
-    private IEnumerable<CharacterClass> RewardFamilies(ItemDefinition definition)
+    private IEnumerable<CharacterClass> ClassFamilies()
         => this._gameConfiguration is { } configuration
-            ? CharacterClassFamily.Roots(configuration).Where(family => CharacterClassFamily.Allows(definition, family)).OrderBy(family => family.Number)
+            ? CharacterClassFamily.Roots(configuration).OrderBy(family => family.Number)
             : [];
+
+    private IEnumerable<CharacterClass> RewardFamilies(ItemDefinition definition)
+        => this.ClassFamilies().Where(family => CharacterClassFamily.Allows(definition, family));
 
     private void SelectClassFamily(DailyRewardItem item, ItemDefinition definition, string? value)
     {

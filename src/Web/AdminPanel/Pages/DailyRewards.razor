@@ -79,10 +79,11 @@
 
             <fieldset class="daily-item-box">
                 <legend class="form-label">@DailyRewardResources.Item</legend>
-                <label class="form-check mb-2">
+                <label class="form-check mb-1">
                     <input id="daily-choose-one" type="checkbox" class="form-check-input" disabled="@(editing.ItemCount == 0)" @bind="editing.ChooseOneItem" />
                     @Text("ChooseOne")
                 </label>
+                <p class="small text-muted mb-2">@Text("PackageChoicesHint")</p>
                 @foreach (var choice in EditorChoices(editing))
                 {
                     var package = choice[0].PackageName?.Trim();
@@ -90,12 +91,17 @@
                     <div @key="choice[0]" class="@(isPackage ? "daily-package border rounded p-2 mb-2" : "d-inline-block")">
                         @if (isPackage)
                         {
+                            var family = PackageFamily(choice);
                             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                                 <strong class="flex-grow-1 text-break">@package</strong>
+                                @if (family is not null)
+                                {
+                                    <span class="badge bg-secondary">@family.Name</span>
+                                }
                                 <button type="button" class="btn btn-sm btn-outline-primary"
                                         aria-label="@string.Format(Text("AddItemToPackage"), package)"
                                         disabled="@(editing.ItemCount >= DailyRewardDay.MaximumConfiguredItems || choice.Length >= DailyRewardDay.MaximumItems)"
-                                        @onclick="() => this.AddItem(package)">@Text("AddItem")</button>
+                                        @onclick="() => this.AddItem(package, family)">@Text("AddItem")</button>
                             </div>
                         }
                         @foreach (var offered in choice)
@@ -118,6 +124,15 @@
                         <label class="form-label" for="daily-new-package">@Text("PackageName")</label>
                         <input id="daily-new-package" class="form-control mb-2" maxlength="@DailyRewardItem.MaximumPackageNameLength"
                                @bind="this._targetPackage" @bind:event="oninput" />
+                        <label class="form-label" for="daily-package-family">@Text("PackageClassFamily")</label>
+                        <select id="daily-package-family" class="form-select mb-2" value="@this._packageFamily?.Number"
+                                @onchange="args => this.SelectPackageFamily(args.Value as string)">
+                            <option value="">@Text("AutomaticClassFamily")</option>
+                            @foreach (var family in this.ClassFamilies())
+                            {
+                                <option value="@family.Number">@family.Name</option>
+                            }
+                        </select>
                         @if (PackageExists(editing, this._targetPackage))
                         {
                             <div class="text-danger small mb-2">@Text("PackageExists")</div>

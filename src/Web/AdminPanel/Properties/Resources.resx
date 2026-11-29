@@ -2584,6 +2584,8 @@
   </data>
   <data name="DailyRewardsChooseOne" xml:space="preserve"><value>Let the player choose one item or package</value></data>
   <data name="DailyRewardsPackageName" xml:space="preserve"><value>Package name</value></data>
+  <data name="DailyRewardsPackageClassFamily" xml:space="preserve"><value>Package class family</value></data>
+  <data name="DailyRewardsPackageChoicesHint" xml:space="preserve"><value>Add a separate named package for each build. Packages can share a class family, and the player claims one.</value></data>
   <data name="DailyRewardsPackageHint" xml:space="preserve"><value>Change this item's package here. Clear the name to make it a standalone choice.</value></data>
   <data name="DailyRewardsAddPackage" xml:space="preserve"><value>Add package</value></data>
   <data name="DailyRewardsAddStandaloneItem" xml:space="preserve"><value>Add standalone item</value></data>

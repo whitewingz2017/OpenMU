@@ -56,9 +56,14 @@ The feature is disabled by default. In the admin panel, open
 5. Set **Item duration (hours)** for each item. Enter `24` for one day or `0`
    for permanent. The timer starts on claim and continues offline. Timed items
    require the **Item expiration** plugin.
-6. Click **Add package**, enter a name such as **Knight Starter Kit**, and pick
-   the first item. Use **Add item** inside that package to add the other armor
-   pieces, wings, a weapon or a pet. **Add package** turns on **Let the player
+6. Click **Add package**, enter its name, and optionally select its **Package
+   class family**. The item picker shows items eligible for that family, and new
+   items added inside that package inherit its family. Pick the first item,
+   then use **Add item** inside the package to add the other pieces. For example,
+   add **Agi Elf** with a bow and armor set, and **Energy Elf (Buffer)** with
+   a mace, shield and armor set. Set both packages to **Elf**. The player sees
+   both options and claims all the pieces in the package they choose.
+   **Add package** turns on **Let the player
    choose one item or package**. Add another package or use **Add standalone
    item** for a standalone choice. A class can see up to eight choices,
    with up to eight items in each package. The editor accepts up to 56 item
