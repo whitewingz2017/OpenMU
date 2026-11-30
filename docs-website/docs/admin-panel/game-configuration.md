@@ -116,6 +116,11 @@ Item definitions with their requirements, level tables, possible options, socket
 and the classes which may equip them. Items use a dedicated editor with a
 graphical representation instead of the plain generic form.
 
+For equipment, select the minimum class in each eligible promotion chain under
+**Qualified Characters**. Selecting Dark Knight also allows Blade Knight and
+Blade Master. Selecting Blade Knight allows Blade Knight and Blade Master.
+Other class families need their own entry.
+
 To rename an item in the game, open its definition and edit the default
 **Name**. For example, change armor `8:44` to **Goku (Super Saiyan)**.
 After the game server loads the saved configuration, players on updated

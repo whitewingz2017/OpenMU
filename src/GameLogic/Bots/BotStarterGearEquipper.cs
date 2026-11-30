@@ -75,10 +75,10 @@ internal sealed class BotStarterGearEquipper
         // Ammunition shares the bow group (Bolt/Arrows have DropLevel 0), so without this filter every
         // archer would get a bolt stack as its "weapon" and end up punching with its fists.
         var weapon = this._configuration.Items
-                .Where(d => IsPreferredWeapon(d) && !d.IsAmmunition && d.QualifiedCharacters.Contains(this._characterClass))
+                .Where(d => IsPreferredWeapon(d) && !d.IsAmmunition && CharacterClassFamily.CanEquip(d, this._characterClass))
                 .MinBy(d => d.DropLevel)
             ?? this._configuration.Items
-                .Where(d => d.Group <= StaffGroup && !d.IsAmmunition && d.QualifiedCharacters.Contains(this._characterClass))
+                .Where(d => d.Group <= StaffGroup && !d.IsAmmunition && CharacterClassFamily.CanEquip(d, this._characterClass))
                 .MinBy(d => d.DropLevel);
         if (weapon is null)
         {
@@ -112,7 +112,7 @@ internal sealed class BotStarterGearEquipper
         foreach (var set in ArmorSetCandidates)
         {
             if (this._configuration.Items.FirstOrDefault(d => d.Group == ArmorGroup && d.Number == set) is not { } chest
-                || !chest.QualifiedCharacters.Contains(this._characterClass))
+                || !CharacterClassFamily.CanEquip(chest, this._characterClass))
             {
                 continue;
             }
@@ -142,7 +142,7 @@ internal sealed class BotStarterGearEquipper
     private void EquipArmorPiece(byte slot, int group, int number)
     {
         var definition = this._configuration.Items.FirstOrDefault(d => d.Group == group && d.Number == number);
-        if (definition is null || !definition.QualifiedCharacters.Contains(this._characterClass))
+        if (definition is null || !CharacterClassFamily.CanEquip(definition, this._characterClass))
         {
             return;
         }
@@ -152,7 +152,7 @@ internal sealed class BotStarterGearEquipper
 
     private void AddEquippedItem(byte slot, ItemDefinition definition)
     {
-        if (!definition.QualifiedCharacters.Contains(this._characterClass))
+        if (!CharacterClassFamily.CanEquip(definition, this._characterClass))
         {
             return;
         }

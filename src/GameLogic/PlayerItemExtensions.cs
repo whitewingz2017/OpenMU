@@ -31,7 +31,10 @@ public static class PlayerItemExtensions
             }
         }
 
-        return item.Definition.QualifiedCharacters.Contains(player.SelectedCharacter!.CharacterClass!);
+        return player.SelectedCharacter?.CharacterClass is { } characterClass
+            && (item.IsWearable()
+                ? CharacterClassFamily.CanEquip(item.Definition, characterClass)
+                : item.Definition.QualifiedCharacters.Contains(characterClass));
     }
 
     /// <summary>

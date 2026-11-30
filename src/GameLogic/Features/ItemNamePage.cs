@@ -69,7 +69,7 @@ public sealed class ItemNamePage
         }
 
         uint mask = 0;
-        foreach (var characterClass in definition.QualifiedCharacters.Where(characterClass => characterClass.Number < 32))
+        foreach (var characterClass in CharacterClassFamily.EquipmentClasses(definition).Where(characterClass => characterClass.Number < 32))
         {
             mask |= 1u << characterClass.Number;
         }

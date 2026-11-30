@@ -50,18 +50,31 @@ public class ItemNamePageTests
         Assert.That(ItemNamePage.Create([item], 0).Names[0], Is.EqualTo(prefix));
     }
 
-    /// <summary>The cosmetic class list is sent even when the name is level-dependent.</summary>
-    [Test]
-    public void SendsExactConfiguredClasses()
+    /// <summary>Eligible promotions are sent even when the item name is level-dependent.</summary>
+    /// <param name="includeDarkKnight">Whether eligibility starts at Dark Knight or Blade Knight.</param>
+    [TestCase(true)]
+    [TestCase(false)]
+    public void SendsConfiguredClassesAndPromotions(bool includeDarkKnight)
     {
+        var bladeMaster = new BasicModel.CharacterClass { Number = 7 };
+        var bladeKnight = new BasicModel.CharacterClass { Number = 6, NextGenerationClass = bladeMaster };
+        var darkKnight = new BasicModel.CharacterClass { Number = 4, NextGenerationClass = bladeKnight };
+        var lordEmperor = new BasicModel.CharacterClass { Number = 17 };
+        var darkLord = new BasicModel.CharacterClass { Number = 16, NextGenerationClass = lordEmperor };
         var slot = new BasicModel.ItemSlotType();
         slot.ItemSlots.Add(241);
         var armor = new BasicModel.ItemDefinition { Group = 8, Number = 32, ItemSlot = slot, Name = "Low;High" };
-        armor.QualifiedCharacters.Add(new BasicModel.CharacterClass { Number = 4 });
-        armor.QualifiedCharacters.Add(new BasicModel.CharacterClass { Number = 6 });
+        armor.QualifiedCharacters.Add(includeDarkKnight ? darkKnight : bladeKnight);
+        armor.QualifiedCharacters.Add(darkLord);
         var page = ItemNamePage.Create([armor], 0);
 
+        var expected = (1u << bladeKnight.Number) | (1u << bladeMaster.Number) | (1u << darkLord.Number) | (1u << lordEmperor.Number);
+        if (includeDarkKnight)
+        {
+            expected |= 1u << darkKnight.Number;
+        }
+
         Assert.That(page.Names, Is.Empty);
-        Assert.That(page.QualifiedClasses[(8 * 512) + 32], Is.EqualTo((1u << 4) | (1u << 6)));
+        Assert.That(page.QualifiedClasses[(8 * 512) + 32], Is.EqualTo(expected));
     }
 }

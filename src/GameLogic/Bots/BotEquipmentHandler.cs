@@ -240,7 +240,7 @@ internal static class BotEquipmentHandler
     {
         if (definition.ItemSlot is not { ItemSlots.Count: > 0 }
             || definition.IsAmmunition
-            || !definition.QualifiedCharacters.Contains(characterClass))
+            || !CharacterClassFamily.CanEquip(definition, characterClass))
         {
             return false;
         }

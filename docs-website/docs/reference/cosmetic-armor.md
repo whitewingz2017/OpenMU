@@ -9,8 +9,9 @@ still apply. The bag stays visible on both pages.
 One armor skin changes the appearance of the helmet, armor, pants, gloves and
 boots together. Wings, weapons, shields and pets remain separate items. Real
 combat equipment stays equipped underneath the skins. The item definition's
-**Qualified Characters** list controls which classes can equip a skin. Add each
-eligible promotion separately. An empty list allows every class to equip that skin.
+**Qualified Characters** list sets the minimum class in each eligible promotion
+chain. Selecting Dark Knight also allows Blade Knight and Blade Master.
+An empty list allows every class to equip that skin.
 Nearby players see the equipped skin's upgrade level on every piece of a full
 set, including its +15 appearance, both when entering view and when skins change.
 For imported full sets, deploy the updated server and apply **Set 315 Cosmetic Armor

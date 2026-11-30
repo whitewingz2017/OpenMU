@@ -132,7 +132,7 @@ internal static class BotWingHandler
             var candidates = player.GameContext.Configuration.Items
                 .Where(d => TierIds(tier).Contains((d.Group, d.Number))
                             && d.ItemSlot?.ItemSlots.Contains(InventoryConstants.WingsSlot) == true
-                            && d.QualifiedCharacters.Contains(characterClass))
+                            && CharacterClassFamily.CanEquip(d, characterClass))
                 .ToList();
             if (candidates.Count == 0)
             {

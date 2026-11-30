@@ -69,4 +69,26 @@ public static class CharacterClassFamily
 
         return false;
     }
+
+    /// <summary>Checks whether the class is at or above a configured equipment requirement.</summary>
+    /// <param name="item">The item definition.</param>
+    /// <param name="characterClass">The class trying to equip the item.</param>
+    /// <returns>Whether the class meets a configured minimum.</returns>
+    internal static bool CanEquip(ItemDefinition item, CharacterClass characterClass)
+        => EquipmentClasses(item).Any(qualified => qualified.Number == characterClass.Number);
+
+    /// <summary>Gets each configured equipment class and its subsequent promotions.</summary>
+    /// <param name="item">The item definition.</param>
+    /// <returns>The eligible classes for a nonempty requirement.</returns>
+    internal static IEnumerable<CharacterClass> EquipmentClasses(ItemDefinition item)
+    {
+        var visited = new HashSet<byte>();
+        foreach (var minimum in item.QualifiedCharacters)
+        {
+            for (CharacterClass? member = minimum; member is not null && visited.Add(member.Number); member = member.NextGenerationClass)
+            {
+                yield return member;
+            }
+        }
+    }
 }

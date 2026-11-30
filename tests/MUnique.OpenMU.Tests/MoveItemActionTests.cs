@@ -19,6 +19,7 @@ using MUnique.OpenMU.GameLogic.PlayerActions.Trade;
 using MUnique.OpenMU.GameLogic.Views.Trade;
 using MUnique.OpenMU.Persistence.InMemory;
 using MUnique.OpenMU.PlugIns;
+using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 
 /// <summary>
 /// Tests for <see cref="MoveItemAction"/>.
@@ -26,6 +27,39 @@ using MUnique.OpenMU.PlugIns;
 [TestFixture]
 public class MoveItemActionTests
 {
+    /// <summary>Equipment accepts the configured class and its promotions.</summary>
+    /// <param name="minimumClass">The configured equipment requirement.</param>
+    /// <param name="characterClass">The class trying to equip the item.</param>
+    /// <param name="allowed">Whether the item should be equipped.</param>
+    [TestCase(4, 4, true)]
+    [TestCase(4, 6, true)]
+    [TestCase(4, 7, true)]
+    [TestCase(4, 8, false)]
+    [TestCase(6, 4, false)]
+    [TestCase(6, 7, true)]
+    public async ValueTask EquipUsesMinimumClassAsync(byte minimumClass, byte characterClass, bool allowed)
+    {
+        var player = await CreateTestPlayerAsync().ConfigureAwait(false);
+        var bladeMaster = new BasicModel.CharacterClass { Number = 7 };
+        var bladeKnight = new BasicModel.CharacterClass { Number = 6, NextGenerationClass = bladeMaster };
+        var darkKnight = new BasicModel.CharacterClass { Number = 4, NextGenerationClass = bladeKnight };
+        player.SelectedCharacter!.CharacterClass = new BasicModel.CharacterClass { Number = characterClass };
+
+        const byte bagSlot = 20;
+        var targetSlot = InventoryConstants.LeftHandSlot;
+        var slot = new BasicModel.ItemSlotType();
+        slot.ItemSlots.Add(targetSlot);
+        var definition = new BasicModel.ItemDefinition { ItemSlot = slot, Width = 1, Height = 1, Durability = 20 };
+        definition.QualifiedCharacters.Add(minimumClass == darkKnight.Number ? darkKnight : bladeKnight);
+        var item = CreateItem(definition, 20);
+        await player.Inventory!.AddItemAsync(bagSlot, item).ConfigureAwait(false);
+
+        await new MoveItemAction().MoveItemAsync(player, bagSlot, Storages.Inventory, targetSlot, Storages.Inventory).ConfigureAwait(false);
+
+        Assert.That(player.Inventory.GetItem(targetSlot), allowed ? Is.SameAs(item) : Is.Null);
+        Assert.That(player.Inventory.GetItem(bagSlot), allowed ? Is.Null : Is.SameAs(item));
+    }
+
     /// <summary>
     /// Shared weapon hand slots must not grant dual wielding to classes without it.
     /// A single-hand shield remains usable by those classes.

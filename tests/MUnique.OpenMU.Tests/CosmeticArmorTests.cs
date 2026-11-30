@@ -207,12 +207,17 @@ public class CosmeticArmorTests
     [TestCase(20, true)]
     [TestCase(23, true)]
     [TestCase(6, true)]
-    [TestCase(7, false)]
+    [TestCase(7, true)]
     public async Task SkinUsesTheConfiguredClassListAsync(byte classNumber, bool allowed)
     {
         var (player, item) = await CreateAsync().ConfigureAwait(false);
         item.Definition!.Number = 315;
-        foreach (var qualified in new byte[] { 6, 8, 10, 11, 20, 22, 23 })
+        item.Definition.QualifiedCharacters.Add(new BasicModel.CharacterClass
+        {
+            Number = 6,
+            NextGenerationClass = new BasicModel.CharacterClass { Number = 7 },
+        });
+        foreach (var qualified in new byte[] { 8, 10, 11, 20, 22, 23 })
         {
             item.Definition.QualifiedCharacters.Add(new BasicModel.CharacterClass { Number = qualified });
         }

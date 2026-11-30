@@ -30,7 +30,7 @@ public static class CosmeticArmorRules
             return false;
         }
         return definition.QualifiedCharacters.Count == 0
-            || definition.QualifiedCharacters.Any(qualified => qualified.Number == characterClass.Number);
+            || CharacterClassFamily.CanEquip(definition, characterClass);
     }
 
     /// <summary>Checks whether the selected character's family can buy or rent the skin.</summary>
