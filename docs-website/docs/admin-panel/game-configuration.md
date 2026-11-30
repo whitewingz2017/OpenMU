@@ -116,6 +116,10 @@ Item definitions with their requirements, level tables, possible options, socket
 and the classes which may equip them. Items use a dedicated editor with a
 graphical representation instead of the plain generic form.
 
+Under **Base Power Up Attributes**, click **Edit** beside a bonus to view its
+current base value, target attribute, aggregate type and optional bonus table.
+Click **Save** on that form to apply the edit.
+
 For equipment, select the minimum class in each eligible promotion chain under
 **Qualified Characters**. Selecting Dark Knight also allows Blade Knight and
 Blade Master. Selecting Blade Knight allows Blade Knight and Blade Master.

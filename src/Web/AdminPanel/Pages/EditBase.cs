@@ -357,9 +357,11 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
             {
                 if (this.EditDataSource.IsSupporting(this.Type))
                 {
+                    // Collection entries can change after the data source builds its ID index.
+                    var objects = this.EditDataSource.GetAll(this.Type);
                     this._model = this.Id == default
-                        ? this.EditDataSource.GetAll(this.Type).OfType<object>().FirstOrDefault()
-                        : this.EditDataSource.Get(this.Id);
+                        ? objects.OfType<object>().FirstOrDefault()
+                        : objects.OfType<IIdentifiable>().FirstOrDefault(item => item.Id == this.Id);
                 }
                 else
                 {
