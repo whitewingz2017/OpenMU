@@ -15,7 +15,7 @@
     <tr>
         <th class="description-column">@Resources.Description</th>
         <th>@Resources.ItemType</th>
-        <th title="@Resources.ChanceHint">@Resources.ChancePercent</th>
+        <th title="@(this.IsItemBoxDrop ? ItemBoxResources.Text("BoxRewardChanceHint") : Resources.ChanceHint)">@Resources.ChancePercent</th>
         @if (this.IsItemBoxDrop)
         {
             <th title="@Resources.SourceItemLevelHint">@Resources.SourceItemLevel</th>

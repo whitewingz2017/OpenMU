@@ -109,7 +109,14 @@ public class DefaultDropGenerator : IDropGenerator
     /// <inheritdoc/>
     public (Item? Item, uint? Money, ItemDropEffect DropEffect) GenerateItemDrop(IEnumerable<DropItemGroup> groups)
     {
-        var group = this.SelectRandomGroup(groups.OrderBy(group => group.Chance), 1.0);
+        // Item boxes use a 100% money group as the fallback when the reward roll misses.
+        var groupsByFallback = groups
+            .Where(group => group.Chance > 0 && double.IsFinite(group.Chance))
+            .OrderBy(group => group.Chance)
+            .ToLookup(group => group is ItemDropItemGroup { ItemType: SpecialItemType.Money, Chance: >= 1.0 });
+        var rewardGroups = groupsByFallback[false];
+        var group = this.SelectRandomGroup(rewardGroups, rewardGroups.Sum(group => group.Chance))
+            ?? groupsByFallback[true].FirstOrDefault();
         if (group is null)
         {
             return (null, null, ItemDropEffect.Undefined);

@@ -16,6 +16,56 @@ using MUnique.OpenMU.GameLogic.Attributes;
 [TestFixture]
 public class DropGeneratorTest
 {
+    /// <summary>
+    /// Every positive item reward can roll when the total chance exceeds 100%.
+    /// </summary>
+    /// <param name="roll">The random fraction for the group roll.</param>
+    /// <param name="expectedNumber">The number of the item which should drop.</param>
+    [TestCase(0.1, 0)]
+    [TestCase(0.4, 1)]
+    [TestCase(0.9, 2)]
+    public void OverlappingBoxRewardsAreScaledWithoutTheZenFallback(double roll, short expectedNumber)
+    {
+        var groups = new List<ItemDropItemGroup>
+        {
+            new Persistence.BasicModel.ItemDropItemGroup { ItemType = SpecialItemType.Money, Chance = 1, MoneyAmount = 2004 },
+        };
+        var chances = new[] { 0.5, 0.5, 1.0 };
+        for (short number = 0; number < chances.Length; number++)
+        {
+            var group = new Persistence.BasicModel.ItemDropItemGroup { ItemType = SpecialItemType.RandomItem, Chance = chances[number] };
+            group.PossibleItems.Add(new Persistence.BasicModel.ItemDefinition { Number = number, Durability = 1 });
+            groups.Add(group);
+        }
+
+        var result = new DefaultDropGenerator(this.GetGameConfig(), this.GetRandomizer2(0, roll)).GenerateItemDrop(groups);
+
+        Assert.That(result.Item?.Definition?.Number, Is.EqualTo(expectedNumber));
+        Assert.That(result.Money, Is.Null);
+    }
+
+    /// <summary>
+    /// A box whose item roll misses still pays its configured Zen fallback when present.
+    /// </summary>
+    /// <param name="hasFallback">Whether the box has a Zen fallback.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public void BoxRewardRollKeepsTheChanceToMissBelowOneHundredPercent(bool hasFallback)
+    {
+        var reward = new Persistence.BasicModel.ItemDropItemGroup { ItemType = SpecialItemType.RandomItem, Chance = 0.3 };
+        reward.PossibleItems.Add(new Persistence.BasicModel.ItemDefinition { Durability = 1 });
+        var groups = new List<ItemDropItemGroup> { reward };
+        if (hasFallback)
+        {
+            groups.Add(new Persistence.BasicModel.ItemDropItemGroup { ItemType = SpecialItemType.Money, Chance = 1, MoneyAmount = 2004 });
+        }
+
+        var result = new DefaultDropGenerator(this.GetGameConfig(), this.GetRandomizer2(0, 0.9)).GenerateItemDrop(groups);
+
+        Assert.That(result.Item, Is.Null);
+        Assert.That(result.Money, Is.EqualTo(hasFallback ? 2004u : (uint?)null));
+    }
+
     /// <summary>Both normal and excellent box drops obey the cap and use one 30% luck roll.</summary>
     [TestCase(SpecialItemType.RandomItem, 1, true)]
     [TestCase(SpecialItemType.RandomItem, 2, false)]

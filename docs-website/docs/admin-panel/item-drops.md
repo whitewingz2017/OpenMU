@@ -197,8 +197,12 @@ preserved. Restart the server after applying and editing the reward tables.
 
 What drops when a player drops an item like a *Box of Luck* or a
 *Box of Kundun*. For each such item, one of its groups with the matching
-**source item level** is selected by its chance. In addition to the fields of the
-map drop groups, a group has:
+**source item level** is selected by its chance. If those chances add up to more
+than 100%, they are scaled proportionally so every group with a positive chance
+can still roll. A money group set to 100% pays Zen when the other groups miss.
+For a normal item group, the box picks one item from its **Possible items**
+list at equal odds. In addition to the fields of the map drop groups, a group
+has:
 
 | Field | Meaning |
 |---|---|
