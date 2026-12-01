@@ -29,6 +29,10 @@ public class ShowCharacterDeleteResponsePlugIn : IShowCharacterDeleteResponsePlu
     public async ValueTask ShowCharacterDeleteResponseAsync(CharacterDeleteResult result)
     {
         await this._player.Connection.SendCharacterDeleteResponseAsync(ConvertResult(result)).ConfigureAwait(false);
+        if (result == CharacterDeleteResult.Successful)
+        {
+            await ShowCharacterListExtendedPlugIn.RefreshCreationUnlockFlagsAsync(this._player).ConfigureAwait(false);
+        }
     }
 
     private static CharacterDeleteResponse.CharacterDeleteResult ConvertResult(CharacterDeleteResult result)

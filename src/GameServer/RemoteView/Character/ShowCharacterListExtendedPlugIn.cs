@@ -43,10 +43,23 @@ public class ShowCharacterListExtendedPlugIn : IShowCharacterListPlugIn
 
         var unlockFlags = ShowCharacterListPlugIn.CreateUnlockFlags(this._player, account);
         await this.SendCharacterListAsync(connection, account, unlockFlags).ConfigureAwait(false);
-        if (unlockFlags > CharacterCreationUnlockFlags.None)
+        await connection.SendCharacterClassCreationUnlockAsync(unlockFlags).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Refreshes the class buttons after a character is added to or removed from the account.
+    /// </summary>
+    /// <param name="player">The player whose characters changed.</param>
+    internal static async ValueTask RefreshCreationUnlockFlagsAsync(RemotePlayer player)
+    {
+        if (player.ClientVersion < new ClientVersion(106, 3, ClientLanguage.Invariant)
+            || player.Connection is not { } connection || player.Account is not { } account)
         {
-            await connection.SendCharacterClassCreationUnlockAsync(unlockFlags).ConfigureAwait(false);
+            return;
         }
+
+        var unlockFlags = ShowCharacterListPlugIn.CreateUnlockFlags(player, account);
+        await connection.SendCharacterClassCreationUnlockAsync(unlockFlags).ConfigureAwait(false);
     }
 
     private async ValueTask SendCharacterListAsync(IConnection connection, Account account, CharacterCreationUnlockFlags unlockFlags)

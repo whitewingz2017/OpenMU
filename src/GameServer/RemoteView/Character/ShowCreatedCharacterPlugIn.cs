@@ -56,5 +56,6 @@ public class ShowCreatedCharacterPlugIn : IShowCreatedCharacterPlugIn
         }
 
         await connection.SendAsync(Write).ConfigureAwait(false);
+        await ShowCharacterListExtendedPlugIn.RefreshCreationUnlockFlagsAsync(this._player).ConfigureAwait(false);
     }
 }

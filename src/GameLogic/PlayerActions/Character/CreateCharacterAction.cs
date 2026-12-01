@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.PlayerActions.Character;
 
+using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.PlugIns.UnlockCharacterClass;
 using MUnique.OpenMU.GameLogic.Views.Character;
@@ -13,6 +14,30 @@ using MUnique.OpenMU.GameLogic.Views.Character;
 /// </summary>
 public class CreateCharacterAction
 {
+    /// <summary>
+    /// Checks whether this class can be created and the account meets its normal level requirement.
+    /// </summary>
+    /// <param name="gameContext">The current game context.</param>
+    /// <param name="account">The account creating the character.</param>
+    /// <param name="characterClass">The class to create.</param>
+    /// <returns>Whether the account meets the class creation requirements.</returns>
+    public static bool CanCreateCharacterClass(IGameContext gameContext, Account account, CharacterClass characterClass)
+    {
+        if (!characterClass.CanGetCreated || characterClass.HomeMap is null)
+        {
+            return false;
+        }
+
+        if (characterClass.Number == UnlockRageFighterAtLevel150.RageFighterNumber)
+        {
+            return UnlockRageFighterAtLevel150.CanCreateRageFighter(gameContext, account);
+        }
+
+        var minimumLevel = characterClass.LevelRequirementByCreation;
+        return minimumLevel <= 0 || account.Characters.Any(character => character.Attributes.Any(attribute =>
+            attribute.Definition == Stats.Level && attribute.Value >= minimumLevel));
+    }
+
     /// <summary>
     /// Tries to create a new character.
     /// </summary>
@@ -65,13 +90,7 @@ public class CreateCharacterAction
             return null;
         }
 
-        if (!characterClass.CanGetCreated || characterClass.HomeMap is null)
-        {
-            return null;
-        }
-
-        if (characterClass.Number == UnlockRageFighterAtLevel150.RageFighterNumber
-            && !UnlockRageFighterAtLevel150.CanCreateRageFighter(player.GameContext, account))
+        if (!CanCreateCharacterClass(player.GameContext, account, characterClass))
         {
             return null;
         }

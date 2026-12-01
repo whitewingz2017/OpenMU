@@ -98,6 +98,13 @@ Route `edit-config-grid/…CharacterClass/`
 Stat attributes and their growth per level, level requirements, the evolution
 path from one class to the next, the home map, and the stat point gain per level.
 
+Set **Level Requirement By Creation** on the base class to require an existing
+character on the same account to reach that normal level. For example, set it to
+`400` on **Summoner**. Once an existing character meets the requirement, the
+Summoner button becomes available at character selection. A saved class unlock
+or character card cannot waive a positive level requirement. Rage Fighter uses
+its own [creation level setting](plugins.md#rage-fighter-creation-level).
+
 ## Skills
 
 Route `edit-config-grid/…Skill/`

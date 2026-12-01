@@ -7,7 +7,7 @@ namespace MUnique.OpenMU.GameServer.RemoteView.Character;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.Attributes;
-using MUnique.OpenMU.GameLogic.PlugIns.UnlockCharacterClass;
+using MUnique.OpenMU.GameLogic.PlayerActions.Character;
 using MUnique.OpenMU.GameLogic.Views.Character;
 using MUnique.OpenMU.GameServer.RemoteView.Guild;
 using MUnique.OpenMU.Interfaces;
@@ -59,16 +59,21 @@ public class ShowCharacterListPlugIn : IShowCharacterListPlugIn
     /// <returns>The classes that the client should make available.</returns>
     internal static CharacterCreationUnlockFlags CreateUnlockFlags(RemotePlayer player, Account account)
     {
-        byte aggregatedFlags = 0;
-        var result = account.UnlockedCharacterClasses?
-            .Select(c => c.CreationAllowedFlag)
-            .Aggregate(aggregatedFlags, (current, flag) => (byte)(current | flag)) ?? 0;
-        var flags = (CharacterCreationUnlockFlags)result & ~CharacterCreationUnlockFlags.RageFighter;
-        if (player.GameContext.Configuration.CharacterClasses.Any(c =>
-                c.Number == (byte)CharacterClassNumber.RageFighter && c.CanGetCreated && c.HomeMap is not null)
-            && UnlockRageFighterAtLevel150.CanCreateRageFighter(player.GameContext, account))
+        var flags = CharacterCreationUnlockFlags.None;
+        foreach (var characterClass in player.GameContext.Configuration.CharacterClasses)
         {
-            flags |= CharacterCreationUnlockFlags.RageFighter;
+            var isRageFighter = characterClass.Number == (byte)CharacterClassNumber.RageFighter;
+            var flag = isRageFighter ? CharacterCreationUnlockFlags.RageFighter : (CharacterCreationUnlockFlags)characterClass.CreationAllowedFlag;
+            if (flag == CharacterCreationUnlockFlags.None || !CreateCharacterAction.CanCreateCharacterClass(player.GameContext, account, characterClass))
+            {
+                continue;
+            }
+
+            if (isRageFighter || characterClass.LevelRequirementByCreation > 0
+                || account.UnlockedCharacterClasses?.Any(c => c.Number == characterClass.Number) == true)
+            {
+                flags |= flag;
+            }
         }
 
         return flags;
