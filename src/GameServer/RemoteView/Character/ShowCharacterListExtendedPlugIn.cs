@@ -41,21 +41,12 @@ public class ShowCharacterListExtendedPlugIn : IShowCharacterListPlugIn
             return;
         }
 
-        var unlockFlags = CreateUnlockFlags(account);
+        var unlockFlags = ShowCharacterListPlugIn.CreateUnlockFlags(this._player, account);
         await this.SendCharacterListAsync(connection, account, unlockFlags).ConfigureAwait(false);
         if (unlockFlags > CharacterCreationUnlockFlags.None)
         {
             await connection.SendCharacterClassCreationUnlockAsync(unlockFlags).ConfigureAwait(false);
         }
-    }
-
-    private static CharacterCreationUnlockFlags CreateUnlockFlags(Account account)
-    {
-        byte aggregatedFlags = 0;
-        var result = account.UnlockedCharacterClasses?
-            .Select(c => c.CreationAllowedFlag)
-            .Aggregate(aggregatedFlags, (current, flag) => (byte)(current | flag)) ?? 0;
-        return (CharacterCreationUnlockFlags)result;
     }
 
     private async ValueTask SendCharacterListAsync(IConnection connection, Account account, CharacterCreationUnlockFlags unlockFlags)

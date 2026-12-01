@@ -820,10 +820,10 @@
     <value>Unlocks the Magic Gladiator character class as soon as the first character of an account reaches level 220.</value>
   </data>
   <data name="UnlockRageFighterAtLevel150_Name" xml:space="preserve">
-    <value>UnlockRageFighterAtLevel150</value>
+    <value>Rage Fighter creation level</value>
   </data>
   <data name="UnlockRageFighterAtLevel150_Description" xml:space="preserve">
-    <value>Unlocks the Rage Fighter character class as soon as the first character of an account reaches level 150.</value>
+    <value>Sets the minimum level an existing character on the account must have to create a Rage Fighter. The default is 400.</value>
   </data>
   <data name="UnlockSummonerAtLevel1_Name" xml:space="preserve">
     <value>UnlockSummonerAtLevel1</value>

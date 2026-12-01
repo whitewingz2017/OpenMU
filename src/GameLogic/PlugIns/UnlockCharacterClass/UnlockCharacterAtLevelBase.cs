@@ -26,6 +26,11 @@ public abstract class UnlockCharacterAtLevelBase : ICharacterLevelUpPlugIn
         this._warningMessage = $"Couldn't unlock {className}, because it couldn't be found in the configuration.";
     }
 
+    /// <summary>
+    /// Gets the normal character level required for the unlock.
+    /// </summary>
+    protected virtual int MinimumLevel => this._minimumLevel;
+
     /// <inheritdoc />
     public void CharacterLeveledUp(Player player)
     {
@@ -34,7 +39,7 @@ public abstract class UnlockCharacterAtLevelBase : ICharacterLevelUpPlugIn
         // own stale copy of the account) lets two siblings pass the duplicate check below at the same
         // time - both insert the same unlock row and the account's saves keep failing with a duplicate
         // key of "PK_AccountCharacterClass" until the next restart.
-        if (player.Level >= this._minimumLevel
+        if (player.Level >= this.MinimumLevel
             && player.Account is { IsBot: false } account
             && account.UnlockedCharacterClasses.All(c => c.Number != this._classNumber))
         {

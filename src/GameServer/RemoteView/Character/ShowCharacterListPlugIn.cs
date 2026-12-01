@@ -7,10 +7,12 @@ namespace MUnique.OpenMU.GameServer.RemoteView.Character;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.PlugIns.UnlockCharacterClass;
 using MUnique.OpenMU.GameLogic.Views.Character;
 using MUnique.OpenMU.GameServer.RemoteView.Guild;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Network;
+using MUnique.OpenMU.Network.Packets;
 using MUnique.OpenMU.Network.Packets.ServerToClient;
 using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.PlugIns;
@@ -41,7 +43,7 @@ public class ShowCharacterListPlugIn : IShowCharacterListPlugIn
             return;
         }
 
-        var unlockFlags = CreateUnlockFlags(account);
+        var unlockFlags = CreateUnlockFlags(this._player, account);
         await this.SendCharacterListAsync(connection, account, unlockFlags).ConfigureAwait(false);
         if (unlockFlags > CharacterCreationUnlockFlags.None)
         {
@@ -49,13 +51,27 @@ public class ShowCharacterListPlugIn : IShowCharacterListPlugIn
         }
     }
 
-    private static CharacterCreationUnlockFlags CreateUnlockFlags(Account account)
+    /// <summary>
+    /// Gets the account's class unlocks for either character-list packet format.
+    /// </summary>
+    /// <param name="player">The remote player requesting the list.</param>
+    /// <param name="account">The account whose characters are listed.</param>
+    /// <returns>The classes that the client should make available.</returns>
+    internal static CharacterCreationUnlockFlags CreateUnlockFlags(RemotePlayer player, Account account)
     {
         byte aggregatedFlags = 0;
         var result = account.UnlockedCharacterClasses?
             .Select(c => c.CreationAllowedFlag)
             .Aggregate(aggregatedFlags, (current, flag) => (byte)(current | flag)) ?? 0;
-        return (CharacterCreationUnlockFlags)result;
+        var flags = (CharacterCreationUnlockFlags)result & ~CharacterCreationUnlockFlags.RageFighter;
+        if (player.GameContext.Configuration.CharacterClasses.Any(c =>
+                c.Number == (byte)CharacterClassNumber.RageFighter && c.CanGetCreated && c.HomeMap is not null)
+            && UnlockRageFighterAtLevel150.CanCreateRageFighter(player.GameContext, account))
+        {
+            flags |= CharacterCreationUnlockFlags.RageFighter;
+        }
+
+        return flags;
     }
 
     private async ValueTask SendCharacterListAsync(IConnection connection, Account account, CharacterCreationUnlockFlags unlockFlags)

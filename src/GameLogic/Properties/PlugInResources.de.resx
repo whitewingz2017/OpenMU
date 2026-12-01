@@ -814,10 +814,10 @@
     <value>Schaltet die Charakterklasse Magischer Gladiator frei, sobald der erste Charakter eines Kontos Level 220 erreicht.</value>
   </data>
   <data name="UnlockRageFighterAtLevel150_Name" xml:space="preserve">
-    <value>Wutkämpfer ab Level 150 freischalten</value>
+    <value>Mindestlevel für Wutkämpfer</value>
   </data>
   <data name="UnlockRageFighterAtLevel150_Description" xml:space="preserve">
-    <value>Schaltet die Charakterklasse Wutkämpfer frei, sobald der erste Charakter eines Kontos Level 150 erreicht.</value>
+    <value>Legt das Mindestlevel eines bestehenden Charakters auf dem Konto fest, um einen Wutkämpfer zu erstellen. Der Standardwert ist 400.</value>
   </data>
   <data name="UnlockSummonerAtLevel1_Name" xml:space="preserve">
     <value>Beschwörer ab Level 1 freischalten</value>

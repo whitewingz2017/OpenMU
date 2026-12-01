@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic.PlayerActions.Character;
 
 using MUnique.OpenMU.GameLogic.PlugIns;
+using MUnique.OpenMU.GameLogic.PlugIns.UnlockCharacterClass;
 using MUnique.OpenMU.GameLogic.Views.Character;
 
 /// <summary>
@@ -65,6 +66,12 @@ public class CreateCharacterAction
         }
 
         if (!characterClass.CanGetCreated || characterClass.HomeMap is null)
+        {
+            return null;
+        }
+
+        if (characterClass.Number == UnlockRageFighterAtLevel150.RageFighterNumber
+            && !UnlockRageFighterAtLevel150.CanCreateRageFighter(player.GameContext, account))
         {
             return null;
         }

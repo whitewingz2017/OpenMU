@@ -761,10 +761,10 @@
     <value>账号中首个角色达到 220 级时解锁魔剑士职业。</value>
   </data>
   <data name="UnlockRageFighterAtLevel150_Name" xml:space="preserve">
-    <value>150 级解锁格斗家</value>
+    <value>创建格斗家的等级要求</value>
   </data>
   <data name="UnlockRageFighterAtLevel150_Description" xml:space="preserve">
-    <value>账号中首个角色达到 150 级时解锁格斗家职业。</value>
+    <value>设置创建格斗家时同一账号上已有角色必须达到的最低等级，默认为 400 级。</value>
   </data>
   <data name="UnlockSummonerAtLevel1_Name" xml:space="preserve">
     <value>1 级解锁召唤术师</value>

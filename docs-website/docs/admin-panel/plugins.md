@@ -82,6 +82,14 @@ point, the change is picked up by the running server or requires a reload — us
 **Reload configuration and restart all game servers** on the
 [Servers page](servers.md) if you don't see an effect.
 
+## Rage Fighter creation level
+
+An account can create a Rage Fighter when one of its existing characters has
+a normal level of at least 400. Change the threshold under **Configuration →
+Plugins → Player leveled up → Rage Fighter creation level**. Inactive plugins
+use the default level of 400. A character card grants an account unlock but
+does not waive the level requirement.
+
 ## Feature plugins
 
 Some plugins are not a single mechanic but a whole feature with its own
