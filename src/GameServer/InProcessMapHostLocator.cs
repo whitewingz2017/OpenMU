@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameServer;
 
+using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.Interfaces;
 
@@ -30,7 +31,7 @@ public sealed class InProcessMapHostLocator : IMapHostLocator
     }
 
     /// <inheritdoc />
-    public async ValueTask<MapHost?> LocateAsync(IGameServerContext requester, ushort mapNumber)
+    public async ValueTask<MapHost?> LocateAsync(IGameServerContext requester, Account? account, ushort mapNumber)
     {
         // The game server with the lowest id wins, so that all game servers agree on the same
         // host when more than one of them hosts the map.
@@ -43,7 +44,8 @@ public sealed class InProcessMapHostLocator : IMapHostLocator
 
         foreach (var context in candidates)
         {
-            if (await context.GetMapAsync(mapNumber).ConfigureAwait(false) is { } map)
+            if (context.AccessMode.AllowsEntry(account, DateTime.UtcNow)
+                && await context.GetMapAsync(mapNumber).ConfigureAwait(false) is { } map)
             {
                 return new MapHost(context.Id, map);
             }

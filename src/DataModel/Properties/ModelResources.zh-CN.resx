@@ -6220,4 +6220,16 @@
   <data name="GameMapDefinition_TerrainVariants_Caption" xml:space="preserve">
     <value>地形变体</value>
   </data>
+  <data name="GameServerDefinition_AccessMode_Caption" xml:space="preserve">
+    <value>进入权限</value>
+  </data>
+  <data name="GameServerAccessMode_Public_Caption" xml:space="preserve">
+    <value>公开</value>
+  </data>
+  <data name="GameServerAccessMode_GameMasterOnly_Caption" xml:space="preserve">
+    <value>仅限游戏管理员</value>
+  </data>
+  <data name="GameServerAccessMode_GoldOnly_Caption" xml:space="preserve">
+    <value>仅限黄金频道会员</value>
+  </data>
 </root>

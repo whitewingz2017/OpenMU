@@ -118,6 +118,9 @@ public class GameServerContext : GameContext, IGameServerContext
     public override bool PvpEnabled => this._gameServerDefinition.PvpEnabled;
 
     /// <inheritdoc />
+    public GameServerAccessMode AccessMode => this._gameServerDefinition.AccessMode;
+
+    /// <inheritdoc />
     public override string ToString()
     {
         return $"Game Server {this.Id}";

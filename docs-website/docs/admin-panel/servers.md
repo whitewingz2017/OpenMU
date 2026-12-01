@@ -97,12 +97,26 @@ The **+ Game server** button opens a small form:
 | Description | The name shown in the panel |
 | Experience rate | The experience multiplier of this server |
 | PvP enabled | Whether players can attack each other on this server |
+| Access | Public, GM only, or Gold only |
 | Server configuration | Which `GameServerConfiguration` to use — this defines the maps the server hosts |
 | Client | The `GameClientDefinition` which is expected to connect |
 | Network port | The TCP port of the listener, e.g. 45907 |
 
 After saving, the new server appears in the list, stopped, and can be started
 right away.
+
+### Set channel access
+
+Click a game server's name on **Servers**, change **Access**, and save. Use
+**Reload configuration and restart all game servers** to apply changes to a
+running server. New and existing servers default to **Public**. PvP has its own
+setting on each channel.
+
+- **Public** admits any account eligible to log in.
+- **GM only** admits `GameMaster` and `GameMasterInvisible` accounts.
+- **Gold only** requires an account's Gold Channel Ticket time to be active.
+  The server checks the UTC expiry (`VipExpiresAtUtc`) when a player logs in
+  or enters a shared map hosted by the channel.
 
 ### Share a map between game servers
 
@@ -116,9 +130,9 @@ A map is shared when only some game servers host it:
    it.
 
 A player whose game server doesn't host the map then enters it on a game server
-which does. When several game servers host it, the one with the lowest server id
-is used. The player stays connected to its own game server: the game client
-doesn't reconnect, and the player still counts towards its own game server.
+which does and allows the player's account to enter. Among eligible hosts, the
+one with the lowest server id is used. The player stays connected to its own game
+server and still counts towards its player limit.
 
 When the hosting game server is stopped, its guests are warped to their safezone.
 When no started game server hosts the map, players are warped to the home map of

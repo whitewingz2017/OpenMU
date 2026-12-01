@@ -3216,4 +3216,16 @@
   <data name="GameMapDefinition_TerrainVariants_Caption" xml:space="preserve">
     <value>Geländevarianten</value>
   </data>
+  <data name="GameServerDefinition_AccessMode_Caption" xml:space="preserve">
+    <value>Zugang</value>
+  </data>
+  <data name="GameServerAccessMode_Public_Caption" xml:space="preserve">
+    <value>Öffentlich</value>
+  </data>
+  <data name="GameServerAccessMode_GameMasterOnly_Caption" xml:space="preserve">
+    <value>Nur Spielleiter</value>
+  </data>
+  <data name="GameServerAccessMode_GoldOnly_Caption" xml:space="preserve">
+    <value>Nur Gold</value>
+  </data>
 </root>

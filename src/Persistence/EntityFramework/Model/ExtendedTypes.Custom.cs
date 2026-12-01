@@ -280,7 +280,9 @@ internal partial class GameServerDefinition : IConvertibleTo<BasicModel.GameServ
 {
     public BasicModel.GameServerDefinition Convert()
     {
-        return BasicModelConverter.Convert<BasicModel.GameServerDefinition>(this);
+        var definition = BasicModelConverter.Convert<BasicModel.GameServerDefinition>(this);
+        definition.AccessMode = this.AccessMode;
+        return definition;
     }
 }
 

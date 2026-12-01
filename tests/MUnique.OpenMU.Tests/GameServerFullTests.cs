@@ -697,6 +697,38 @@ public class GameServerFullTests
         }
     }
 
+    /// <summary>
+    /// Checks the channel's access requirements before putting the account into a login session.
+    /// </summary>
+    /// <param name="accessMode">The channel's access setting.</param>
+    /// <param name="accountState">The account's state.</param>
+    /// <param name="goldMinutes">The minutes before the ticket expires, or null when there is no ticket.</param>
+    /// <param name="expected">The expected login result.</param>
+    [TestCase(GameServerAccessMode.Public, AccountState.Normal, null, LoginResult.Ok)]
+    [TestCase(GameServerAccessMode.GameMasterOnly, AccountState.Normal, 60, LoginResult.AccountBlocked)]
+    [TestCase(GameServerAccessMode.GameMasterOnly, AccountState.GameMaster, null, LoginResult.Ok)]
+    [TestCase(GameServerAccessMode.GameMasterOnly, AccountState.GameMasterInvisible, null, LoginResult.Ok)]
+    [TestCase(GameServerAccessMode.GoldOnly, AccountState.Normal, null, LoginResult.SubscriptionTimeOver)]
+    [TestCase(GameServerAccessMode.GoldOnly, AccountState.Normal, -60, LoginResult.SubscriptionTimeOver)]
+    [TestCase(GameServerAccessMode.GoldOnly, AccountState.GameMaster, null, LoginResult.SubscriptionTimeOver)]
+    [TestCase(GameServerAccessMode.GoldOnly, AccountState.Normal, 60, LoginResult.Ok)]
+    [TestCase(GameServerAccessMode.GoldOnly, AccountState.Banned, 60, LoginResult.AccountBlocked)]
+    public async ValueTask AppliesChannelAccessBeforeRegisteringLoginAsync(GameServerAccessMode accessMode, AccountState accountState, int? goldMinutes, LoginResult expected)
+    {
+        var account = new Persistence.BasicModel.Account { LoginName = "a", State = accountState };
+        account.VipExpiresAtUtc = goldMinutes is { } minutes ? DateTime.UtcNow.AddMinutes(minutes) : null;
+        this._playerContext.Setup(c => c.AuthenticateAsync("a", Password, It.IsAny<CancellationToken>())).ReturnsAsync(accountState);
+        this._playerContext.Setup(c => c.GetAccountByLoginNameAsync("a", It.IsAny<CancellationToken>())).ReturnsAsync(account);
+        var gameContext = this.CreateGameServerContext(maximumPlayers: 1, accessMode);
+        var player = await this.CreatePlayerAtLoginScreenAsync(gameContext).ConfigureAwait(false);
+
+        await new LoginAction().LoginAsync(player, "a", Password).ConfigureAwait(false);
+
+        VerifyLoginResult(player, expected);
+        this._loginServer.Verify(l => l.TryLoginAsync("a", It.IsAny<byte>()), expected == LoginResult.Ok ? Times.Once() : Times.Never());
+        Assert.That(gameContext.LoggedInPlayerCount, Is.EqualTo(expected == LoginResult.Ok ? 1 : 0));
+    }
+
     private static void VerifyLoginResult(Player player, LoginResult result)
     {
         Mock.Get(player.ViewPlugIns.GetPlugIn<IShowLoginResultPlugIn>()!)
@@ -711,9 +743,9 @@ public class GameServerFullTests
         return player;
     }
 
-    private GameServerContext CreateGameServerContext(short maximumPlayers)
+    private GameServerContext CreateGameServerContext(short maximumPlayers, GameServerAccessMode accessMode = GameServerAccessMode.Public)
     {
-        var context = LoginTestSetup.CreateGameServerContext(LoginTestSetup.CreatePersistence(this._playerContext.Object), this._loginServer.Object, maximumPlayers: maximumPlayers);
+        var context = LoginTestSetup.CreateGameServerContext(LoginTestSetup.CreatePersistence(this._playerContext.Object), this._loginServer.Object, maximumPlayers: maximumPlayers, accessMode: accessMode);
         this._contexts.Add(context);
         return context;
     }

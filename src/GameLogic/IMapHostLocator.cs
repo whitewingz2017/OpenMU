@@ -19,7 +19,8 @@ public interface IMapHostLocator
     /// Locates another game server which hosts the map with the specified number.
     /// </summary>
     /// <param name="requester">The context of the game server which doesn't host the map itself.</param>
+    /// <param name="account">The account attempting to enter the map.</param>
     /// <param name="mapNumber">The map number.</param>
     /// <returns>The located host; or <c>null</c>, if no other available game server hosts the map.</returns>
-    ValueTask<MapHost?> LocateAsync(IGameServerContext requester, ushort mapNumber);
+    ValueTask<MapHost?> LocateAsync(IGameServerContext requester, Account? account, ushort mapNumber);
 }

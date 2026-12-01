@@ -142,6 +142,7 @@ public partial class CreateGameServerConfig : ComponentBase, IAsyncDisposable
         result.ServerID = this._viewModel.ServerId;
         result.Description = this._viewModel.Description;
         result.PvpEnabled = this._viewModel.PvpEnabled;
+        result.AccessMode = this._viewModel.Access;
         result.ExperienceRate = this._viewModel.ExperienceRate;
         result.GameConfiguration = await this.DataSource.GetOwnerAsync().ConfigureAwait(false);
         result.ServerConfiguration = this._viewModel.ServerConfiguration!;
@@ -230,6 +231,12 @@ public partial class CreateGameServerConfig : ComponentBase, IAsyncDisposable
         /// </summary>
         [Display(Name = nameof(Resources.CreateGameServer_PvpEnabled), ResourceType = typeof(Resources))]
         public bool PvpEnabled { get; set; }
+
+        /// <summary>
+        /// Gets or sets which accounts may enter this server.
+        /// </summary>
+        [EnumDataType(typeof(GameServerAccessMode))]
+        public GameServerAccessMode Access { get; set; }
 
         /// <summary>
         /// Gets or sets the server configuration.

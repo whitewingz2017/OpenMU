@@ -38,6 +38,8 @@ public class SharedMapTests
 
     private GameServerInstance _hostingServer = null!;
 
+    private GameServerDefinition _hostingServerDefinition = null!;
+
     private GameServerInstance _nonHostingServer = null!;
 
     /// <summary>
@@ -59,8 +61,8 @@ public class SharedMapTests
 
         this._gameServers.Clear();
         var locator = new InProcessMapHostLocator(this._gameServers);
-        this._hostingServer = this.CreateGameServer(context, persistenceContextProvider, gameConfiguration, locator, HostingServerId, this._homeMap, this._sharedMap);
-        this._nonHostingServer = this.CreateGameServer(context, persistenceContextProvider, gameConfiguration, locator, NonHostingServerId, this._homeMap);
+        this._hostingServer = this.CreateGameServer(context, persistenceContextProvider, gameConfiguration, locator, HostingServerId, out this._hostingServerDefinition, this._homeMap, this._sharedMap);
+        this._nonHostingServer = this.CreateGameServer(context, persistenceContextProvider, gameConfiguration, locator, NonHostingServerId, out _, this._homeMap);
     }
 
     /// <summary>
@@ -163,6 +165,25 @@ public class SharedMapTests
         Assert.That(guest.CurrentMap, Is.Not.Null.And.SameAs(ownMap));
     }
 
+    /// <summary>
+    /// The host also checks Gold Channel eligibility for a player entering through a shared map.
+    /// </summary>
+    /// <param name="goldMinutes">The remaining ticket time, in minutes.</param>
+    /// <param name="canEnter">Whether the player can enter the shared map.</param>
+    [TestCase(-60, false)]
+    [TestCase(60, true)]
+    public async ValueTask GoldOnlyHostChecksSharedMapEntryAsync(int goldMinutes, bool canEnter)
+    {
+        this._hostingServerDefinition.AccessMode = GameServerAccessMode.GoldOnly;
+        var player = await this.CreatePlayerAsync(this._nonHostingServer).ConfigureAwait(false);
+        player.Account!.VipExpiresAtUtc = DateTime.UtcNow.AddMinutes(goldMinutes);
+
+        await this.WarpAsync(player, this._sharedMap).ConfigureAwait(false);
+
+        var hostedMap = await this._hostingServer.Context.GetMapAsync((ushort)SharedMapNumber).ConfigureAwait(false);
+        Assert.That(hostedMap!.GetPlayers().Contains(player), Is.EqualTo(canEnter));
+    }
+
     private static GameMapDefinition CreateMap(IContext context, GameConfiguration gameConfiguration, short number)
     {
         var map = context.CreateNew<GameMapDefinition>();
@@ -180,7 +201,7 @@ public class SharedMapTests
         return map;
     }
 
-    private GameServerInstance CreateGameServer(IContext context, IPersistenceContextProvider persistenceContextProvider, GameConfiguration gameConfiguration, IMapHostLocator locator, byte serverId, params GameMapDefinition[] hostedMaps)
+    private GameServerInstance CreateGameServer(IContext context, IPersistenceContextProvider persistenceContextProvider, GameConfiguration gameConfiguration, IMapHostLocator locator, byte serverId, out GameServerDefinition serverDefinition, params GameMapDefinition[] hostedMaps)
     {
         var serverConfiguration = context.CreateNew<GameServerConfiguration>();
         foreach (var map in hostedMaps)
@@ -188,7 +209,7 @@ public class SharedMapTests
             serverConfiguration.Maps.Add(map);
         }
 
-        var serverDefinition = context.CreateNew<GameServerDefinition>();
+        serverDefinition = context.CreateNew<GameServerDefinition>();
         serverDefinition.ServerID = serverId;
         serverDefinition.ExperienceRate = 1;
         serverDefinition.GameConfiguration = gameConfiguration;

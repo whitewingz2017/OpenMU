@@ -378,7 +378,7 @@ internal sealed class PlayerMapTransitions
         }
 
         if (player.GameContext is not IGameServerContext { MapHostLocator: { } locator } serverContext
-            || await locator.LocateAsync(serverContext, mapNumber).ConfigureAwait(false) is not { } host)
+            || await locator.LocateAsync(serverContext, player.Account, mapNumber).ConfigureAwait(false) is not { } host)
         {
             return null;
         }

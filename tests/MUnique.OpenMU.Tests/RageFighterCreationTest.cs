@@ -39,8 +39,8 @@ public class RageFighterCreationTest
         if (level > 0)
         {
             var character = context.CreateNew<Character>();
-            character.Attributes.Add(new StatAttribute(Stats.Level, level));
-            character.Attributes.Add(new StatAttribute(Stats.MasterLevel, 400));
+            character.Attributes.Add(context.CreateNew<StatAttribute>(Stats.Level, (float)level));
+            character.Attributes.Add(context.CreateNew<StatAttribute>(Stats.MasterLevel, 400f));
             account.Characters.Add(character);
         }
 

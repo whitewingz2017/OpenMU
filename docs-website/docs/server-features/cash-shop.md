@@ -204,9 +204,7 @@ Wealth/Ascension, and vice versa. Maximum AG and SD Boost Auras replace each oth
 The Cash Shop plugin's `EffectReplacements` setting defines these pairs by effect
 number; other effects retain their configured subtype rules. No database update
 or migration is required for these rules; deploy and restart the game server.
-Gold Channel
-access and Premium Service are unavailable until their server access rules and
-benefits are defined.
+Premium Service is unavailable until its benefits are defined.
 
 Period-item deadlines now retain their UTC instant when a persistence provider returns
 a local timestamp. A 24-hour purchase must not gain the server time-zone offset
@@ -257,7 +255,8 @@ servers need **Add cash shop** version 7 and the
 **EarnedRankStandingsAndEquipmentDrops** database migration.
 The account expiry is `VipExpiresAtUtc` in UTC, which website integrations or
 administrators can also set. The existing `IsVip` account attribute still grants
-VIP eligibility. This change does not configure separate Gold-only channels.
+VIP eligibility for rank titles. Set **Access → Gold only** on a game server to
+require an active ticket expiry for channel entry.
 
 ### Kalima Ticket
 

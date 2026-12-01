@@ -114,6 +114,32 @@ public class LoginAction
         return (false, null);
     }
 
+    private static async ValueTask<bool> ValidateChannelAccessAsync(Player player, GameServerAccessMode accessMode, Account? account)
+    {
+        if (accessMode.AllowsEntry(account, DateTime.UtcNow))
+        {
+            return true;
+        }
+
+        player.Logger.LogInformation("Login of [{Username}] refused by the channel's {AccessMode} access rules.", account?.LoginName, accessMode);
+        var result = accessMode == GameServerAccessMode.GoldOnly ? LoginResult.SubscriptionTimeOver : LoginResult.AccountBlocked;
+        await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(result)).ConfigureAwait(false);
+        return false;
+    }
+
+    private static async ValueTask<bool> ValidateOfflineTakeoverAccessAsync(Player player, IGameServerContext gameServerContext, string username)
+    {
+        if (gameServerContext.AccessMode == GameServerAccessMode.Public)
+        {
+            return true;
+        }
+
+        // Read in a separate context so the handover can still reload the account after saving the offline session.
+        using var accessContext = gameServerContext.PersistenceContextProvider.CreateNewPlayerContext(gameServerContext.Configuration);
+        var account = await accessContext.GetAccountByLoginNameAsync(username).ConfigureAwait(false);
+        return await ValidateChannelAccessAsync(player, gameServerContext.AccessMode, account).ConfigureAwait(false);
+    }
+
     private async ValueTask<AccountState?> AuthenticateAsync(Player player, string username, string password)
     {
         try
@@ -173,6 +199,12 @@ public class LoginAction
 
             if (player.GameContext.OfflinePlayerManager.TryGetPlayer(username, out var offlinePlayer))
             {
+                if (!await ValidateOfflineTakeoverAccessAsync(player, gameServerContext, username).ConfigureAwait(false))
+                {
+                    context.Allowed = false;
+                    return (false, null);
+                }
+
                 // Reserve the offline player's place before stopping its session.
                 reservedPlace = TryReservePlace(player, gameServerContext, username, offlinePlayer);
                 if (reservedPlace is null)
@@ -196,7 +228,8 @@ public class LoginAction
                 }
 
                 var offlineAccount = await this.HandleOfflineSessionHandoverAsync(player, username).ConfigureAwait(false);
-                if (offlineAccount is null)
+                if (offlineAccount is null
+                    || !await ValidateChannelAccessAsync(player, gameServerContext.AccessMode, offlineAccount).ConfigureAwait(false))
                 {
                     await ReleaseLoginServerRegistrationAsync(player).ConfigureAwait(false);
                     context.Allowed = false;
@@ -211,6 +244,12 @@ public class LoginAction
             {
                 player.Logger.LogError("Failed to load account {Username} after authentication.", username);
                 await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.ConnectionError)).ConfigureAwait(false);
+                context.Allowed = false;
+                return (false, null);
+            }
+
+            if (!await ValidateChannelAccessAsync(player, gameServerContext.AccessMode, loadedAccount).ConfigureAwait(false))
+            {
                 context.Allowed = false;
                 return (false, null);
             }

@@ -27,6 +27,11 @@ public interface IGameServerContext : IGameContext
     byte Id { get; }
 
     /// <summary>
+    /// Gets which accounts may enter this server.
+    /// </summary>
+    GameServerAccessMode AccessMode { get; }
+
+    /// <summary>
     /// Gets the guild server.
     /// </summary>
     IGuildServer GuildServer { get; }

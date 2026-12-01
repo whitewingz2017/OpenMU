@@ -36,6 +36,12 @@ public partial class GameServerDefinition
     public bool PvpEnabled { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets which accounts may enter this server.
+    /// </summary>
+    [EnumDataType(typeof(GameServerAccessMode))]
+    public GameServerAccessMode AccessMode { get; set; }
+
+    /// <summary>
     /// Gets or sets the server configuration.
     /// </summary>
     [Required]

@@ -5809,4 +5809,16 @@
   <data name="GameMapDefinition_TerrainVariants_Description" xml:space="preserve">
     <value>Alternative terrains of the map, which replace its terrain in a certain state, e.g. while the crywolf fortress is occupied.</value>
   </data>
+  <data name="GameServerDefinition_AccessMode_Caption" xml:space="preserve">
+    <value>Access</value>
+  </data>
+  <data name="GameServerAccessMode_Public_Caption" xml:space="preserve">
+    <value>Public</value>
+  </data>
+  <data name="GameServerAccessMode_GameMasterOnly_Caption" xml:space="preserve">
+    <value>GM only</value>
+  </data>
+  <data name="GameServerAccessMode_GoldOnly_Caption" xml:space="preserve">
+    <value>Gold only</value>
+  </data>
 </root>
