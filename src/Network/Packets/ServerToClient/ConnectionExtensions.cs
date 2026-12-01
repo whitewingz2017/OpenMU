@@ -982,6 +982,36 @@ public static class ConnectionExtensions
     }
 
     /// <summary>
+    /// Sends a <see cref="ChannelAccessDeniedExtended" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="legacyResult">The legacy result.</param>
+    /// <param name="reason">The reason.</param>
+    /// <remarks>
+    /// Is sent by the server when: An authenticated account does not meet the selected channel's access requirements.
+    /// Causes reaction on client side: Shows the reason for the login denial. Clients without support for the extra byte display the standard login result.
+    /// </remarks>
+    public static async ValueTask SendChannelAccessDeniedExtendedAsync(this IConnection? connection, byte @legacyResult, ChannelAccessDeniedExtended.AccessDenialReason @reason)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ChannelAccessDeniedExtendedRef.Length;
+            var packet = new ChannelAccessDeniedExtendedRef(connection.Output.GetSpan(length)[..length]);
+            packet.LegacyResult = @legacyResult;
+            packet.Reason = @reason;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Sends a <see cref="LogoutResponse" /> to this connection.
     /// </summary>
     /// <param name="connection">The connection.</param>

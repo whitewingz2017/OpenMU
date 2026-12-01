@@ -6169,6 +6169,117 @@ public readonly struct LoginResponse
 
 
 /// <summary>
+/// Is sent by the server when: An authenticated account does not meet the selected channel's access requirements.
+/// Causes reaction on client side: Shows the reason for the login denial. Clients without support for the extra byte display the standard login result.
+/// </summary>
+public readonly struct ChannelAccessDeniedExtended
+{
+    /// <summary>
+    /// The reason the account may not enter the channel.
+    /// </summary>
+    public enum AccessDenialReason
+    {
+        /// <summary>
+        /// The account cannot enter the restricted channel.
+        /// </summary>
+            ChannelAccessDenied = 1,
+
+        /// <summary>
+        /// The account does not have active Gold Channel time.
+        /// </summary>
+            VipRequired = 2,
+    }
+
+    private readonly Memory<byte> _data;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ChannelAccessDeniedExtended"/> struct.
+    /// </summary>
+    /// <param name="data">The underlying data.</param>
+    public ChannelAccessDeniedExtended(Memory<byte> data)
+        : this(data, true)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ChannelAccessDeniedExtended"/> struct.
+    /// </summary>
+    /// <param name="data">The underlying data.</param>
+    /// <param name="initialize">If set to <c>true</c>, the header data is automatically initialized and written to the underlying span.</param>
+    private ChannelAccessDeniedExtended(Memory<byte> data, bool initialize)
+    {
+        this._data = data;
+        if (initialize)
+        {
+            var header = this.Header;
+            header.Type = HeaderType;
+            header.Code = Code;
+            header.Length = (byte)Math.Min(data.Length, Length);
+            header.SubCode = SubCode;
+        }
+    }
+
+    /// <summary>
+    /// Gets the header type of this data packet.
+    /// </summary>
+    public static byte HeaderType => 0xC1;
+
+    /// <summary>
+    /// Gets the operation code of this data packet.
+    /// </summary>
+    public static byte Code => 0xF1;
+
+    /// <summary>
+    /// Gets the operation sub-code of this data packet.
+    /// The <see cref="Code" /> is used as a grouping key.
+    /// </summary>
+    public static byte SubCode => 0x01;
+
+    /// <summary>
+    /// Gets the initial length of this data packet. When the size is dynamic, this value may be bigger than actually needed.
+    /// </summary>
+    public static int Length => 6;
+
+    /// <summary>
+    /// Gets the header of this packet.
+    /// </summary>
+    public C1HeaderWithSubCode Header => new (this._data);
+
+    /// <summary>
+    /// Gets or sets the legacy result.
+    /// </summary>
+    public byte LegacyResult
+    {
+        get => this._data.Span[4];
+        set => this._data.Span[4] = value;
+    }
+
+    /// <summary>
+    /// Gets or sets the reason.
+    /// </summary>
+    public ChannelAccessDeniedExtended.AccessDenialReason Reason
+    {
+        get => (AccessDenialReason)this._data.Span[5];
+        set => this._data.Span[5] = (byte)value;
+    }
+
+    /// <summary>
+    /// Performs an implicit conversion from a Memory of bytes to a <see cref="ChannelAccessDeniedExtended"/>.
+    /// </summary>
+    /// <param name="packet">The packet as span.</param>
+    /// <returns>The packet as struct.</returns>
+    public static implicit operator ChannelAccessDeniedExtended(Memory<byte> packet) => new (packet, false);
+
+    /// <summary>
+    /// Performs an implicit conversion from <see cref="ChannelAccessDeniedExtended"/> to a Memory of bytes.
+    /// </summary>
+    /// <param name="packet">The packet as struct.</param>
+    /// <returns>The packet as byte span.</returns>
+    public static implicit operator Memory<byte>(ChannelAccessDeniedExtended packet) => packet._data; 
+}
+
+
+/// <summary>
 /// Is sent by the server when: After the logout request has been processed by the server.
 /// Causes reaction on client side: Depending on the result, the game client closes the game or changes to another selection screen.
 /// </summary>

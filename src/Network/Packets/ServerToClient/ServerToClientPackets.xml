@@ -2276,6 +2276,47 @@
       </Enums>
     </Packet>
     <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>F1</Code>
+      <SubCode>01</SubCode>
+      <Name>ChannelAccessDeniedExtended</Name>
+      <Length>6</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>An authenticated account does not meet the selected channel's access requirements.</SentWhen>
+      <CausedReaction>Shows the reason for the login denial. Clients without support for the extra byte display the standard login result.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>Byte</Type>
+          <Name>LegacyResult</Name>
+        </Field>
+        <Field>
+          <Index>5</Index>
+          <Type>Enum</Type>
+          <TypeName>AccessDenialReason</TypeName>
+          <Name>Reason</Name>
+        </Field>
+      </Fields>
+      <Enums>
+        <Enum>
+          <Name>AccessDenialReason</Name>
+          <Description>The reason the account may not enter the channel.</Description>
+          <Values>
+            <EnumValue>
+              <Name>ChannelAccessDenied</Name>
+              <Description>The account cannot enter the restricted channel.</Description>
+              <Value>1</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>VipRequired</Name>
+              <Description>The account does not have active Gold Channel time.</Description>
+              <Value>2</Value>
+            </EnumValue>
+          </Values>
+        </Enum>
+      </Enums>
+    </Packet>
+    <Packet>
       <HeaderType>C3HeaderWithSubCode</HeaderType>
       <Code>F1</Code>
       <SubCode>02</SubCode>

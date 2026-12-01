@@ -1141,6 +1141,28 @@ public class PacketStructureTests
     }
 
     /// <summary>
+    /// Tests the packet size calculation for ChannelAccessDeniedExtended.
+    /// </summary>
+    [Test]
+    public void ChannelAccessDeniedExtended_PacketSizeValidation()
+    {
+        // Fixed-length packet validation
+        const int expectedLength = 6;
+        var actualLength = ChannelAccessDeniedExtendedRef.Length;
+        
+        Assert.That(actualLength, Is.EqualTo(expectedLength), 
+            "Packet length mismatch: declared length does not match calculated size");
+        
+        // Validate field 'LegacyResult' boundary
+        Assert.That(4 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'LegacyResult' exceeds packet boundary");
+        
+        // Validate field 'Reason' boundary
+        Assert.That(5 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'Reason' exceeds packet boundary");
+    }
+
+    /// <summary>
     /// Tests the packet size calculation for LogoutResponse.
     /// </summary>
     [Test]

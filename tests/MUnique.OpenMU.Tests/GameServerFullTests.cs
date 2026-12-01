@@ -705,12 +705,12 @@ public class GameServerFullTests
     /// <param name="goldMinutes">The minutes before the ticket expires, or null when there is no ticket.</param>
     /// <param name="expected">The expected login result.</param>
     [TestCase(GameServerAccessMode.Public, AccountState.Normal, null, LoginResult.Ok)]
-    [TestCase(GameServerAccessMode.GameMasterOnly, AccountState.Normal, 60, LoginResult.AccountBlocked)]
+    [TestCase(GameServerAccessMode.GameMasterOnly, AccountState.Normal, 60, LoginResult.ChannelAccessDenied)]
     [TestCase(GameServerAccessMode.GameMasterOnly, AccountState.GameMaster, null, LoginResult.Ok)]
     [TestCase(GameServerAccessMode.GameMasterOnly, AccountState.GameMasterInvisible, null, LoginResult.Ok)]
-    [TestCase(GameServerAccessMode.GoldOnly, AccountState.Normal, null, LoginResult.SubscriptionTimeOver)]
-    [TestCase(GameServerAccessMode.GoldOnly, AccountState.Normal, -60, LoginResult.SubscriptionTimeOver)]
-    [TestCase(GameServerAccessMode.GoldOnly, AccountState.GameMaster, null, LoginResult.SubscriptionTimeOver)]
+    [TestCase(GameServerAccessMode.GoldOnly, AccountState.Normal, null, LoginResult.VipRequired)]
+    [TestCase(GameServerAccessMode.GoldOnly, AccountState.Normal, -60, LoginResult.VipRequired)]
+    [TestCase(GameServerAccessMode.GoldOnly, AccountState.GameMaster, null, LoginResult.VipRequired)]
     [TestCase(GameServerAccessMode.GoldOnly, AccountState.Normal, 60, LoginResult.Ok)]
     [TestCase(GameServerAccessMode.GoldOnly, AccountState.Banned, 60, LoginResult.AccountBlocked)]
     public async ValueTask AppliesChannelAccessBeforeRegisteringLoginAsync(GameServerAccessMode accessMode, AccountState accountState, int? goldMinutes, LoginResult expected)

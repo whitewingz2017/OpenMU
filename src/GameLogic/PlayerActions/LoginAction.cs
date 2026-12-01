@@ -122,7 +122,7 @@ public class LoginAction
         }
 
         player.Logger.LogInformation("Login of [{Username}] refused by the channel's {AccessMode} access rules.", account?.LoginName, accessMode);
-        var result = accessMode == GameServerAccessMode.GoldOnly ? LoginResult.SubscriptionTimeOver : LoginResult.AccountBlocked;
+        var result = accessMode == GameServerAccessMode.GoldOnly ? LoginResult.VipRequired : LoginResult.ChannelAccessDenied;
         await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(result)).ConfigureAwait(false);
         return false;
     }

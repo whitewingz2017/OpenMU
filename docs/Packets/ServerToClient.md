@@ -262,6 +262,7 @@
   * [C1 EB 01 - RemoveAllianceGuildResult (by server)](C1-EB-01-RemoveAllianceGuildResult_by-server.md)
   * [C1 F1 00 - GameServerEntered (by server)](C1-F1-00-GameServerEntered_by-server.md)
   * [C1 F1 01 - LoginResponse (by server)](C1-F1-01-LoginResponse_by-server.md)
+  * [C1 F1 01 - ChannelAccessDeniedExtended (by server)](C1-F1-01-ChannelAccessDeniedExtended_by-server.md)
   * [C3 F1 02 - LogoutResponse (by server)](C3-F1-02-LogoutResponse_by-server.md)
   * [C1 F3 00 - CharacterList (by server)](C1-F3-00-CharacterList_by-server.md)
   * [C1 F3 00 - CharacterListExtended (by server)](C1-F3-00-CharacterListExtended_by-server.md)

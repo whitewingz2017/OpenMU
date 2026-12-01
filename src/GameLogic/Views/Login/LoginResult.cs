@@ -84,4 +84,14 @@ public enum LoginResult : byte
     /// The client connected from a blocked country.
     /// </summary>
     BadCountry = 0xD2,
+
+    /// <summary>
+    /// The account is ineligible to enter the restricted channel.
+    /// </summary>
+    ChannelAccessDenied = 0xD3,
+
+    /// <summary>
+    /// The account has no active Gold Channel time.
+    /// </summary>
+    VipRequired = 0xD4,
 }

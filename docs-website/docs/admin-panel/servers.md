@@ -118,6 +118,10 @@ setting on each channel.
   The server checks the UTC expiry (`VipExpiresAtUtc`) when a player logs in
   or enters a shared map hosted by the channel.
 
+Updated clients show **You are not allowed to connect.** when an account is
+denied entry to a GM-only channel, and **You are not a VIP.** when it lacks
+active Gold time for a Gold-only channel.
+
 ### Share a map between game servers
 
 A map can be shared by several game servers, so that their players meet on the

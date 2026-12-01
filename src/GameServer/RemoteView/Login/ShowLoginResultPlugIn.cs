@@ -17,21 +17,29 @@ using MUnique.OpenMU.PlugIns;
 [Guid("9ba2646b-72c2-4876-a316-c9aadb386037")]
 public class ShowLoginResultPlugIn : IShowLoginResultPlugIn
 {
-    private readonly RemotePlayer _player;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="ShowLoginResultPlugIn"/> class.
     /// </summary>
     /// <param name="player">The player.</param>
-    public ShowLoginResultPlugIn(RemotePlayer player) => this._player = player;
+    public ShowLoginResultPlugIn(RemotePlayer player) => this.Player = player;
+
+    /// <summary>
+    /// Gets the player logging in.
+    /// </summary>
+    protected RemotePlayer Player { get; }
 
     /// <inheritdoc/>
-    public async ValueTask ShowLoginResultAsync(LoginResult loginResult)
+    public virtual async ValueTask ShowLoginResultAsync(LoginResult loginResult)
     {
-        await this._player.Connection.SendLoginResponseAsync(ConvertResult(loginResult)).ConfigureAwait(false);
+        await this.Player.Connection.SendLoginResponseAsync(ConvertResult(loginResult)).ConfigureAwait(false);
     }
 
-    private static LoginResponse.LoginResult ConvertResult(LoginResult loginResult)
+    /// <summary>
+    /// Gets the login result understood by clients which use the standard response.
+    /// </summary>
+    /// <param name="loginResult">The game server's result.</param>
+    /// <returns>The corresponding standard login result.</returns>
+    protected static LoginResponse.LoginResult ConvertResult(LoginResult loginResult)
     {
         return loginResult switch
         {
@@ -48,6 +56,7 @@ public class ShowLoginResultPlugIn : IShowLoginResultPlugIn
             LoginResult.ServerIsFull => LoginResponse.LoginResult.ServerIsFull,
             LoginResult.SubscriptionTermOver => LoginResponse.LoginResult.SubscriptionTermOver,
             LoginResult.SubscriptionTimeOver => LoginResponse.LoginResult.SubscriptionTimeOver,
+            LoginResult.VipRequired => LoginResponse.LoginResult.SubscriptionTimeOver,
             LoginResult.TemporaryBlocked => LoginResponse.LoginResult.TemporaryBlocked,
             LoginResult.WrongVersion => LoginResponse.LoginResult.WrongVersion,
             _ => LoginResponse.LoginResult.ConnectionError,

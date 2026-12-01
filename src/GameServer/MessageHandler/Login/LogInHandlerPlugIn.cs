@@ -72,11 +72,12 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
             player.Logger.LogDebug($"User tries to log in. username:{username}, version:{version}, tickCount:{tickCount} ");
         }
 
-        await this._loginAction.LoginAsync(player, username, password).ConfigureAwait(false);
         if (player is RemotePlayer remotePlayer)
         {
-            // Set Version in RemotePlayer so that the right plugins will be selected
+            // Select the login response view for the client that sent the request.
             remotePlayer.ClientVersion = version;
         }
+
+        await this._loginAction.LoginAsync(player, username, password).ConfigureAwait(false);
     }
 }
