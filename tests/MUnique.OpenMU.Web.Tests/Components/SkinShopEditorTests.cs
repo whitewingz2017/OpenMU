@@ -31,15 +31,7 @@ public class SkinShopEditorTests
             new BasicModel.ItemDefinition { Group = 8, Number = 318, Name = "Epic Final Armor", ItemSlot = slot },
         };
         var settings = SkinShopEditor.Normalize(new SkinShopSettings { ArmorPrice = 125 }, definitions);
-        var form = context.Render<EditForm>(parameters => parameters
-            .Add(p => p.Model, settings)
-            .Add(p => p.ChildContent, _ => builder =>
-            {
-                builder.OpenComponent<SkinShopEditor>(0);
-                builder.AddAttribute(1, nameof(SkinShopEditor.Item), settings);
-                builder.AddAttribute(2, nameof(SkinShopEditor.Definitions), definitions);
-                builder.CloseComponent();
-            }));
+        var form = RenderEditor(context, settings, definitions);
         var rentalInputs = form.FindAll("#skin-rental-prices input");
         Assert.That(rentalInputs, Has.Count.EqualTo(3));
         rentalInputs[0].Change("10");
@@ -93,4 +85,48 @@ public class SkinShopEditorTests
         Assert.That(settings.Items[4414].Enabled, Is.False);
         Assert.That(settings.Items[4416].Price, Is.EqualTo(-1));
     }
+
+    /// <summary>Only a full set can enable the second aura, independently of the original aura color.</summary>
+    [Test]
+    public void GoldenAuraAppliesOnlyToSelectedSets()
+    {
+        using var context = new BunitContext();
+        context.Services.AddSingleton(Mock.Of<IChangeNotificationService>());
+        var setSlot = new BasicModel.ItemSlotType();
+        setSlot.ItemSlots.Add(241);
+        var wingSlot = new BasicModel.ItemSlotType();
+        wingSlot.ItemSlots.Add(247);
+        var definitions = new[]
+        {
+            new BasicModel.ItemDefinition { Group = 8, Number = 318, Name = "Epic Final Armor", ItemSlot = setSlot },
+            new BasicModel.ItemDefinition { Group = 8, Number = 320, Name = "Immortal WareWolf Armor", ItemSlot = setSlot },
+            new BasicModel.ItemDefinition { Group = 12, Number = 400, Name = "Wings", ItemSlot = wingSlot },
+        };
+        var settings = SkinShopEditor.Normalize(null, definitions);
+        var form = RenderEditor(context, settings, definitions);
+        Assert.That(form.FindAll("tbody tr"), Has.Count.EqualTo(3));
+        Assert.That(form.FindAll("input[id^=skin-golden-aura-]").Select(input => input.Id),
+            Is.EqualTo(new[] { "skin-golden-aura-4414", "skin-golden-aura-4416" }));
+        Assert.That(settings.GoldenAuraItems(definitions), Is.Empty);
+        form.Find("#skin-aura-4414").Change("Blue");
+        form.Find("#skin-golden-aura-4414").Change(true);
+        Assert.That(settings.Items[4414].AuraColor, Is.EqualTo(SkinAuraColor.Blue));
+        Assert.That(settings.GoldenAuraItems(definitions), Is.EqualTo(new[] { 4414 }));
+        form.Find("#skin-aura-4414").Change("Off");
+        Assert.That(settings.Items[4414].GoldenAura, Is.True);
+        form.Find("#skin-golden-aura-4414").Change(false);
+        Assert.That(settings.Items[4414].AuraColor, Is.EqualTo(SkinAuraColor.Off));
+        Assert.That(settings.GoldenAuraItems(definitions), Is.Empty);
+    }
+
+    private static IRenderedComponent<EditForm> RenderEditor(BunitContext context, SkinShopSettings settings, BasicModel.ItemDefinition[] definitions)
+        => context.Render<EditForm>(parameters => parameters
+            .Add(p => p.Model, settings)
+            .Add(p => p.ChildContent, _ => builder =>
+            {
+                builder.OpenComponent<SkinShopEditor>(0);
+                builder.AddAttribute(1, nameof(SkinShopEditor.Item), settings);
+                builder.AddAttribute(2, nameof(SkinShopEditor.Definitions), definitions);
+                builder.CloseComponent();
+            }));
 }

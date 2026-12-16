@@ -285,6 +285,17 @@ purchase window whether they pay with WCoinC or Goblin Points; zero sells the
 skin for WCoinC only. **Goblin Points defaults for new skins** are the prices
 of skins which aren't in the list yet.
 
+## Golden Aura for custom sets
+
+Open **Game configuration → Skin Shop → Sets** and check **Aura 2 (Golden Aura)**
+for each custom set that should display the effect. Leave **Aura color** at
+its current value to keep the first aura, or choose **Off** to show only
+Golden Aura. Aura 2 starts unchecked and adds no character stats.
+
+Save the settings. Players with the updated client can refresh the Skin Shop
+or reconnect to see the change. The effect appears while the set is equipped
+and all effects are enabled in graphics options.
+
 ## Party reconnect timeout
 
 The **Party Auto-Rejoin** plugin reserves a disconnected character's party slot for

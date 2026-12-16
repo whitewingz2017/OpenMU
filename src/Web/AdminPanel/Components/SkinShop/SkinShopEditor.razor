@@ -41,12 +41,17 @@
                        @onchange="args => this.SetCategoryEnabled(category, args.Value is true)" />
                 @Text("CategoryEnabled")
             </label>
+            @if (category == SkinShopCategory.Sets)
+            {
+                <p class="text-muted" id="skin-golden-aura-hint">@Text("GoldenAuraHint")</p>
+            }
             <div class="table-responsive">
                 <table class="table table-striped">
                     <thead><tr><th>@Text("Sell")</th><th>@Text("Item")</th><th>@Text("ExcellentEffect")</th>
                         @if (category == SkinShopCategory.Sets)
                         {
                             <th>@Text("AuraColor")</th>
+                            <th>@Text("GoldenAura")</th>
                         }
                         <th>@Text("Price")</th><th>@Text("GoblinPrice")</th>
                         <th>@Text("RentalOneDay")</th><th>@Text("RentalThreeDays")</th><th>@Text("RentalSevenDays")</th>
@@ -70,6 +75,14 @@
                                                 <option value="@color">@color</option>
                                             }
                                         </InputSelect>
+                                    </td>
+                                    <td>
+                                        @if (SkinShopSettings.IsFullSet(definition))
+                                        {
+                                            <InputCheckbox id="@($"skin-golden-aura-{type}")" class="form-check-input" @bind-Value="sale.GoldenAura"
+                                                           aria-label="@(Text("GoldenAura") + " " + definition.Name.ValueInNeutralLanguage)"
+                                                           aria-describedby="skin-golden-aura-hint" />
+                                        }
                                     </td>
                                 }
                                 <td>

@@ -17,6 +17,9 @@ public sealed class SkinShopItemSettings
     [EnumDataType(typeof(SkinAuraColor))]
     public SkinAuraColor AuraColor { get; set; } = SkinAuraColor.Default;
 
+    /// <summary>Gets or sets a value indicating whether this custom set displays the independent golden aura.</summary>
+    public bool GoldenAura { get; set; }
+
     /// <summary>Gets or sets the WCoinC price. Zero makes the skin preview only.</summary>
     [Range(0, int.MaxValue)]
     public int Price { get; set; } = 100;

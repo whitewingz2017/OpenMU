@@ -2630,4 +2630,6 @@
   <data name="SkinShopRentalThreeDays" xml:space="preserve"><value>3 days (Goblin Points)</value></data>
   <data name="SkinShopRentalSevenDays" xml:space="preserve"><value>7 days (Goblin Points)</value></data>
   <data name="SkinShopAuraColor" xml:space="preserve"><value>Aura color</value></data>
+  <data name="SkinShopGoldenAura" xml:space="preserve"><value>Aura 2 (Golden Aura)</value></data>
+  <data name="SkinShopGoldenAuraHint" xml:space="preserve"><value>Aura 2 adds a golden effect to the selected set. To show only Aura 2, set Aura color to Off.</value></data>
 </root>

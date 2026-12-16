@@ -38,6 +38,7 @@ public sealed class CosmeticArmorView : ICosmeticArmorView
             RequestId = requestId,
             Status = status,
             SkinAuraColors = skinSettings?.AuraColors(this._player.GameContext.Configuration.Items).ToArray() ?? [],
+            GoldenAuraItems = skinSettings?.GoldenAuraItems(this._player.GameContext.Configuration.Items).ToArray() ?? [],
             ExcellentEffectItems = skinSettings?
                 .ExcellentEffectItems(this._player.GameContext.Configuration.Items).ToArray() ?? [],
             Statistics = statistics,

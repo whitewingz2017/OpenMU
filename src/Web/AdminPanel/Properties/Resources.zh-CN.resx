@@ -1891,4 +1891,6 @@
   <data name="DailyRewardsDurationHint" xml:space="preserve"><value>0 = 永久；24 = 1天。从领取时开始计时，离线期间仍计时。限时奖励需要启用物品过期插件。</value></data>
   <data name="DailyRewardsDurationSummary" xml:space="preserve"><value>{0}小时</value></data>
   <data name="SkinShopAuraColor" xml:space="preserve"><value>光环颜色</value></data>
+  <data name="SkinShopGoldenAura" xml:space="preserve"><value>光环 2（金色光环）</value></data>
+  <data name="SkinShopGoldenAuraHint" xml:space="preserve"><value>勾选光环 2 可为该套装添加金色光环。若只显示光环 2，请将光环颜色设为 Off。</value></data>
 </root>

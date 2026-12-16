@@ -88,6 +88,13 @@ public sealed class SkinShopSettings
             _ => SkinShopCategory.Weapons,
         };
 
+    /// <summary>Checks whether an item is a full cosmetic armor set that supports skin auras.</summary>
+    /// <param name="definition">The item definition.</param>
+    /// <returns>Whether the item is a custom set in the armor skin slot.</returns>
+    public static bool IsFullSet(ItemDefinition definition)
+        => Category(definition) == SkinShopCategory.Sets
+            && CosmeticArmorRules.GetSlot(definition) == CosmeticArmorRules.FirstSlot + 1;
+
     /// <summary>Gets selected visual effects independently of sale availability or ownership.</summary>
     /// <param name="definitions">The configured item definitions.</param>
     /// <returns>The item types which display the excellent effect.</returns>
@@ -101,17 +108,20 @@ public sealed class SkinShopSettings
     /// <returns>Item types paired with their client palette values.</returns>
     public IEnumerable<int[]> AuraColors(IEnumerable<ItemDefinition> definitions)
     {
-        foreach (var definition in definitions.Where(d => Category(d) == SkinShopCategory.Sets
-            && CosmeticArmorRules.GetSlot(d) == CosmeticArmorRules.FirstSlot + 1))
+        foreach (var (type, item) in this.ConfiguredSets(definitions))
         {
-            var type = (definition.Group * 512) + definition.Number;
-            if (this.Items?.TryGetValue(type, out var item) == true && item is not null
-                && item.AuraColor != SkinAuraColor.Default && Enum.IsDefined(item.AuraColor))
+            if (item.AuraColor != SkinAuraColor.Default && Enum.IsDefined(item.AuraColor))
             {
                 yield return [type, (int)item.AuraColor];
             }
         }
     }
+
+    /// <summary>Gets full custom sets with Aura 2, independently of the original aura and sale settings.</summary>
+    /// <param name="definitions">The configured item definitions.</param>
+    /// <returns>The item types which display the golden aura.</returns>
+    public IEnumerable<int> GoldenAuraItems(IEnumerable<ItemDefinition> definitions)
+        => this.ConfiguredSets(definitions).Where(set => set.Item.GoldenAura).Select(set => set.Type);
 
     /// <summary>Gets the configured default price for a category.</summary>
     /// <param name="category">The skin category.</param>
@@ -202,4 +212,15 @@ public sealed class SkinShopSettings
         });
     }
 
+    private IEnumerable<(int Type, SkinShopItemSettings Item)> ConfiguredSets(IEnumerable<ItemDefinition> definitions)
+    {
+        foreach (var definition in definitions.Where(IsFullSet))
+        {
+            var type = (definition.Group * 512) + definition.Number;
+            if (this.Items?.TryGetValue(type, out var item) == true && item is not null)
+            {
+                yield return (type, item);
+            }
+        }
+    }
 }

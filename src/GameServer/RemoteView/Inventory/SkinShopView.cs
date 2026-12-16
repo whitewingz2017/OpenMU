@@ -103,6 +103,7 @@ public sealed class SkinShopView : ISkinShopView
             RentableItems = rentals.DefaultItems,
             RentalQuotes = rentals.CustomQuotes,
             SkinAuraColors = settings?.AuraColors(player.GameContext.Configuration.Items).ToArray() ?? [],
+            GoldenAuraItems = settings?.GoldenAuraItems(player.GameContext.Configuration.Items).ToArray() ?? [],
             ExcellentEffectItems = settings?.ExcellentEffectItems(player.GameContext.Configuration.Items).ToArray() ?? [],
             Items = compactCatalog
                 ? (object)offers.Select(offer => new object?[] { offer.ItemType, offer.Name, offer.Part, offer.Price,

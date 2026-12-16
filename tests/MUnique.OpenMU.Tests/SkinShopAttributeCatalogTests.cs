@@ -34,15 +34,43 @@ public class SkinShopAttributeCatalogTests
             slot.ItemSlots.Add(241);
             configuration.Items.Add(new BasicModel.ItemDefinition { Group = 8, Number = 320, ItemSlot = slot });
             var settings = new SkinShopSettings();
-            settings.Items[(8 * 512) + 320] = new SkinShopItemSettings { Enabled = false, ExcellentEffect = true, AuraColor = SkinAuraColor.Gold };
+            settings.Items[(8 * 512) + 320] = new SkinShopItemSettings { Enabled = false, ExcellentEffect = true, AuraColor = SkinAuraColor.Gold, GoldenAura = true };
             player.GameContext.FeaturePlugIns.AddPlugIn(new SkinShopFeaturePlugIn { Configuration = settings }, true);
             await new CosmeticArmorView(player).ShowAsync(1, "Ready").ConfigureAwait(false);
             using var json = JsonDocument.Parse(output.ToArray().AsMemory(5));
             Assert.That(json.RootElement.GetProperty("ExcellentEffectItems").EnumerateArray().Select(item => item.GetInt32()), Is.EqualTo(new[] { (8 * 512) + 320 }));
             Assert.That(json.RootElement.GetProperty("Skins").GetArrayLength(), Is.Zero);
+            Assert.That(json.RootElement.GetProperty("GoldenAuraItems").EnumerateArray().Select(item => item.GetInt32()), Is.EqualTo(new[] { (8 * 512) + 320 }));
             Assert.That(json.RootElement.GetProperty("SkinAuraColors")[0].EnumerateArray().Select(field => field.GetInt32()),
                 Is.EqualTo(new[] { (8 * 512) + 320, (int)SkinAuraColor.Gold }));
         }
+    }
+
+    /// <summary>Aura 2 is opt-in and applies only to custom armor sets, even with the original aura off.</summary>
+    [Test]
+    public void GoldenAuraRequiresCustomSet()
+    {
+        var setSlot = new BasicModel.ItemSlotType();
+        setSlot.ItemSlots.Add(241);
+        var petSlot = new BasicModel.ItemSlotType();
+        petSlot.ItemSlots.Add(248);
+        var definitions = new[]
+        {
+            new BasicModel.ItemDefinition { Group = 8, Number = 320, ItemSlot = setSlot },
+            new BasicModel.ItemDefinition { Group = 8, Number = 321 },
+            new BasicModel.ItemDefinition { Group = 13, Number = 200, ItemSlot = petSlot },
+            new BasicModel.ItemDefinition { Group = 8, Number = 322, ItemSlot = setSlot },
+        };
+        var settings = new SkinShopSettings();
+        foreach (var definition in definitions)
+        {
+            settings.Items[(definition.Group * 512) + definition.Number] = new SkinShopItemSettings { GoldenAura = true, AuraColor = SkinAuraColor.Off };
+        }
+
+        settings.Items[(8 * 512) + 322] = JsonSerializer.Deserialize<SkinShopItemSettings>("{}")!;
+        var restored = JsonSerializer.Deserialize<SkinShopSettings>(JsonSerializer.Serialize(settings))!;
+        Assert.That(restored.GoldenAuraItems(definitions), Is.EqualTo(new[] { (8 * 512) + 320 }));
+        Assert.That(restored.AuraColors(definitions).Single(), Is.EqualTo(new[] { (8 * 512) + 320, (int)SkinAuraColor.Off }));
     }
 
     /// <summary>Identical lists are shared, level values are retained, and empty lists are explicit.</summary>
@@ -77,7 +105,7 @@ public class SkinShopAttributeCatalogTests
                 configuration.Items.Add(item);
             }
 
-            settings.Items[(8 * 512) + 321] = new SkinShopItemSettings { Enabled = false, ExcellentEffect = true };
+            settings.Items[(8 * 512) + 321] = new SkinShopItemSettings { Enabled = false, ExcellentEffect = true, GoldenAura = true };
             var restored = JsonSerializer.Deserialize<SkinShopSettings>(JsonSerializer.Serialize(settings))!;
             Assert.That(restored.ExcellentEffectItems(configuration.Items), Is.EqualTo(new[] { (8 * 512) + 321 }));
             Assert.That(JsonSerializer.Deserialize<SkinShopItemSettings>("{}")!.ExcellentEffect, Is.False);
@@ -93,6 +121,8 @@ public class SkinShopAttributeCatalogTests
             Assert.That(pools[items[2].GetProperty("AttributePool").GetInt32()].GetArrayLength(), Is.Zero);
             Assert.That(json.RootElement.GetProperty("ExcellentEffectItems").EnumerateArray().Select(item => item.GetInt32()), Is.EqualTo(new[] { (8 * 512) + 321 }));
             using var compact = JsonDocument.Parse(SkinShopView.Serialize(player, 1, "Ready", true, true));
+            Assert.That(json.RootElement.GetProperty("GoldenAuraItems").EnumerateArray().Select(item => item.GetInt32()), Is.EqualTo(new[] { (8 * 512) + 321 }));
+            Assert.That(compact.RootElement.GetProperty("GoldenAuraItems").GetRawText(), Is.EqualTo(json.RootElement.GetProperty("GoldenAuraItems").GetRawText()));
             var compactItem = compact.RootElement.GetProperty("Items")[0];
             Assert.That(compactItem.EnumerateArray().Select(field => field.GetRawText()),
                 Is.EqualTo(items[0].EnumerateObject().Select(field => field.Value.GetRawText())));
@@ -120,7 +150,7 @@ public class SkinShopAttributeCatalogTests
             var settings = new SkinShopSettings();
             foreach (var definition in configuration.Items.Where(FenrirMountRules.IsShopItem))
             {
-                settings.Items[(definition.Group * 512) + definition.Number] = new SkinShopItemSettings { ExcellentEffect = true, AuraColor = SkinAuraColor.Blue };
+                settings.Items[(definition.Group * 512) + definition.Number] = new SkinShopItemSettings { ExcellentEffect = true, AuraColor = SkinAuraColor.Blue, GoldenAura = true };
             }
 
             player.GameContext.FeaturePlugIns.AddPlugIn(new SkinShopFeaturePlugIn { Configuration = settings }, true);
