@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Web.Tests.Components;
 
 using System.Threading;
 using Bunit;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
@@ -41,8 +42,16 @@ public class StartingItemEditorTests
         var policy = new StartingItemsConfiguration();
         var reward = new StartingItemReward { Group = 8, Number = 1, Level = 9, Luck = true, AdditionalOptionLevel = 4, ExcellentOptions = new List<int> { 2, 3, 4 } };
         policy.Classes.First().Items.Add(reward);
-        var persistence = new Mock<IContext>(MockBehavior.Strict);
-        var form = context.Render<StartingItemsEditor>(p => p.Add(c => c.Item, policy).Add(c => c.PersistenceContext, persistence.Object));
+        var form = context.Render<EditForm>(parameters => parameters
+            .Add(p => p.Model, policy)
+            .Add(p => p.ChildContent, _ => builder =>
+            {
+                builder.OpenComponent<StartingItemsEditor>(0);
+                builder.AddAttribute(1, nameof(StartingItemsEditor.Item), policy);
+                builder.AddAttribute(2, nameof(StartingItemsEditor.Definitions), configuration.Items);
+                builder.CloseComponent();
+            }));
+        form.Find(".card-header button").Click();
         var editor = form.FindComponent<StartingItemEditor>();
         Assert.That(editor.FindComponent<LookupField<ItemDefinition>>().Instance.Value, Is.SameAs(definition));
         var excellent = editor.FindComponent<MultiLookupField<IncreasableItemOption>>();
@@ -64,7 +73,6 @@ public class StartingItemEditorTests
         Assert.That(reward.Luck, Is.False);
         Assert.That(reward.AdditionalOptionLevel, Is.Zero);
         Assert.That(editor.FindComponents<MultiLookupField<IncreasableItemOption>>(), Is.Empty);
-        persistence.VerifyNoOtherCalls();
     }
 
     /// <summary>An unselected item cannot be submitted, and invalid rows remain visible for correction.</summary>
