@@ -3310,5 +3310,12 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("Balgass", resourceCulture);
             }
         }
+
+        /// <summary>Gets EclipsePhoenix from the configuration name resources.</summary>
+        public static string EclipsePhoenix {
+            get {
+                return ResourceManager.GetString("EclipsePhoenix", resourceCulture);
+            }
+        }
     }
 }

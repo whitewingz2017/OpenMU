@@ -401,4 +401,10 @@
   <data name="EnablePvpAreaSkillsUpdatePlugIn_Description" xml:space="preserve">
     <value>Allows area skills to hit eligible players where PvP is permitted.</value>
   </data>
+  <data name="EclipsePhoenixUpdatePlugIn_Name" xml:space="preserve">
+    <value>Add Eclipse Phoenix</value>
+  </data>
+  <data name="EclipsePhoenixUpdatePlugIn_Description" xml:space="preserve">
+    <value>Adds the Eclipse Phoenix (670) to Icarus (42, 231). Requires the matching MuMain monster assets.</value>
+  </data>
 </root>

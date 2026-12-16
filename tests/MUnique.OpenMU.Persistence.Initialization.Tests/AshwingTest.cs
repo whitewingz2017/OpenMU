@@ -14,7 +14,7 @@ using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Maps;
 internal class AshwingTest
 {
     /// <summary>
-    /// Checks that one phoenix and one spawn survive installation and repeated updates.
+    /// Ashwing stays opt-in and receives just one spawn even after repeated updates.
     /// </summary>
     [Test]
     public async Task InstallAndRepairAsync()
@@ -22,18 +22,13 @@ internal class AshwingTest
         var (context, config) = await TestGameConfiguration.CreateSeason6Async().ConfigureAwait(false);
         using var _ = context;
         var map = config.Maps.Single(m => m.Number == Icarus.Number);
-        var monster = config.Monsters.Single(m => m.Number == Ashwing.Number);
-        var spawn = map.MonsterSpawns.Single(s => s.MonsterDefinition == monster);
-        Assert.That((spawn.X1, spawn.Y1, spawn.Quantity), Is.EqualTo(((byte)47, (byte)189, (short)1)));
-        map.MonsterSpawns.Remove(spawn);
-        config.Monsters.Remove(monster);
-        await context.DeleteAsync(spawn).ConfigureAwait(false);
-        await context.DeleteAsync(monster).ConfigureAwait(false);
+        Assert.That(config.Monsters.Any(m => m.Number == Ashwing.Number), Is.False);
         var update = new AshwingUpdatePlugIn();
         await update.ApplyUpdateAsync(context, config).ConfigureAwait(false);
         await update.ApplyUpdateAsync(context, config).ConfigureAwait(false);
         var restored = config.Monsters.Single(m => m.Number == Ashwing.Number);
         Assert.That(restored.AttackSkill?.Number, Is.EqualTo(4));
-        Assert.That(map.MonsterSpawns.Single(s => s.MonsterDefinition == restored).Quantity, Is.EqualTo(1));
+        var spawn = map.MonsterSpawns.Single(s => s.MonsterDefinition == restored);
+        Assert.That((spawn.X1, spawn.Y1, spawn.Quantity), Is.EqualTo(((byte)47, (byte)189, (short)1)));
     }
 }

@@ -149,4 +149,7 @@
   <data name="DoppelgangerSummoner" xml:space="preserve">
     <value>Doppelgänger-Beschwörer</value>
   </data>
+  <data name="EclipsePhoenix" xml:space="preserve">
+    <value>Finsternisphönix</value>
+  </data>
 </root>

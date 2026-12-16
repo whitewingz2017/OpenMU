@@ -109,6 +109,14 @@ and install the matching client. If the small slot is occupied, the old pet
 returns to the bag; a full bag stops the migration without deleting items.
 Muun equipment remains unchanged.
 
+**Add Eclipse Phoenix** places one level 115 boss (monster 670) in Icarus at
+(42, 231). It has 150,000 HP, casts Fire Ball and respawns five minutes after
+defeat. Fresh Season Six worlds include it. For an existing world, install the
+matching MuMain client and assets, select this optional update, apply it and
+restart the game servers. Check that number 670 is free before applying the
+update. The update preserves custom monsters and leaves Phoenix of Darkness
+(77) and Ashwing (669) unchanged.
+
 **Add Ashwing** adds a level 110 phoenix at Icarus (47, 189) to Season Six.
 It respawns after three minutes. Its Cinder Gale animation fans out embers and its attack damages its current target. Install the matching MuMain client and monster assets before enabling this optional update.
 

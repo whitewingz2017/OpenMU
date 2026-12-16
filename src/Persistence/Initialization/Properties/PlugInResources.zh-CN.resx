@@ -365,4 +365,10 @@
   <data name="FieldMonsterSpawnsUpdatePlugInBase_Description" xml:space="preserve"><value>移除被重复定义的怪物刷新点：地下城 254 个（因此怪物数量是预期的两倍），失落之塔 2 个。其他刷新点保持不变。</value></data>
   <data name="FieldMonsterSpawnsUpdatePlugInSeason6_Name" xml:space="preserve"><value>冰风谷、仙踪林和幻术园的第六季怪物刷新点</value></data>
   <data name="FieldMonsterSpawnsUpdatePlugInSeason6_Description" xml:space="preserve"><value>将冰风谷、仙踪林和幻术园按地图四分之一区域分布的怪物刷新点，替换为第六季的布局：更小的区域和单个刷新点。并在仙踪林和幻术园加入蜘蛛。这些地图上野外怪物的自定义刷新点将被覆盖。同时移除地下城（254 个）和失落之塔（2 个）中重复的怪物刷新点。</value></data>
+  <data name="EclipsePhoenixUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加日蚀凤凰</value>
+  </data>
+  <data name="EclipsePhoenixUpdatePlugIn_Description" xml:space="preserve">
+    <value>在天空之城（42, 231）添加日蚀凤凰（670）。需要匹配的 MuMain 怪物资源。</value>
+  </data>
 </root>

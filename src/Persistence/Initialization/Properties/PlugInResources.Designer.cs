@@ -1042,6 +1042,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Adds the Eclipse Phoenix (670) to Icarus (42, 231). Requires the matching MuMain monster assets..
+        /// </summary>
+        public static string EclipsePhoenixUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("EclipsePhoenixUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Add Eclipse Phoenix.
+        /// </summary>
+        public static string EclipsePhoenixUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("EclipsePhoenixUpdatePlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to This update completes the dark knight master tree skills and effects. It also fixes the double wield damage calculations..
         /// </summary>
         public static string FinishDarkKnightMasterTreePlugInBase_Description {

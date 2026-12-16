@@ -808,4 +808,10 @@
   <data name="FieldMonsterSpawnsUpdatePlugInSeason6_Description" xml:space="preserve">
     <value>Ersetzt die Monster-Spawns von Devias, Noria und Elfenland, die über Viertel der Karte verteilt sind, durch die Season-6-Aufteilung mit kleineren Bereichen und einzelnen Punkten. Fügt die Spinnen in Noria und Elfenland hinzu. Angepasste Spawns der Feldmonster dieser Karten werden überschrieben. Entfernt außerdem die doppelten Monster-Spawns von Dungeon (254) und Lost Tower (2).</value>
   </data>
+  <data name="EclipsePhoenixUpdatePlugIn_Name" xml:space="preserve">
+    <value>Finsternisphönix hinzufügen</value>
+  </data>
+  <data name="EclipsePhoenixUpdatePlugIn_Description" xml:space="preserve">
+    <value>Fügt den Finsternisphönix (670) in Icarus (42, 231) hinzu. Erfordert die passenden MuMain-Monsterdateien.</value>
+  </data>
 </root>
