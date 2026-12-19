@@ -23,6 +23,42 @@
         <member name="M:MUnique.OpenMU.Persistence.AccountDataSource.CreateNewContextAsync">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.AccountStatistics">
+            <summary>
+            Statistics about the player accounts, e.g. for the dashboard of the admin panel.
+            </summary>
+            <remarks>
+            Template and bot accounts are not included, since they are not created by players.
+            </remarks>
+            <param name="AccountCount">The number of accounts.</param>
+            <param name="NewAccountCount">The number of accounts which were registered since the requested point in time.</param>
+            <param name="BannedAccountCount">The number of accounts which are banned, permanently or temporarily.</param>
+            <param name="CharacterCount">The number of characters of the accounts.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.AccountStatistics.#ctor(System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>
+            Statistics about the player accounts, e.g. for the dashboard of the admin panel.
+            </summary>
+            <remarks>
+            Template and bot accounts are not included, since they are not created by players.
+            </remarks>
+            <param name="AccountCount">The number of accounts.</param>
+            <param name="NewAccountCount">The number of accounts which were registered since the requested point in time.</param>
+            <param name="BannedAccountCount">The number of accounts which are banned, permanently or temporarily.</param>
+            <param name="CharacterCount">The number of characters of the accounts.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.AccountStatistics.AccountCount">
+            <summary>The number of accounts.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.AccountStatistics.NewAccountCount">
+            <summary>The number of accounts which were registered since the requested point in time.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.AccountStatistics.BannedAccountCount">
+            <summary>The number of accounts which are banned, permanently or temporarily.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.AccountStatistics.CharacterCount">
+            <summary>The number of characters of the accounts.</summary>
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.AdminAuth.AdminRole">
             <summary>
             The roles which can be assigned to an <see cref="T:MUnique.OpenMU.Persistence.AdminAuth.AdminUser"/>, from the least to the most
@@ -596,6 +632,20 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.Account.Convert">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.AccountExternalLink">
+            <summary>
+            A plain implementation of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.AccountExternalLink"/>.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.AccountExternalLink.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.AccountExternalLink.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.AccountExternalLink.Convert">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.AppearanceData">
@@ -1383,6 +1433,14 @@
         <member name="P:MUnique.OpenMU.Persistence.BasicModel.Character.QuestStates">
             <inheritdoc/>
         </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.Character.RawPurchasedEffects">
+            <summary>
+            Gets the raw collection of <see cref="P:MUnique.OpenMU.Persistence.BasicModel.Character.PurchasedEffects" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.Character.PurchasedEffects">
+            <inheritdoc/>
+        </member>
         <member name="P:MUnique.OpenMU.Persistence.BasicModel.Character.RawCharacterClass">
             <summary>
             Gets the raw object of <see cref="P:MUnique.OpenMU.Persistence.BasicModel.Character.CharacterClass" />.
@@ -1405,6 +1463,22 @@
             </summary>
         </member>
         <member name="P:MUnique.OpenMU.Persistence.BasicModel.Character.Inventory">
+            <inheritdoc/>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.Character.RawMuunInventory">
+            <summary>
+            Gets the raw object of <see cref="P:MUnique.OpenMU.Persistence.BasicModel.Character.MuunInventory" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.Character.MuunInventory">
+            <inheritdoc/>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.Character.RawSkinInventory">
+            <summary>
+            Gets the raw object of <see cref="P:MUnique.OpenMU.Persistence.BasicModel.Character.SkinInventory" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.Character.SkinInventory">
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.Character.Equals(System.Object)">
@@ -1487,6 +1561,33 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.CharacterClass.Convert">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffect">
+            <summary>
+            A plain implementation of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffect"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffect.Id">
+            <summary>
+            Gets or sets the identifier of this instance.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffect.RawDefinition">
+            <summary>
+            Gets the raw object of <see cref="P:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffect.Definition" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffect.Definition">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffect.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffect.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffect.Convert">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.CharacterQuestState">
@@ -1754,6 +1855,20 @@
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.ConstValueAttribute.Convert">
             <inheritdoc/>
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.CrywolfData">
+            <summary>
+            A plain implementation of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.CrywolfData"/>.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.CrywolfData.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.CrywolfData.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.CrywolfData.Convert">
+            <inheritdoc/>
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.DropItemGroup">
             <summary>
             A plain implementation of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.DropItemGroup"/>.
@@ -1842,6 +1957,25 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.DuelArea.Convert">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrow">
+            <summary>
+            A plain implementation of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrow"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrow.Id">
+            <summary>
+            Gets or sets the identifier of this instance.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrow.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrow.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrow.Convert">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.DuelConfiguration">
@@ -2217,6 +2351,14 @@
             Gets or sets the identifier of this instance.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.GameMapDefinition.RawTerrainVariants">
+            <summary>
+            Gets the raw collection of <see cref="P:MUnique.OpenMU.Persistence.BasicModel.GameMapDefinition.TerrainVariants" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.GameMapDefinition.TerrainVariants">
+            <inheritdoc/>
+        </member>
         <member name="P:MUnique.OpenMU.Persistence.BasicModel.GameMapDefinition.RawMonsterSpawns">
             <summary>
             Gets the raw collection of <see cref="P:MUnique.OpenMU.Persistence.BasicModel.GameMapDefinition.MonsterSpawns" />.
@@ -2294,6 +2436,31 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.GameMapDefinition.Convert">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariant">
+            <summary>
+            A plain implementation of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariant"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariant.Id">
+            <summary>
+            Gets or sets the identifier of this instance.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariant.Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariant.AssignValuesOf(MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant,MUnique.OpenMU.DataModel.Configuration.GameConfiguration)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariant.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariant.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariant.Convert">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.GameServerConfiguration">
@@ -2500,6 +2667,20 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.Guild.Convert">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.GuildChatBinding">
+            <summary>
+            A plain implementation of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.GuildChatBinding"/>.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GuildChatBinding.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GuildChatBinding.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GuildChatBinding.Convert">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.GuildMember">
@@ -3393,6 +3574,14 @@
         <member name="P:MUnique.OpenMU.Persistence.BasicModel.LetterBody.Header">
             <inheritdoc/>
         </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.LetterBody.RawAttachment">
+            <summary>
+            Gets the raw object of <see cref="P:MUnique.OpenMU.Persistence.BasicModel.LetterBody.Attachment" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.LetterBody.Attachment">
+            <inheritdoc/>
+        </member>
         <member name="P:MUnique.OpenMU.Persistence.BasicModel.LetterBody.RawSenderAppearance">
             <summary>
             Gets the raw object of <see cref="P:MUnique.OpenMU.Persistence.BasicModel.LetterBody.SenderAppearance" />.
@@ -3551,6 +3740,28 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.MagicEffectDefinition.Convert">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.MarketListing">
+            <summary>
+            A plain implementation of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.MarketListing"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.MarketListing.RawItem">
+            <summary>
+            Gets the raw object of <see cref="P:MUnique.OpenMU.Persistence.BasicModel.MarketListing.Item" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.MarketListing.Item">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.MarketListing.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.MarketListing.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.MarketListing.Convert">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.MasterSkillDefinition">
@@ -4384,6 +4595,53 @@
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.Rectangle.Convert">
             <inheritdoc/>
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.RedeemCode">
+            <summary>
+            A plain implementation of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.RedeemCode"/>.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemCode.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemCode.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemCode.Convert">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeClaim">
+            <summary>
+            A plain implementation of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeClaim"/>.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeClaim.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeClaim.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeClaim.Convert">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.RedeemItemReward">
+            <summary>
+            A plain implementation of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.RedeemItemReward"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.BasicModel.RedeemItemReward.Id">
+            <summary>
+            Gets or sets the identifier of this instance.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemItemReward.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemItemReward.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemItemReward.Convert">
+            <inheritdoc/>
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.SimpleCraftingSettings">
             <summary>
             A plain implementation of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.SimpleCraftingSettings"/>.
@@ -4750,6 +5008,19 @@
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.AccountReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.Account,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.AccountExternalLinkReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.AccountExternalLink"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.AccountExternalLinkReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.AccountExternalLinkReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.AccountExternalLink,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.AccountExternalLinkReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.AccountExternalLink,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.AppearanceDataReferenceResolvingConverter">
             <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.AppearanceData"/>.</summary>
         </member>
@@ -5062,6 +5333,19 @@
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.CharacterClassReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.CharacterClass,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffectReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffect"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffectReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffectReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffect,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffectReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.CharacterMagicEffect,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.CharacterQuestStateReferenceResolvingConverter">
             <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.CharacterQuestState"/>.</summary>
         </member>
@@ -5166,6 +5450,19 @@
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.ConstValueAttributeReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.ConstValueAttribute,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.CrywolfDataReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.CrywolfData"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.CrywolfDataReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.CrywolfDataReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.CrywolfData,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.CrywolfDataReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.CrywolfData,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.DropItemGroupReferenceResolvingConverter">
             <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.DropItemGroup"/>.</summary>
         </member>
@@ -5190,6 +5487,19 @@
             <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.DuelAreaReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.DuelArea,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrowReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrow"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrowReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrowReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrow,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrowReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.DuelBetEscrow,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.DuelConfigurationReferenceResolvingConverter">
@@ -5283,6 +5593,19 @@
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.GameMapDefinitionReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.GameMapDefinition,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariantReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariant"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariantReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariantReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariant,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariantReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.GameMapTerrainVariant,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.GameServerConfigurationReferenceResolvingConverter">
             <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.GameServerConfiguration"/>.</summary>
         </member>
@@ -5372,6 +5695,19 @@
             <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.GuildReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.Guild,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.GuildChatBindingReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.GuildChatBinding"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GuildChatBindingReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GuildChatBindingReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.GuildChatBinding,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.GuildChatBindingReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.GuildChatBinding,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.GuildMemberReferenceResolvingConverter">
@@ -5725,6 +6061,19 @@
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.MagicEffectDefinitionReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.MagicEffectDefinition,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.MarketListingReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.MarketListing"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.MarketListingReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.MarketListingReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.MarketListing,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.MarketListingReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.MarketListing,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.MasterSkillDefinitionReferenceResolvingConverter">
             <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.MasterSkillDefinition"/>.</summary>
         </member>
@@ -5985,6 +6334,45 @@
         <member name="M:MUnique.OpenMU.Persistence.BasicModel.RectangleReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.Rectangle,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.RedeemCode"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.RedeemCode,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.RedeemCode,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeClaimReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeClaim"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeClaimReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeClaimReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.RedeemCodeClaim,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemCodeClaimReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.RedeemCodeClaim,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.BasicModel.RedeemItemRewardReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.RedeemItemReward"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemItemRewardReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemItemRewardReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.RedeemItemReward,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.BasicModel.RedeemItemRewardReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.BasicModel.RedeemItemReward,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.BasicModel.SimpleCraftingSettingsReferenceResolvingConverter">
             <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.BasicModel.SimpleCraftingSettings"/>.</summary>
         </member>
@@ -6152,6 +6540,41 @@
         </member>
         <member name="M:MUnique.OpenMU.Persistence.ByDataSourceReferenceResolver.ResolveReference(System.String)">
             <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.CharacterSummary">
+            <summary>
+            A summary of a character, e.g. for the ranking.
+            </summary>
+            <param name="Name">The name of the character.</param>
+            <param name="CharacterClassName">The name of the class of the character.</param>
+            <param name="Level">The level.</param>
+            <param name="MasterLevel">The master level.</param>
+            <param name="Resets">The number of resets.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.CharacterSummary.#ctor(System.String,System.String,System.Int32,System.Int32,System.Int32)">
+            <summary>
+            A summary of a character, e.g. for the ranking.
+            </summary>
+            <param name="Name">The name of the character.</param>
+            <param name="CharacterClassName">The name of the class of the character.</param>
+            <param name="Level">The level.</param>
+            <param name="MasterLevel">The master level.</param>
+            <param name="Resets">The number of resets.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.CharacterSummary.Name">
+            <summary>The name of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.CharacterSummary.CharacterClassName">
+            <summary>The name of the class of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.CharacterSummary.Level">
+            <summary>The level.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.CharacterSummary.MasterLevel">
+            <summary>The master level.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.CharacterSummary.Resets">
+            <summary>The number of resets.</summary>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.CollectionAdapter`2">
             <summary>
@@ -6535,6 +6958,56 @@
             </summary>
             <param name="dateTimeOffset">The date time offset which is the prefix of the id.</param>
             <returns>The new guid.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.GuildMembership">
+            <summary>
+            The membership of a character in a guild.
+            </summary>
+            <param name="CharacterId">The identifier of the character.</param>
+            <param name="GuildId">The identifier of the guild.</param>
+            <param name="Position">The position of the character in the guild.</param>
+            <param name="AllianceMasterGuildId">The identifier of the master guild of the alliance of the guild, if it's a member of an alliance.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.GuildMembership.#ctor(System.Guid,System.Guid,MUnique.OpenMU.Interfaces.GuildPosition,System.Nullable{System.Guid})">
+            <summary>
+            The membership of a character in a guild.
+            </summary>
+            <param name="CharacterId">The identifier of the character.</param>
+            <param name="GuildId">The identifier of the guild.</param>
+            <param name="Position">The position of the character in the guild.</param>
+            <param name="AllianceMasterGuildId">The identifier of the master guild of the alliance of the guild, if it's a member of an alliance.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.GuildMembership.CharacterId">
+            <summary>The identifier of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.GuildMembership.GuildId">
+            <summary>The identifier of the guild.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.GuildMembership.Position">
+            <summary>The position of the character in the guild.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.GuildMembership.AllianceMasterGuildId">
+            <summary>The identifier of the master guild of the alliance of the guild, if it's a member of an alliance.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.GuildStatistics">
+            <summary>
+            Statistics about the guilds, e.g. for the dashboard of the admin panel.
+            </summary>
+            <param name="GuildCount">The number of guilds.</param>
+            <param name="AllianceCount">The number of alliances, i.e. the guilds which are the master of an alliance.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.GuildStatistics.#ctor(System.Int32,System.Int32)">
+            <summary>
+            Statistics about the guilds, e.g. for the dashboard of the admin panel.
+            </summary>
+            <param name="GuildCount">The number of guilds.</param>
+            <param name="AllianceCount">The number of alliances, i.e. the guilds which are the master of an alliance.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.GuildStatistics.GuildCount">
+            <summary>The number of guilds.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.GuildStatistics.AllianceCount">
+            <summary>The number of alliances, i.e. the guilds which are the master of an alliance.</summary>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.IBackupService">
             <summary>
@@ -7040,6 +7513,13 @@
             <returns>The member names of a guild.</returns>
             <remarks>Since names are stored in Character.Name and not duplicated.</remarks>
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.IGuildServerContext.GetGuildMembershipAsync(System.String)">
+            <summary>
+            Gets the guild membership of a character.
+            </summary>
+            <param name="characterName">The name of the character.</param>
+            <returns>The membership; or <c>null</c>, if the character isn't a member of a guild.</returns>
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.IGuildServerContext.GetAlliancesAsync(System.Guid)">
             <summary>
             Gets the alliances of a guild.
@@ -7073,6 +7553,19 @@
             </summary>
             <param name="guildIds">The guild identifiers to check. Kept small (e.g. one page) to avoid a full table scan.</param>
             <returns>The subset of <paramref name="guildIds"/> which are alliance masters.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IGuildServerContext.CountGuildsAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Counts guilds matching a case-insensitive name search.</summary>
+            <param name="text">The search term.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The number of matches.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IGuildServerContext.GetGuildStatisticsAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets statistics about the guilds.
+            </summary>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The statistics about the guilds.</returns>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.IIdentifiable">
             <summary>
@@ -7263,6 +7756,12 @@
             Persistence context which is used by in-game players.
             </summary>
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetCompetitiveRankLeadersAsync(System.DateTime,System.Threading.CancellationToken)">
+            <summary>Gets the unique duel and current-week kill leaders, excluding bots and template accounts.</summary>
+            <param name="weekStartUtc">The UTC instant at which the server's current week started.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The leaders' names, or null when there is no qualifying score.</returns>
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetLetterBodyByHeaderIdAsync(System.Guid,System.Threading.CancellationToken)">
             <summary>
             Gets the letter body by the id of its header.
@@ -7341,6 +7840,36 @@
             The account objects, without dependent data.
             </returns>
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.SearchAccountPageAsync(System.String,System.Nullable{MUnique.OpenMU.DataModel.Entities.AccountState},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches login names, e-mail addresses and character names with an optional state filter.</summary>
+            <param name="text">The case-insensitive search term.</param>
+            <param name="state">The optional account state.</param>
+            <param name="offset">The number of matches to skip.</param>
+            <param name="limit">The maximum number of matches.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The matching account page and total count.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetAccountStatisticsAsync(System.DateTime,System.Threading.CancellationToken)">
+            <summary>
+            Gets statistics about the player accounts.
+            </summary>
+            <param name="registeredSince">The point in time (UTC) since which registered accounts are counted as new.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The statistics about the player accounts.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetMiniGameLeaderboardAsync(System.Collections.Generic.IReadOnlyCollection{System.Guid},System.Nullable{System.DateTime},System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets the leaderboard of the specified mini games, with the characters ordered by their total score.
+            </summary>
+            <remarks>
+            Characters of template and bot accounts are not included.
+            </remarks>
+            <param name="miniGameIds">The identifiers of the mini game definitions, e.g. all levels of Blood Castle.</param>
+            <param name="since">The optional point in time (UTC) since which finished games are counted.</param>
+            <param name="count">The maximum number of characters.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The best characters, ordered by their total score.</returns>
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetAccountByCharacterNameAsync(System.String,System.Threading.CancellationToken)">
             <summary>
             Gets the account by character name.
@@ -7400,6 +7929,105 @@
             <param name="cancellationToken">The cancellation token.</param>
             <returns>The grant; Otherwise, null, if no grant has the reference.</returns>
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetAccountIdByLoginNameAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets the identifier of an account by its login name, without loading the account.
+            </summary>
+            <param name="loginName">The login name.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The identifier of the account; Otherwise, null, if the account doesn't exist.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetCharacterStatusAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets the status of a character, e.g. if it's a game master, without loading the account.
+            </summary>
+            <param name="characterName">The name of the character.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The status; Otherwise, null, if the character doesn't exist.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetAccountChatBanUntilAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets the time until which the chat of an account is banned, without loading the account.
+            </summary>
+            <param name="accountId">The persistent account identifier.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The time until which the chat is banned; or <c>null</c>, if it isn't banned.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.TryLinkAccountAsync(System.String,System.String,System.DateTime,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Atomically consumes an unexpired link code and replaces the user's previous link.
+            A rejected code must leave every existing link unchanged.
+            </summary>
+            <param name="provider">The external service.</param>
+            <param name="codeHash">The hash of the one-time code.</param>
+            <param name="nowUtc">The current UTC time.</param>
+            <param name="externalUserId">The external user identifier.</param>
+            <param name="externalUserName">The external user name.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The account, character and replaced user; or null if the code was rejected.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetGuildChatBindingsAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets the bindings of the chat of a guild and of the chat of its alliance to channels of external
+            services, without loading the bindings of other guilds.
+            </summary>
+            <param name="guildId">The persistent identifier of the guild; its <see cref="F:MUnique.OpenMU.DataModel.Entities.GuildChatScope.Guild"/> binding is returned.</param>
+            <param name="allianceMasterGuildId">The persistent identifier of the master guild of the alliance; its <see cref="F:MUnique.OpenMU.DataModel.Entities.GuildChatScope.Alliance"/> binding is returned.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The bindings, at most one per scope.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetAccountExternalLinkAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets the link of an account to a user of an external service.
+            </summary>
+            <param name="accountId">The persistent account identifier.</param>
+            <param name="provider">The name of the external service, e.g. <c>discord</c>.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The link; Otherwise, null, if the account has no link to the service.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetAccountExternalLinkByUserAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets the link of a user of an external service to an account.
+            </summary>
+            <param name="provider">The name of the external service, e.g. <c>discord</c>.</param>
+            <param name="externalUserId">The identifier of the user in the external service.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The link; Otherwise, null, if the user isn't linked.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetAccountExternalLinkByCodeAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Gets the link with a pending one-time code.
+            </summary>
+            <param name="provider">The name of the external service, e.g. <c>discord</c>.</param>
+            <param name="codeHash">The hash of the code.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The link; Otherwise, null, if no link has the code.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetAccountIdsByCharacterNamesAsync(System.Collections.Generic.IReadOnlyCollection{System.String},System.Threading.CancellationToken)">
+            <summary>
+            Gets the identifiers of the accounts of characters, without loading the accounts.
+            </summary>
+            <param name="characterNames">The names of the characters.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The identifiers of the accounts by the names of the existing characters.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetAccountExternalLinksAsync(System.String,System.Collections.Generic.IReadOnlyCollection{System.Guid},System.Threading.CancellationToken)">
+            <summary>
+            Gets the links of accounts to users of an external service.
+            </summary>
+            <param name="provider">The name of the external service, e.g. <c>discord</c>.</param>
+            <param name="accountIds">The persistent account identifiers.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The links.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetAccountExternalLinksAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets the links of an account to users of external services.
+            </summary>
+            <param name="accountId">The persistent account identifier.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The links.</returns>
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetGensMemberAsync(System.Guid,System.Threading.CancellationToken)">
             <summary>
             Gets the gens membership of a character.
@@ -7416,6 +8044,44 @@
             <param name="victimId">The persistent identifier of the killed character.</param>
             <param name="cancellationToken">The cancellation token.</param>
             <returns>The kill count; Otherwise, null, if the killer didn't kill the victim yet.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetCharacterRankingAsync(System.Guid,System.Guid,System.Guid,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Gets the ranking of the characters of players, ordered by resets, master level, level and experience.
+            Characters of bots, templates and game masters are not ranked.
+            </summary>
+            <remarks>
+            The levels are attributes of the characters; their definitions are passed, because they are defined by the game logic.
+            </remarks>
+            <param name="levelAttributeId">The identifier of the attribute definition of the level.</param>
+            <param name="masterLevelAttributeId">The identifier of the attribute definition of the master level.</param>
+            <param name="resetsAttributeId">The identifier of the attribute definition of the resets.</param>
+            <param name="count">The maximum number of entries.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The best characters.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetCharacterSummaryAsync(System.String,System.Guid,System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets the summary of a character.
+            </summary>
+            <param name="characterName">The name of the character.</param>
+            <param name="levelAttributeId">The identifier of the attribute definition of the level.</param>
+            <param name="masterLevelAttributeId">The identifier of the attribute definition of the master level.</param>
+            <param name="resetsAttributeId">The identifier of the attribute definition of the resets.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The summary of the character; or <see langword="null"/>, if it doesn't exist.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.RecordJewelDropAsync(System.Int32,System.Int64,System.DateTime)">
+            <summary>Atomically adds newly generated monster jewels to the lifetime total.</summary>
+            <param name="itemCode">The single jewel type.</param>
+            <param name="amount">The nonnegative quantity.</param>
+            <param name="utcNow">The time of the drop.</param>
+            <returns>The completion.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.IPlayerContext.GetJewelStatisticsAsync(System.Int32[])">
+            <summary>Reads all owned inventories, vaults, banks and cumulative monster drops.</summary>
+            <param name="itemCodes">The single jewel types.</param>
+            <returns>The persisted statistics.</returns>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.IRepository">
             <summary>
@@ -7508,6 +8174,79 @@
             <returns>
             The repository of the specified generic type.
             </returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.JewelAmount">
+            <summary>A quantity in units of single jewels.</summary>
+            <param name="ItemCode">The group times 512 plus item number.</param>
+            <param name="Amount">The quantity.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.JewelAmount.#ctor(System.Int32,System.Int64)">
+            <summary>A quantity in units of single jewels.</summary>
+            <param name="ItemCode">The group times 512 plus item number.</param>
+            <param name="Amount">The quantity.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.JewelAmount.ItemCode">
+            <summary>The group times 512 plus item number.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.JewelAmount.Amount">
+            <summary>The quantity.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.JewelBankLedger">
+            <summary>Reads bank balances for reporting without changing the player's ledger.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.JewelBankLedger.Read(System.String,System.Int32[])">
+            <summary>Reads nonnegative balances of the requested jewel types.</summary>
+            <param name="json">The stored ledger.</param>
+            <param name="itemCodes">The jewel types.</param>
+            <returns>The available balances.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.JewelOwnerSnapshot">
+            <summary>A storage or bank snapshot. Empty snapshots replace stale saved holdings, too.</summary>
+            <param name="OwnerId">The storage identifier, or the account identifier for banks.</param>
+            <param name="IsBank">Whether this describes the account's jewel bank.</param>
+            <param name="Amounts">The quantities in single jewel units.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.JewelOwnerSnapshot.#ctor(System.Guid,System.Boolean,System.Collections.Generic.IReadOnlyList{MUnique.OpenMU.Persistence.JewelAmount})">
+            <summary>A storage or bank snapshot. Empty snapshots replace stale saved holdings, too.</summary>
+            <param name="OwnerId">The storage identifier, or the account identifier for banks.</param>
+            <param name="IsBank">Whether this describes the account's jewel bank.</param>
+            <param name="Amounts">The quantities in single jewel units.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.JewelOwnerSnapshot.OwnerId">
+            <summary>The storage identifier, or the account identifier for banks.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.JewelOwnerSnapshot.IsBank">
+            <summary>Whether this describes the account's jewel bank.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.JewelOwnerSnapshot.Amounts">
+            <summary>The quantities in single jewel units.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.JewelStatistics">
+            <summary>Normalizes physical jewels and configured jewel bundles for reports.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.JewelStatistics.Count(System.Collections.Generic.IEnumerable{MUnique.OpenMU.DataModel.Entities.Item},MUnique.OpenMU.DataModel.Configuration.GameConfiguration,System.Int32[],System.DateTime)">
+            <summary>Counts physical single jewels, including all storage expansion slots.</summary>
+            <param name="items">The physical items.</param>
+            <param name="configuration">The owning game configuration.</param>
+            <param name="itemCodes">The single jewel types.</param>
+            <param name="utcNow">The snapshot time.</param>
+            <returns>The quantities, with bundles unpacked logically.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.JewelStatisticsSnapshot">
+            <summary>The saved holdings and lifetime monster drop totals.</summary>
+            <param name="Owners">The saved storage and bank balances.</param>
+            <param name="Produced">The cumulative monster drops.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.JewelStatisticsSnapshot.#ctor(System.Collections.Generic.IReadOnlyList{MUnique.OpenMU.Persistence.JewelOwnerSnapshot},System.Collections.Generic.IReadOnlyList{MUnique.OpenMU.Persistence.JewelAmount})">
+            <summary>The saved holdings and lifetime monster drop totals.</summary>
+            <param name="Owners">The saved storage and bank balances.</param>
+            <param name="Produced">The cumulative monster drops.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.JewelStatisticsSnapshot.Owners">
+            <summary>The saved storage and bank balances.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.JewelStatisticsSnapshot.Produced">
+            <summary>The cumulative monster drops.</summary>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.Json.IConvertibleTo`1">
             <summary>
@@ -8007,6 +8746,46 @@
         </member>
         <member name="M:MUnique.OpenMU.Persistence.ListAdapter`2.RemoveAt(System.Int32)">
             <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.MiniGameRankingSummary">
+            <summary>
+            The summarized mini game results of a character, e.g. for the leaderboards of the admin panel.
+            </summary>
+            <param name="CharacterId">The identifier of the character.</param>
+            <param name="CharacterName">The name of the character.</param>
+            <param name="CharacterClassId">The identifier of the character class.</param>
+            <param name="TotalScore">The sum of all scores of the character.</param>
+            <param name="BestScore">The best score which the character reached in one game.</param>
+            <param name="GameCount">The number of played games.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.MiniGameRankingSummary.#ctor(System.Guid,System.String,System.Nullable{System.Guid},System.Int64,System.Int32,System.Int32)">
+            <summary>
+            The summarized mini game results of a character, e.g. for the leaderboards of the admin panel.
+            </summary>
+            <param name="CharacterId">The identifier of the character.</param>
+            <param name="CharacterName">The name of the character.</param>
+            <param name="CharacterClassId">The identifier of the character class.</param>
+            <param name="TotalScore">The sum of all scores of the character.</param>
+            <param name="BestScore">The best score which the character reached in one game.</param>
+            <param name="GameCount">The number of played games.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.MiniGameRankingSummary.CharacterId">
+            <summary>The identifier of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.MiniGameRankingSummary.CharacterName">
+            <summary>The name of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.MiniGameRankingSummary.CharacterClassId">
+            <summary>The identifier of the character class.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.MiniGameRankingSummary.TotalScore">
+            <summary>The sum of all scores of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.MiniGameRankingSummary.BestScore">
+            <summary>The best score which the character reached in one game.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.MiniGameRankingSummary.GameCount">
+            <summary>The number of played games.</summary>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.ObjectExtensions">
             <summary>

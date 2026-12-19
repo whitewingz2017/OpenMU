@@ -129,6 +129,11 @@
             <param name="gameEventListeners">The listeners for the game events.</param>
             <param name="packetArchive">The archive for the traffic of observed accounts.</param>
         </member>
+        <member name="P:MUnique.OpenMU.Startup.GameServerContainer.EventPublisher">
+            <summary>
+            Gets the publisher of the events between the servers of this application.
+            </summary>
+        </member>
         <member name="M:MUnique.OpenMU.Startup.GameServerContainer.Dispose">
             <inheritdoc />
         </member>
@@ -175,6 +180,9 @@
             <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.Startup.InMemoryEventPublisher.AllianceMessageAsync(System.UInt32,System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Startup.InMemoryEventPublisher.WorldChatMessageAsync(System.String,System.String)">
             <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.Startup.InMemoryEventPublisher.PlayerAlreadyLoggedInAsync(System.Byte,System.String)">
@@ -247,6 +255,18 @@
         <member name="M:MUnique.OpenMU.Startup.Program.Dispose">
             <inheritdoc/>
         </member>
+        <member name="M:MUnique.OpenMU.Startup.Program.AddLoggingAndTelemetry(Microsoft.AspNetCore.Builder.WebApplicationBuilder)">
+            <summary>
+            Adds the logging with Serilog and, if an OTLP endpoint is configured, the export of
+            logs, metrics and traces with OpenTelemetry.
+            </summary>
+            <param name="builder">The web application builder.</param>
+            <remarks>
+            Serilog stays in charge of the log levels, the console and the log files.
+            It writes to the logger providers of the host as well, of which only the OpenTelemetry
+            one is left - otherwise, the console of the host would get every entry twice.
+            </remarks>
+        </member>
         <member name="M:MUnique.OpenMU.Startup.Program.AddActorControlEndpoint(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
             <summary>
             Adds the test actor control endpoint, but only when <c>OPENMU_ACTOR_PORT</c> names a
@@ -257,6 +277,14 @@
             progress saved) before the game servers go down.
             </summary>
             <param name="services">The service collection.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Startup.Program.ApplyRequestedConfigurationUpdateAsync(System.IServiceProvider,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Applies a single explicitly requested data update before game servers load their configuration.
+            This allows operators to repair an existing database during deployment without an admin-panel session.
+            </summary>
+            <param name="services">The configured host services.</param>
+            <param name="configuration">The startup configuration.</param>
         </member>
         <member name="T:MUnique.OpenMU.Startup.ServerContainerBase">
             <summary>

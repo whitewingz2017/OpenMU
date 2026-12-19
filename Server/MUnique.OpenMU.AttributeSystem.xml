@@ -116,6 +116,26 @@
             A hash code for this instance, suitable for use in hashing algorithms and data structures like a hash table.
             </returns>
         </member>
+        <member name="T:MUnique.OpenMU.AttributeSystem.AttributeDisplayNames">
+            <summary>
+            Localizes built-in attribute text without changing names used by configuration updates.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.AttributeSystem.AttributeDisplayNames.GetDisplayName(MUnique.OpenMU.AttributeSystem.AttributeDefinition)">
+            <summary>Gets a localized name while preserving unknown and customized names.</summary>
+            <param name="attribute">The attribute definition.</param>
+            <returns>The localized name or the original name.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.AttributeSystem.AttributeDisplayNames.GetDisplayName(MUnique.OpenMU.AttributeSystem.AggregateType)">
+            <summary>Gets a localized label for an attribute aggregation operation.</summary>
+            <param name="aggregateType">The aggregation operation.</param>
+            <returns>The localized label or enum value.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.AttributeSystem.AttributeDisplayNames.GetDisplayDescription(MUnique.OpenMU.AttributeSystem.AttributeDefinition)">
+            <summary>Gets a localized description without replacing a customized description.</summary>
+            <param name="attribute">The attribute definition.</param>
+            <returns>The localized description or the original description.</returns>
+        </member>
         <member name="T:MUnique.OpenMU.AttributeSystem.InputOperator">
             <summary>
             The operator which is applied between the input attribute and the input operand.

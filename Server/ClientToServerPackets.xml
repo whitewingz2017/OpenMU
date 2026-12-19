@@ -398,6 +398,42 @@
       </Fields>
     </Packet>
     <Packet>
+      <HeaderType>C3HeaderWithSubCode</HeaderType>
+      <Code>3F</Code>
+      <SubCode>09</SubCode>
+      <Name>PlayerShopSetItemPriceExtended</Name>
+      <Caption>Player Shop - Set Item Price (extended)</Caption>
+      <Length>13</Length>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The player wants to set a price of an item which is inside his personal item shop, in zen or in one of the price types which are allowed by the server (see PlayerShopPriceTypesExtended).</SentWhen>
+      <CausedReaction>The price is set for the specified item, if its price type is allowed and the amount is within the configured limits. Works only if the shop is currently closed. The server responds with a PlayerShopSetItemPriceResponse.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>IntegerLittleEndian</Type>
+          <Name>MoneyPrice</Name>
+          <Description>The price in zen, or in account coins when PriceItemType is one of the account coin values. Encoded like the price of PlayerShopItemExtended.</Description>
+        </Field>
+        <Field>
+          <Index>8</Index>
+          <Type>ShortLittleEndian</Type>
+          <Name>PriceItemType</Name>
+          <Description>The item (group in the highest 4 bits, number in the remaining ones) with which the price is paid, when RequiredItemAmount is greater than 0. Otherwise, 0xFFF0 = WCoin (C), 0xFFF1 = WCoin (P) and 0xFFF2 = Goblin Points define an account coin price; any other value a zen price. Encoded like the price of PlayerShopItemExtended.</Description>
+        </Field>
+        <Field>
+          <Index>10</Index>
+          <Type>ShortLittleEndian</Type>
+          <Name>RequiredItemAmount</Name>
+          <Description>The number of pieces of the item which is defined by PriceItemType; 0, if the price is not paid with items. Encoded like the price of PlayerShopItemExtended.</Description>
+        </Field>
+        <Field>
+          <Index>12</Index>
+          <Type>Byte</Type>
+          <Name>ItemSlot</Name>
+        </Field>
+      </Fields>
+    </Packet>
+    <Packet>
       <HeaderType>C3Header</HeaderType>
       <Code>22</Code>
       <Name>PickupItemRequest</Name>
@@ -4265,7 +4301,176 @@
       <CausedReaction>The server sends an AvailableChatCommand message for each available chat command.</CausedReaction>
       <Fields />
     </Packet>
-  </Packets>
+    <Packet><HeaderType>C1HeaderWithSubCode</HeaderType><Code>FA</Code><SubCode>20</SubCode><Name>JewelBankRequestExtended</Name><Length>15</Length><Direction>ClientToServer</Direction><SentWhen>A custom client opens or operates the account jewel bank.</SentWhen><CausedReaction>The server validates and commits inventory and bank changes before returning a JSON UTF-8 snapshot. Requests use monotonically increasing session identifiers; operations are 0 refresh, 1 deposit all, 2 withdraw with amount 0, 1, 10, 20 or 30.</CausedReaction><Fields><Field><Index>4</Index><Type>Byte</Type><Name>Operation</Name></Field><Field><Index>5</Index><Type>ShortLittleEndian</Type><Name>Item</Name></Field><Field><Index>7</Index><Type>IntegerLittleEndian</Type><Name>Amount</Name></Field><Field><Index>11</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field></Fields></Packet>
+
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>F5</Code>
+      <SubCode>02</SubCode>
+      <Name>DiscordIntegrationInfoRequest</Name>
+      <Caption>Request Discord integration info</Caption>
+      <Length>4</Length>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>A client which supports the Discord integration requests how the server is connected to Discord. It's usually sent after the character entered the game world, and again when the player opens a Discord dialog. By sending it, the client also announces that it understands the ExternalChatMessage.</SentWhen>
+      <CausedReaction>The server sends a DiscordIntegrationInfo message, and from then on sends messages which were written in Discord as ExternalChatMessage.</CausedReaction>
+      <Fields />
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>F5</Code>
+      <SubCode>04</SubCode>
+      <Name>DiscordLinkCodeRequest</Name>
+      <Caption>Request Discord link code</Caption>
+      <Length>4</Length>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The player wants to link the account to a Discord user, e.g. with a button of a Discord dialog.</SentWhen>
+      <CausedReaction>The server creates a one-time code and sends it with a DiscordLinkCode message. The player enters the code in Discord to complete the link.</CausedReaction>
+      <Fields />
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>F5</Code>
+      <SubCode>06</SubCode>
+      <Name>DiscordUnlinkRequest</Name>
+      <Caption>Request Discord unlink</Caption>
+      <Length>4</Length>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The player wants to remove the link of the account to a Discord user.</SentWhen>
+      <CausedReaction>The server removes the link and sends an updated DiscordIntegrationInfo message.</CausedReaction>
+      <Fields />
+    </Packet>
+    <Packet><HeaderType>C1HeaderWithSubCode</HeaderType><Code>FB</Code><SubCode>20</SubCode><Name>EventTimerRequestExtended</Name><Length>8</Length><Direction>ClientToServer</Direction><SentWhen>The custom client opens or refreshes its event timer.</SentWhen><CausedReaction>The server returns upcoming configured events for the current game server.</CausedReaction><Fields><Field><Index>4</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field></Fields></Packet>
+    <Packet><HeaderType>C1HeaderWithSubCode</HeaderType><Code>FC</Code><SubCode>01</SubCode><Name>RedeemCodeRequestExtended</Name><Length>36</Length><Direction>ClientToServer</Direction><SentWhen>The custom mobile client submits a gift code.</SentWhen><CausedReaction>The server validates usage and expiry, saves rewards and a receipt atomically, and returns a system message.</CausedReaction><Fields><Field><Index>4</Index><Type>String</Type><Length>32</Length><Name>CodeText</Name></Field></Fields></Packet>
+    <Packet><HeaderType>C1HeaderWithSubCode</HeaderType><Code>FD</Code><SubCode>03</SubCode><Name>ExcellentCombinationRequestExtended</Name><Length>12</Length><Direction>ClientToServer</Direction><SentWhen>The client quotes (0), confirms (1), or requests rules and core availability (2) two inventory items.</SentWhen><CausedReaction>The server validates the quoted identities, combines at most two excellent options and atomically saves the primary item, material removal and Zen.</CausedReaction><Fields><Field><Index>4</Index><Type>Byte</Type><Name>Operation</Name></Field><Field><Index>5</Index><Type>Byte</Type><Name>PrimarySlot</Name></Field><Field><Index>6</Index><Type>Byte</Type><Name>SecondarySlot</Name></Field><Field><Index>7</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field><Field><Index>11</Index><Type>Byte</Type><Name>CoreCount</Name></Field></Fields></Packet>
+    <Packet><HeaderType>C1HeaderWithSubCode</HeaderType><Code>FD</Code><SubCode>01</SubCode><Name>CosmeticArmorRequestExtended</Name><Length>11</Length><Direction>ClientToServer</Direction><SentWhen>The custom client opens its Skin page or equips or unequips an owned cosmetic item.</SentWhen><CausedReaction>The server validates ownership and the configured cosmetic slot, persists the move, refreshes inventory and returns confirmed skin slots. Operations are 0 refresh, 1 equip from InventorySlot, 2 unequip Part. Part is 1 full armor set, 5 right weapon, 6 left weapon or shield, 7 wing, 8 pet. Other part numbers are reserved.</CausedReaction><Fields><Field><Index>4</Index><Type>Byte</Type><Name>Operation</Name></Field><Field><Index>5</Index><Type>Byte</Type><Name>InventorySlot</Name></Field><Field><Index>6</Index><Type>Byte</Type><Name>Part</Name></Field><Field><Index>7</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field></Fields></Packet>
+    <Packet><HeaderType>C1HeaderWithSubCode</HeaderType><Code>FD</Code><SubCode>02</SubCode><Name>SkinShopRequestExtended</Name><Length>16</Length><Direction>ClientToServer</Direction><SentWhen>The custom client requests the skin catalog (0) or buys one skin with a chosen bonus, paying with WCoinC (1) or Goblin Points (2).</SentWhen><CausedReaction>The server validates the configured price of the chosen currency, bonus, class, ownership storage and replay sequence, saves the purchase atomically and returns the catalog or result.</CausedReaction><Fields><Field><Index>4</Index><Type>Byte</Type><Name>Operation</Name></Field><Field><Index>5</Index><Type>ShortLittleEndian</Type><Name>ItemType</Name></Field><Field><Index>7</Index><Type>Byte</Type><Name>Bonus</Name></Field><Field><Index>8</Index><Type>IntegerLittleEndian</Type><Name>QuotedPrice</Name></Field><Field><Index>12</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field></Fields></Packet>
+<Packet><HeaderType>C1HeaderWithSubCode</HeaderType><Code>FE</Code><SubCode>01</SubCode><Name>StoreCombinedPriceRequest</Name><Length>54</Length><Direction>ClientToServer</Direction><SentWhen>A TwinMU personal-store or mail operation is requested.</SentWhen><CausedReaction>The server validates ownership and all payment components.</CausedReaction><Fields><Field><Index>4</Index><Type>Byte</Type><Name>Slot</Name></Field><Field><Index>5</Index><Type>Byte</Type><Name>Count</Name></Field><Field><Index>6</Index><Type>Binary</Type><Length>48</Length><Name>Components</Name></Field></Fields></Packet>
+<Packet><HeaderType>C1HeaderWithSubCode</HeaderType><Code>FE</Code><SubCode>02</SubCode><Name>StoreMailClaimRequest</Name><Length>6</Length><Direction>ClientToServer</Direction><SentWhen>A TwinMU personal-store or mail operation is requested.</SentWhen><CausedReaction>The server validates ownership and all payment components.</CausedReaction><Fields><Field><Index>4</Index><Type>ShortLittleEndian</Type><Name>LetterIndex</Name></Field></Fields></Packet>
+<Packet><HeaderType>C1HeaderWithSubCode</HeaderType><Code>FE</Code><SubCode>03</SubCode><Name>StoreMailBuyRequest</Name><Length>17</Length><Direction>ClientToServer</Direction><SentWhen>The buyer confirms a personal-store purchase for mail delivery.</SentWhen><CausedReaction>All required currencies are charged and the exact item is attached to buyer mail atomically.</CausedReaction><Fields><Field><Index>4</Index><Type>ShortLittleEndian</Type><Name>PlayerId</Name></Field><Field><Index>6</Index><Type>String</Type><Length>10</Length><Name>PlayerName</Name></Field><Field><Index>16</Index><Type>Byte</Type><Name>Slot</Name></Field></Fields></Packet>
+  <Packet><HeaderType>C1HeaderWithSubCode</HeaderType><Code>FD</Code><SubCode>05</SubCode><Name>MuunRequestExtended</Name><Length>11</Length><Direction>ClientToServer</Direction><SentWhen>A custom client requests Muun operations or a Muun appearance changes.</SentWhen><CausedReaction>Operations: 0 refresh, 1 deposit bag source, 2 withdraw stored source, 3 equip stored source to target 0 or 1, 4 unequip source, 5 feed target duplicate to source, 6 evolve source using target bag stone, 7 repair source using target bag material, 8 exchange bag material in source using the recipe index in target, 9 move stored source to the chosen Muun target slot, 10 deposit bag source into the chosen Muun target slot. Operation 9 swaps occupied equipment slots and rejects occupied collection cells. Operation 10 moves displaced equipment into a free collection cell and rejects replacement when collection storage is full. Responses contain authoritative UTF-8 JSON with species catalogue and exchange recipes. Appearance packets identify the player and two visible pet types, or AttackTarget and MuunSlot for a server-authorized assisted monster attack.</CausedReaction><Fields><Field><Index>4</Index><Type>Byte</Type><Name>Operation</Name></Field><Field><Index>5</Index><Type>Byte</Type><Name>SourceSlot</Name></Field><Field><Index>6</Index><Type>Byte</Type><Name>TargetSlot</Name></Field><Field><Index>7</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field></Fields></Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>08</SubCode><Name>RankTitleRequestExtended</Name><Length>15</Length>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The custom client loads the rank shop (0), purchases a permanent title (1), or equips an owned title or zero to unequip (2).</SentWhen>
+      <CausedReaction>The server checks ownership, the quoted WCoinC price, account balance and replay sequence. It saves purchases atomically and sends the entire shop with the matching RequestId.</CausedReaction>
+      <Fields>
+        <Field><Index>4</Index><Type>Byte</Type><Name>Operation</Name></Field>
+        <Field><Index>5</Index><Type>ShortLittleEndian</Type><Name>Rank</Name></Field>
+        <Field><Index>7</Index><Type>IntegerLittleEndian</Type><Name>QuotedPrice</Name></Field>
+        <Field><Index>11</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>09</SubCode><Name>DailyRewardRequestExtended</Name><Length>10</Length>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The custom client loads the daily login reward calendar (0) or claims a single-item or currency-only reward of the given day of the current month (1).</SentWhen>
+      <CausedReaction>The server checks the server's current day, the account's claimed days, inventory room and the replay sequence. It grants the configured zen, cash shop coins and item atomically and sends the calendar with the matching RequestId.</CausedReaction>
+      <Fields>
+        <Field><Index>4</Index><Type>Byte</Type><Name>Operation</Name></Field>
+        <Field><Index>5</Index><Type>Byte</Type><Name>Day</Name></Field>
+        <Field><Index>6</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>11</SubCode><Name>DailyRewardOfferClaimExtended</Name><Length>14</Length>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The custom client claims a daily reward bundle (Choice 0) or selects one of the displayed items (one-based Choice).</SentWhen>
+      <CausedReaction>The server matches OfferKey against the current reward, validates the choice and saves the reward atomically. It returns the calendar with the matching RequestId.</CausedReaction>
+      <Fields>
+        <Field><Index>4</Index><Type>Byte</Type><Name>Day</Name></Field>
+        <Field><Index>5</Index><Type>Byte</Type><Name>Choice</Name></Field>
+        <Field><Index>6</Index><Type>IntegerLittleEndian</Type><Name>OfferKey</Name></Field>
+        <Field><Index>10</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>0A</SubCode><Name>GuideBookRequestExtended</Name>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The custom client loads the published Guide Book (0) or, as a game master, loads the draft (1), saves the draft (2) or publishes the draft (3). A save carries the whole draft as UTF-8 JSON with Revision (the draft revision it starts from), Categories (Id, Name) and Pages (Id, CategoryId, Title, Body).</SentWhen>
+      <CausedReaction>The server sends the requested guide with the matching RequestId. It refuses the draft operations to characters which aren't game masters, and a save when another game master saved since its revision. A publish copies the draft to the published guide, saves it and sends it to every player of the game server.</CausedReaction>
+      <Fields>
+        <Field><Index>5</Index><Type>Byte</Type><Name>Operation</Name></Field>
+        <Field><Index>6</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field>
+        <Field><Index>10</Index><Type>Binary</Type><Name>Data</Name></Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>0C</SubCode><Name>MarketRequestExtended</Name>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The custom client loads the Marketplace (0), lists an inventory item for sale (1), buys a listing (2) or cancels its own listing (3). The request carries UTF-8 JSON: Category, Search, Currency, Sort and Page for a load; Slot, PriceType and Price for a listing; Listing (the listing id) for a buy or cancel.</SentWhen>
+      <CausedReaction>The server answers with the matching RequestId. A listing moves the item out of the inventory into the market; a buy takes the payment, mails the item to the buyer and the proceeds after tax to the seller; a cancel mails the item back to the seller.</CausedReaction>
+      <Fields>
+        <Field><Index>5</Index><Type>Byte</Type><Name>Operation</Name></Field>
+        <Field><Index>6</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field>
+        <Field><Index>10</Index><Type>Binary</Type><Name>Data</Name></Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>0D</SubCode><Name>OfflineLevelingRequestExtended</Name>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The custom client loads the offline leveling offer (0) or starts an offline leveling session (1). A start carries UTF-8 JSON: Currency (0 zen, 1 WCoinC, 2 Goblin Points), Hours (0 pays every hour) and Protection.</SentWhen>
+      <CausedReaction>The server answers with the matching RequestId. A start which the player can pay disconnects the client and continues the character as an offline player.</CausedReaction>
+      <Fields>
+        <Field><Index>5</Index><Type>Byte</Type><Name>Operation</Name></Field>
+        <Field><Index>6</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field>
+        <Field><Index>10</Index><Type>Binary</Type><Name>Data</Name></Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>0E</SubCode><Name>ItemBonusesRequestExtended</Name>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The custom client loads the attribute lines of the items picked in the Item Attributes plugin (0), once for each character.</SentWhen>
+      <CausedReaction>The server answers with the matching RequestId.</CausedReaction>
+      <Fields>
+        <Field><Index>5</Index><Type>Byte</Type><Name>Operation</Name></Field>
+        <Field><Index>6</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field>
+        <Field><Index>10</Index><Type>Binary</Type><Name>Data</Name></Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>0F</SubCode><Name>FeaturesRequestExtended</Name>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The custom client asks which features are active. On character entry it can also request configured item names by appending the first item type to include as a two-byte little-endian cursor in Data.</SentWhen>
+      <CausedReaction>The server answers with the matching RequestId and, when requested, a page of item names.</CausedReaction>
+      <Fields>
+        <Field><Index>5</Index><Type>Byte</Type><Name>Operation</Name></Field>
+        <Field><Index>6</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field>
+        <Field><Index>10</Index><Type>Binary</Type><Name>Data</Name></Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>0B</SubCode><Name>PartySearchRequestExtended</Name>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The custom client loads the Party Search (0), saves or removes the player's own listing (1) or joins a listed party (2). A save carries UTF-8 JSON with Active, MinimumLevel, GuildOnly, OnePerClass, Classes and Password; a join carries Leader and Password.</SentWhen>
+      <CausedReaction>The server answers with the matching RequestId: the result, the player's own listing and the listed parties of the game server. A join adds the player to the leader's party when the listing allows it and the password matches.</CausedReaction>
+      <Fields>
+        <Field><Index>5</Index><Type>Byte</Type><Name>Operation</Name></Field>
+        <Field><Index>6</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field>
+        <Field><Index>10</Index><Type>Binary</Type><Name>Data</Name></Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>10</SubCode><Name>DuelBettingRequestExtended</Name>
+      <Direction>ClientToServer</Direction>
+      <SentWhen>The custom client loads the Duel Arena (0), places a bet (1), issues a public duel challenge (2), claims payouts (3) or spectates a match (4). A bet carries UTF-8 JSON with Duel and Ticket (GUIDs), Side (0 requester, 1 opponent), Currency (0 Bless, 1 Soul, 2 Life) and Amount. A challenge carries TargetId and TargetName. Spectate carries Duel (GUID).</SentWhen>
+      <CausedReaction>The server answers with the matching RequestId and this channel's public duels. A confirmed bet escrows jewels from the bettor's Jewel Bank. Claims return resolved payouts and refunds to the bank. Spectate joins an available spectator slot.</CausedReaction>
+      <Fields>
+        <Field><Index>5</Index><Type>Byte</Type><Name>Operation</Name></Field>
+        <Field><Index>6</Index><Type>IntegerLittleEndian</Type><Name>RequestId</Name></Field>
+        <Field><Index>10</Index><Type>Binary</Type><Name>Data</Name></Field>
+      </Fields>
+    </Packet>
+</Packets>
   <Enums>
     <Enum>
       <Name>TradeButtonState</Name>

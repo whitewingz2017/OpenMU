@@ -2,8 +2,9 @@
 setlocal
 title Publish OpenMU Server
 
-cd /d "C:\OpenMU" || goto :missing_source
+cd /d "%~dp0" || goto :missing_source
 if not exist "src\Startup\MUnique.OpenMU.Startup.csproj" goto :missing_source
+set "output=%~dp0out\Server"
 
 where dotnet >nul 2>&1
 if errorlevel 1 (
@@ -17,24 +18,22 @@ echo         Publish OpenMU Server
 echo ========================================
 echo.
 echo Stop the running OpenMU server before continuing.
-echo Output folder: C:\OpenMU\Server
+echo Output folder: "%output%"
 echo Back up customized configuration files before publishing.
 echo Press Ctrl+C to cancel, or any key to publish.
 pause >nul
 
-dotnet publish "src\Startup\MUnique.OpenMU.Startup.csproj" -c Release -p:ci=true -o "C:\OpenMU\Server"
+dotnet publish "src\Startup\MUnique.OpenMU.Startup.csproj" -c Release -p:ci=true -o "%output%"
 if errorlevel 1 goto :publish_failed
 
 echo.
 echo [SUCCESS] Publishing completed.
-echo Start OpenMU using C:\OpenMU\start-openmu.bat.
-echo Open Admin Panel - Updates and apply Enable starting Castle Siege skills.
-echo Restart OpenMU after applying the update.
+echo Start OpenMU using "%~dp0start-openmu.bat".
 pause
 exit /b 0
 
 :missing_source
-echo [ERROR] OpenMU source project was not found under C:\OpenMU\src.
+echo [ERROR] OpenMU source project was not found under "%~dp0src".
 pause
 exit /b 1
 

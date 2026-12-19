@@ -49,17 +49,19 @@
           <Index>0</Index>
           <Type>IntegerLittleEndian</Type>
           <Name>MoneyPrice</Name>
+          <Description>The price in zen, or in account coins when PriceItemType is one of the account coin values (see there). It's 0 when the price is defined in items.</Description>
         </Field>
         <Field>
           <Index>4</Index>
           <Type>ShortLittleEndian</Type>
           <Name>PriceItemType</Name>
-          <Description>Contains the item group in the highest 4 bits, and the item number in the remaining ones.</Description>
+          <Description>When RequiredItemAmount is greater than 0, it contains the item group in the highest 4 bits, and the item number in the remaining ones, of the item (e.g. a jewel) which is required to buy the item. When RequiredItemAmount is 0, the following reserved values define an account coin as currency, with the amount in MoneyPrice: 0xFFF0 = WCoin (C), 0xFFF1 = WCoin (P), 0xFFF2 = Goblin Points. Any other value means that MoneyPrice is the price in zen.</Description>
         </Field>
         <Field>
           <Index>6</Index>
           <Type>ShortLittleEndian</Type>
           <Name>RequiredItemAmount</Name>
+          <Description>The number of pieces of the item which is defined by PriceItemType, which is required to buy the item. 0, if the price is not defined in items.</Description>
         </Field>
         <Field>
           <Index>8</Index>
@@ -2274,6 +2276,47 @@
       </Enums>
     </Packet>
     <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>F1</Code>
+      <SubCode>01</SubCode>
+      <Name>ChannelAccessDeniedExtended</Name>
+      <Length>6</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>An authenticated account does not meet the selected channel's access requirements.</SentWhen>
+      <CausedReaction>Shows the reason for the login denial. Clients without support for the extra byte display the standard login result.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>Byte</Type>
+          <Name>LegacyResult</Name>
+        </Field>
+        <Field>
+          <Index>5</Index>
+          <Type>Enum</Type>
+          <TypeName>AccessDenialReason</TypeName>
+          <Name>Reason</Name>
+        </Field>
+      </Fields>
+      <Enums>
+        <Enum>
+          <Name>AccessDenialReason</Name>
+          <Description>The reason the account may not enter the channel.</Description>
+          <Values>
+            <EnumValue>
+              <Name>ChannelAccessDenied</Name>
+              <Description>The account cannot enter the restricted channel.</Description>
+              <Value>1</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>VipRequired</Name>
+              <Description>The account does not have active Gold Channel time.</Description>
+              <Value>2</Value>
+            </EnumValue>
+          </Values>
+        </Enum>
+      </Enums>
+    </Packet>
+    <Packet>
       <HeaderType>C3HeaderWithSubCode</HeaderType>
       <Code>F1</Code>
       <SubCode>02</SubCode>
@@ -3922,6 +3965,11 @@
               <Value>12</Value>
             </EnumValue>
             <EnumValue>
+              <Name>CastleSiegeGuardsman</Name>
+              <Description>The castle siege guardsman window. The client requests the castle siege status (C1 B2 00) when it opens.</Description>
+              <Value>13</Value>
+            </EnumValue>
+            <EnumValue>
               <Name>ElphisRefinery</Name>
               <Description>The elphis refinery window.</Description>
               <Value>17</Value>
@@ -4481,6 +4529,11 @@
               <Description>The requested player has item block active.</Description>
               <Value>9</Value>
             </EnumValue>
+            <EnumValue>
+              <Name>LackOfPriceCurrency</Name>
+              <Description>The player has not enough of the currency (jewels or account coins) in which the price of the item is defined.</Description>
+              <Value>10</Value>
+            </EnumValue>
           </Values>
         </Enum>
       </Enums>
@@ -4554,6 +4607,44 @@
           </Values>
         </Enum>
       </Enums>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>3F</Code>
+      <SubCode>0A</SubCode>
+      <Name>PlayerShopPriceTypesExtended</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>After entering the game world, and before the player shop of another player is shown, when the server allows prices in player shops which are not paid in zen.</SentWhen>
+      <CausedReaction>The client offers the allowed price types, in addition to zen, when the player sets an item price in his player shop. Without this message, only zen prices are possible.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>Byte</Type>
+          <Name>Count</Name>
+        </Field>
+        <Field>
+          <Index>5</Index>
+          <Type>Structure[]</Type>
+          <TypeName>PlayerShopPriceType</TypeName>
+          <Name>PriceTypes</Name>
+          <ItemCountField>Count</ItemCountField>
+        </Field>
+      </Fields>
+      <Structures>
+        <Structure>
+          <Name>PlayerShopPriceType</Name>
+          <Description>A price type which is allowed for prices in player shops, in addition to zen.</Description>
+          <Length>2</Length>
+          <Fields>
+            <Field>
+              <Index>0</Index>
+              <Type>ShortLittleEndian</Type>
+              <Name>PriceItemType</Name>
+              <Description>The value of PriceItemType of a price of this type, like in PlayerShopItemExtended: the item (group in the highest 4 bits, number in the remaining ones) with which the price is paid, or 0xFFF0 = WCoin (C), 0xFFF1 = WCoin (P), 0xFFF2 = Goblin Points.</Description>
+            </Field>
+          </Fields>
+        </Structure>
+      </Structures>
     </Packet>
     <Packet>
       <HeaderType>C2HeaderWithSubCode</HeaderType>
@@ -9422,6 +9513,399 @@
 		</Packet>
     <Packet>
       <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>BD</Code>
+      <SubCode>00</SubCode>
+      <Name>CrywolfInfo</Name>
+      <Length>6</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>The state of the crywolf event changed, or the player entered the crywolf map. It should only be sent to players on the crywolf map, because the client loads the terrain of the occupation state for its current map.</SentWhen>
+      <CausedReaction>The client shows the event window in the states Ready, Start and End, plays the intro in the state Notify2, shows the result in the state End, and loads the terrain and light of the occupation state.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>Enum</Type>
+          <TypeName>OccupationState</TypeName>
+          <Name>Occupation</Name>
+          <Description>The occupation state. It must be Peace or Occupied in the state End, otherwise the client shows no result.</Description>
+        </Field>
+        <Field>
+          <Index>5</Index>
+          <Type>Enum</Type>
+          <TypeName>CrywolfState</TypeName>
+          <Name>State</Name>
+          <Description>The state of the event.</Description>
+        </Field>
+      </Fields>
+      <Enums>
+        <Enum>
+          <Name>OccupationState</Name>
+          <Description>The occupation state of the crywolf fortress.</Description>
+          <Values>
+            <EnumValue>
+              <Name>Peace</Name>
+              <Description>The fortress has been defended. The benefits apply.</Description>
+              <Value>0</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>Occupied</Name>
+              <Description>The fortress has been occupied by Balgass. The penalties apply.</Description>
+              <Value>1</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>War</Name>
+              <Description>The fortress is under attack.</Description>
+              <Value>2</Value>
+            </EnumValue>
+          </Values>
+        </Enum>
+        <Enum>
+          <Name>CrywolfState</Name>
+          <Description>The state of the crywolf event.</Description>
+          <Values>
+            <EnumValue>
+              <Name>None</Name>
+              <Description>The event is not running.</Description>
+              <Value>0</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>Notify1</Name>
+              <Description>The first notification of the upcoming event.</Description>
+              <Value>1</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>Notify2</Name>
+              <Description>The second notification. The client plays the intro of the event.</Description>
+              <Value>2</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>Ready</Name>
+              <Description>The altars can be contracted and the monsters appeared.</Description>
+              <Value>3</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>Start</Name>
+              <Description>The monsters attack.</Description>
+              <Value>4</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>End</Name>
+              <Description>The event ended. The client shows the result.</Description>
+              <Value>5</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>EndCycle</Name>
+              <Description>The event is finished.</Description>
+              <Value>6</Value>
+            </EnumValue>
+          </Values>
+        </Enum>
+      </Enums>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>BD</Code>
+      <SubCode>02</SubCode>
+      <Name>CrywolfStatueAndAltarInfo</Name>
+      <Length>16</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>Every two seconds while the altars can be contracted and during the battle.</SentWhen>
+      <CausedReaction>The client shows the shield of the statue and the states of the altars.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>IntegerLittleEndian</Type>
+          <Name>StatueHealthPercent</Name>
+          <Description>The shield of the statue in percent, from 0 to 100.</Description>
+        </Field>
+        <Field>
+          <Index>8</Index>
+          <Type>Byte</Type>
+          <Name>Altar1State</Name>
+          <Description>The state of the first altar (205). The high nibble is the altar state (1 = contracted), the low nibble the number of remaining contracts.</Description>
+        </Field>
+        <Field>
+          <Index>9</Index>
+          <Type>Byte</Type>
+          <Name>Altar2State</Name>
+          <Description>The state of the second altar (206), like Altar1State.</Description>
+        </Field>
+        <Field>
+          <Index>10</Index>
+          <Type>Byte</Type>
+          <Name>Altar3State</Name>
+          <Description>The state of the third altar (207), like Altar1State.</Description>
+        </Field>
+        <Field>
+          <Index>11</Index>
+          <Type>Byte</Type>
+          <Name>Altar4State</Name>
+          <Description>The state of the fourth altar (208), like Altar1State.</Description>
+        </Field>
+        <Field>
+          <Index>12</Index>
+          <Type>Byte</Type>
+          <Name>Altar5State</Name>
+          <Description>The state of the fifth altar (209), like Altar1State.</Description>
+        </Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>BD</Code>
+      <SubCode>03</SubCode>
+      <Name>CrywolfContractResult</Name>
+      <Length>8</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>The player requested to contract an altar.</SentWhen>
+      <CausedReaction>On success, the client shows that the player is a guardian of the altar, and lets the character pray. Otherwise, it shows why the contract failed.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>Byte</Type>
+          <Name>Result</Name>
+          <Description>The result of the contract: 1 when it was accepted, 0 otherwise. The client compares the whole byte, so it's no boolean field.</Description>
+        </Field>
+        <Field>
+          <Index>5</Index>
+          <Type>Byte</Type>
+          <Name>AltarState</Name>
+          <Description>The new state of the altar, like in the CrywolfStatueAndAltarInfo.</Description>
+        </Field>
+        <Field>
+          <Index>6</Index>
+          <Type>ShortBigEndian</Type>
+          <Name>AltarKey</Name>
+          <Description>The key of the altar. The client uses the key minus 317 as index into its five altar states without checking the range, so it must be 317 plus the index of the altar (0 to 4).</Description>
+        </Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>BD</Code>
+      <SubCode>04</SubCode>
+      <Name>CrywolfLeftTime</Name>
+      <Length>6</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>Every 20 seconds during the battle.</SentWhen>
+      <CausedReaction>The client shows the remaining minutes and counts down the seconds by itself. It expects this packet every 20 seconds: when the minute is the same as before, it assumes that 40 or 20 seconds of the minute are left.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>Byte</Type>
+          <Name>Hours</Name>
+          <Description>The remaining hours. The client doesn't show them.</Description>
+        </Field>
+        <Field>
+          <Index>5</Index>
+          <Type>Byte</Type>
+          <Name>Minutes</Name>
+          <Description>The remaining minutes.</Description>
+        </Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>BD</Code>
+      <SubCode>05</SubCode>
+      <Name>CrywolfBossMonsterInfo</Name>
+      <Length>12</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>Every five seconds during the battle.</SentWhen>
+      <CausedReaction>The client shows the health of Balgass and the number of Dark Elves.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>IntegerLittleEndian</Type>
+          <Name>BalgassHealthPercent</Name>
+          <Description>The health of Balgass in percent, or -1, when Balgass is not alive.</Description>
+        </Field>
+        <Field>
+          <Index>8</Index>
+          <Type>Byte</Type>
+          <Name>DarkElfCount</Name>
+          <Description>The number of alive Dark Elves. The client shows it as count of 12.</Description>
+        </Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>BD</Code>
+      <SubCode>07</SubCode>
+      <Name>CrywolfPersonalRank</Name>
+      <Length>12</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>The crywolf event ended, after the CrywolfInfo with the state End.</SentWhen>
+      <CausedReaction>The client shows the rank and the experience of the player in the result.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>Enum</Type>
+          <TypeName>CrywolfRank</TypeName>
+          <Name>Rank</Name>
+          <Description>The rank of the player.</Description>
+        </Field>
+        <Field>
+          <Index>8</Index>
+          <Type>IntegerLittleEndian</Type>
+          <Name>Experience</Name>
+          <Description>The rewarded experience. The field is aligned to 4 bytes, because the client structure is not packed.</Description>
+        </Field>
+      </Fields>
+      <Enums>
+        <Enum>
+          <Name>CrywolfRank</Name>
+          <Description>The rank of a player in the crywolf event.</Description>
+          <Values>
+            <EnumValue>
+              <Name>D</Name>
+              <Description>The rank D.</Description>
+              <Value>0</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>C</Name>
+              <Description>The rank C.</Description>
+              <Value>1</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>B</Name>
+              <Description>The rank B.</Description>
+              <Value>2</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>A</Name>
+              <Description>The rank A.</Description>
+              <Value>3</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>S</Name>
+              <Description>The rank S.</Description>
+              <Value>4</Value>
+            </EnumValue>
+          </Values>
+        </Enum>
+      </Enums>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>BD</Code>
+      <SubCode>08</SubCode>
+      <Name>CrywolfHeroList</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>The crywolf event ended, after the CrywolfInfo with the state End.</SentWhen>
+      <CausedReaction>The client shows the heroes with the highest scores in the result.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>Byte</Type>
+          <Name>HeroCount</Name>
+          <Description>The number of heroes, at most 5.</Description>
+        </Field>
+        <Field>
+          <Index>5</Index>
+          <Type>Structure[]</Type>
+          <TypeName>Hero</TypeName>
+          <Name>Heroes</Name>
+          <Description>The heroes.</Description>
+          <ItemCountField>HeroCount</ItemCountField>
+        </Field>
+      </Fields>
+      <Structures>
+        <Structure>
+          <Name>Hero</Name>
+          <Description>Contains a hero of the crywolf event.</Description>
+          <Length>20</Length>
+          <Fields>
+            <Field>
+              <Index>0</Index>
+              <Type>Byte</Type>
+              <Name>Rank</Name>
+              <Description>The place of the hero, from 0 (first) to 4. The client uses it as array index, so it must not be greater than 4.</Description>
+            </Field>
+            <Field>
+              <Index>1</Index>
+              <Type>String</Type>
+              <Name>Name</Name>
+              <Description>The name of the hero.</Description>
+              <Length>10</Length>
+            </Field>
+            <Field>
+              <Index>12</Index>
+              <Type>IntegerLittleEndian</Type>
+              <Name>Score</Name>
+              <Description>The score of the hero. The field is aligned to 4 bytes, because the client structure is not packed.</Description>
+            </Field>
+            <Field>
+              <Index>16</Index>
+              <Type>Byte</Type>
+              <Name>CharacterClass</Name>
+              <Description>The number of the character class.</Description>
+            </Field>
+          </Fields>
+        </Structure>
+      </Structures>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>BD</Code>
+      <SubCode>09</SubCode>
+      <Name>CrywolfBenefitPlusChaosRate</Name>
+      <Length>5</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>The player opened a crafting dialog and requested the chaos rate benefit of the crywolf event.</SentWhen>
+      <CausedReaction>The client shows the additional success rate of the crafting.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>Byte</Type>
+          <Name>PlusChaosRate</Name>
+          <Description>The additional success rate in percent.</Description>
+        </Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>BD</Code>
+      <SubCode>0C</SubCode>
+      <Name>CrywolfRegionMonsterAttack</Name>
+      <Length>10</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>A ballista of the crywolf event attacks an area.</SentWhen>
+      <CausedReaction>The client shows an arrow which hits the target point. The direction of the arrow depends on the x coordinate of the ballista.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>ShortBigEndian</Type>
+          <Name>MonsterNumber</Name>
+          <Description>The number of the monster. The client ignores it.</Description>
+        </Field>
+        <Field>
+          <Index>6</Index>
+          <Type>Byte</Type>
+          <Name>SourceX</Name>
+          <Description>The x coordinate of the ballista.</Description>
+        </Field>
+        <Field>
+          <Index>7</Index>
+          <Type>Byte</Type>
+          <Name>SourceY</Name>
+          <Description>The y coordinate of the ballista. The client ignores it.</Description>
+        </Field>
+        <Field>
+          <Index>8</Index>
+          <Type>Byte</Type>
+          <Name>TargetX</Name>
+          <Description>The x coordinate of the target point.</Description>
+        </Field>
+        <Field>
+          <Index>9</Index>
+          <Type>Byte</Type>
+          <Name>TargetY</Name>
+          <Description>The y coordinate of the target point.</Description>
+        </Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
       <Code>BF</Code>
       <SubCode>00</SubCode>
       <Name>IllusionTempleEnterResult</Name>
@@ -11840,6 +12324,200 @@
       </Structures>
     </Packet>
     <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>F5</Code>
+      <SubCode>03</SubCode>
+      <Name>DiscordIntegrationInfo</Name>
+      <Length>224</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>After the client requested the Discord integration info, and after the player unlinked the account.</SentWhen>
+      <CausedReaction>The client configures its Discord features with it: the Rich Presence, a button which opens the invite, the account link dialog and the notice that the chat is mirrored.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>Boolean</Type>
+          <Name>IsAccountLinked</Name>
+          <Description>Defines if the account is linked to a Discord user.</Description>
+        </Field>
+        <Field>
+          <Index>5</Index>
+          <Type>Boolean</Type>
+          <Name>IsGuildChatBridged</Name>
+          <Description>Defines if the chat of the guild of the character is mirrored to a Discord channel.</Description>
+        </Field>
+        <Field>
+          <Index>6</Index>
+          <Type>Boolean</Type>
+          <Name>IsAllianceChatBridged</Name>
+          <Description>Defines if the chat of the alliance of the character is mirrored to a Discord channel.</Description>
+        </Field>
+        <Field>
+          <Index>7</Index>
+          <Type>Boolean</Type>
+          <Name>IsWorldChatBridged</Name>
+          <Description>Defines if the world chat leaves the game for Discord: the server publishes it, so a Discord bot with a world chat channel mirrors it. The server can't tell whether the bot has such a channel.</Description>
+        </Field>
+        <Field>
+          <Index>8</Index>
+          <Type>String</Type>
+          <Name>RichPresenceApplicationId</Name>
+          <Length>20</Length>
+          <Description>The id of the Discord application which the client uses for the Rich Presence. Empty, if the server has none.</Description>
+        </Field>
+        <Field>
+          <Index>28</Index>
+          <Type>String</Type>
+          <Name>RichPresenceLargeImageKey</Name>
+          <Length>32</Length>
+          <Description>The key of the large image of the Rich Presence, as uploaded to the Discord application. Empty for no image.</Description>
+        </Field>
+        <Field>
+          <Index>60</Index>
+          <Type>String</Type>
+          <Name>RichPresenceSmallImageKey</Name>
+          <Length>32</Length>
+          <Description>The key of the small image of the Rich Presence, as uploaded to the Discord application. Empty for no image.</Description>
+        </Field>
+        <Field>
+          <Index>92</Index>
+          <Type>String</Type>
+          <Name>InviteUrl</Name>
+          <Length>100</Length>
+          <Description>The invite link to the Discord server of the game server, e.g. 'https://discord.gg/abc123'. Empty, if the server has none.</Description>
+        </Field>
+        <Field>
+          <Index>192</Index>
+          <Type>String</Type>
+          <Name>LinkedUserName</Name>
+          <Length>32</Length>
+          <Description>The name of the Discord user which the account is linked to. Empty, if the account isn't linked.</Description>
+        </Field>
+      </Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>F5</Code>
+      <SubCode>05</SubCode>
+      <Name>DiscordLinkCode</Name>
+      <Length>16</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>After the client requested a code to link the account to a Discord user.</SentWhen>
+      <CausedReaction>The client shows the code, so that the player can enter it in Discord.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>4</Index>
+          <Type>Enum</Type>
+          <TypeName>DiscordLinkCodeResult</TypeName>
+          <Name>Result</Name>
+        </Field>
+        <Field>
+          <Index>5</Index>
+          <Type>String</Type>
+          <Name>LinkCode</Name>
+          <Length>10</Length>
+          <Description>The one-time code, e.g. 'ABCD-EFGH'. The player enters it in Discord with '/link'.</Description>
+        </Field>
+        <Field>
+          <Index>15</Index>
+          <Type>Byte</Type>
+          <Name>ValidMinutes</Name>
+          <Description>The number of minutes the code is valid.</Description>
+        </Field>
+      </Fields>
+      <Enums>
+        <Enum>
+          <Name>DiscordLinkCodeResult</Name>
+          <Description>The result of a request of a code to link the account to a Discord user.</Description>
+          <Values>
+            <EnumValue>
+              <Name>Success</Name>
+              <Description>The code was created.</Description>
+              <Value>0</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>NotAvailable</Name>
+              <Description>Linking isn't available, e.g. because the server isn't connected to Discord.</Description>
+              <Value>1</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>TooSoon</Name>
+              <Description>A code was requested a moment ago. Every code replaces the previous one, so the server hands out new ones only every few seconds.</Description>
+              <Value>2</Value>
+            </EnumValue>
+          </Values>
+        </Enum>
+      </Enums>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>F5</Code>
+      <SubCode>07</SubCode>
+      <Name>ExternalChatMessage</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>A message was written outside of the game, e.g. in a Discord channel which is bound to the chat of a guild, an alliance or the world chat. It's only sent to clients which requested the DiscordIntegrationInfo before; other clients get it as normal chat message, with a prefix in front of the sender.</SentWhen>
+      <CausedReaction>The client shows the message in the chat of its scope, marked with its source, so that it can't be mistaken for a message of a character.</CausedReaction>
+      <Fields>
+        <Field>
+          <Index>5</Index>
+          <Type>Enum</Type>
+          <TypeName>ExternalChatSource</TypeName>
+          <Name>Source</Name>
+        </Field>
+        <Field>
+          <Index>6</Index>
+          <Type>Enum</Type>
+          <TypeName>ExternalChatScope</TypeName>
+          <Name>Scope</Name>
+        </Field>
+        <Field>
+          <Index>7</Index>
+          <Type>String</Type>
+          <Name>SenderName</Name>
+          <Length>48</Length>
+          <Description>The name of the sender, without a prefix. It's not a character name, so it can't be whispered.</Description>
+        </Field>
+        <Field>
+          <Index>55</Index>
+          <Type>String</Type>
+          <Name>Message</Name>
+        </Field>
+      </Fields>
+      <Enums>
+        <Enum>
+          <Name>ExternalChatSource</Name>
+          <Description>Where an external chat message was written.</Description>
+          <Values>
+            <EnumValue>
+              <Name>Discord</Name>
+              <Description>The message was written in Discord.</Description>
+              <Value>0</Value>
+            </EnumValue>
+          </Values>
+        </Enum>
+        <Enum>
+          <Name>ExternalChatScope</Name>
+          <Description>The chat of the game which an external chat message belongs to.</Description>
+          <Values>
+            <EnumValue>
+              <Name>Guild</Name>
+              <Description>The chat of the guild.</Description>
+              <Value>0</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>Alliance</Name>
+              <Description>The chat of the alliance.</Description>
+              <Value>1</Value>
+            </EnumValue>
+            <EnumValue>
+              <Name>World</Name>
+              <Description>The world chat, which all players of all game servers can read.</Description>
+              <Value>2</Value>
+            </EnumValue>
+          </Values>
+        </Enum>
+      </Enums>
+    </Packet>
+    <Packet>
       <HeaderType>C1Header</HeaderType>
       <Code>94</Code>
       <Name>EventChipRegistrationResult</Name>
@@ -12842,7 +13520,7 @@
       <Code>B6</Code>
       <Name>CastleSiegeMiniMapPlayerPositions</Name>
       <Direction>ServerToClient</Direction>
-      <SentWhen>The server sends same-side player positions to a Castle Siege mini-map requester.</SentWhen>
+      <SentWhen>The server pushes same-side player positions to an online Castle Siege alliance master, on a periodic timer while the siege is active.</SentWhen>
       <CausedReaction>The client updates the mini map with the player positions.</CausedReaction>
       <Fields>
         <Field>
@@ -13072,7 +13750,7 @@
       <Code>BB</Code>
       <Name>CastleSiegeMiniMapNpcPositions</Name>
       <Direction>ServerToClient</Direction>
-      <SentWhen>The server sends alive gate and Guardian Statue positions to a Castle Siege mini-map requester.</SentWhen>
+      <SentWhen>The server pushes alive gate and Guardian Statue positions to an online Castle Siege alliance master, on a periodic timer while the siege is active.</SentWhen>
       <CausedReaction>The client updates the mini map with the siege-NPC positions.</CausedReaction>
       <Fields>
         <Field>
@@ -14572,7 +15250,123 @@
         </Field>
       </Fields>
     </Packet>
-  </Packets>
+    <Packet><HeaderType>C2HeaderWithSubCode</HeaderType><Code>FA</Code><SubCode>19</SubCode><Name>JewelBankResponseExtended</Name><Direction>ServerToClient</Direction><SentWhen>A custom client opens or operates the account jewel bank.</SentWhen><CausedReaction>The server validates and commits inventory and bank changes before returning a JSON UTF-8 snapshot. Requests use monotonically increasing session identifiers; operations are 0 refresh, 1 deposit all, 2 withdraw with amount 0, 1, 10, 20 or 30.</CausedReaction><Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields></Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>D2</Code>
+      <SubCode>11</SubCode>
+      <Name>CashShopPeriodItemCount</Name>
+      <Length>5</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>The inventory is sent and its period-item expiration list follows.</SentWhen>
+      <CausedReaction>The client refreshes its expiration metadata for the following inventory entries.</CausedReaction>
+      <Fields><Field><Index>4</Index><Type>Byte</Type><Name>ItemCount</Name></Field></Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C1HeaderWithSubCode</HeaderType>
+      <Code>D2</Code>
+      <SubCode>12</SubCode>
+      <Name>CashShopPeriodItem</Name>
+      <Length>12</Length>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>A timed item appears in the inventory, moves to an inventory slot, or follows the inventory list.</SentWhen>
+      <CausedReaction>The client stores its UTC Unix expiration timestamp and displays the remaining time.</CausedReaction>
+      <Fields>
+        <Field><Index>4</Index><Type>ShortLittleEndian</Type><Name>ItemCode</Name></Field>
+        <Field><Index>6</Index><Type>ShortLittleEndian</Type><Name>InventorySlot</Name></Field>
+        <Field><Index>8</Index><Type>IntegerLittleEndian</Type><Name>ExpiresAt</Name></Field>
+      </Fields>
+    </Packet>
+    <Packet><HeaderType>C2HeaderWithSubCode</HeaderType><Code>FB</Code><SubCode>21</SubCode><Name>EventTimerResponseExtended</Name><Direction>ServerToClient</Direction><SentWhen>The custom client requests its event timer.</SentWhen><CausedReaction>The client displays countdowns using the UTF-8 JSON RequestId, ServerUtc and Rows containing Name and StartsAtUtc. Dates are UTC. Only configured events on this server are included, in chronological order.</CausedReaction><Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields></Packet>
+    <Packet><HeaderType>C2HeaderWithSubCode</HeaderType><Code>FA</Code><SubCode>30</SubCode><Name>MiniGameProgressExtended</Name><Direction>ServerToClient</Direction><SentWhen>A Devil Square participant receives a live event progress snapshot once per second.</SentWhen><CausedReaction>The mobile event journal displays the server timer, configured wave progress, score and rank. Data is version 1: version byte, event byte (1 Devil Square), level byte, ended byte, remaining seconds UInt16 LE, points Int32 LE, rank byte, participants byte, wave count byte. Each wave contains number byte, state byte (0 pending, 1 active, 2 completed), starts-in UInt16 LE and ends-in UInt16 LE. At most eight waves are sent.</CausedReaction><Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields></Packet>
+    <Packet><HeaderType>C2HeaderWithSubCode</HeaderType><Code>FD</Code><SubCode>03</SubCode><Name>ExcellentCombinationResponseExtended</Name><Direction>ServerToClient</Direction><SentWhen>A combination quote or confirmation completes.</SentWhen><CausedReaction>The client displays RequestId, Status, Valid, Success, Completed, Cost, ExcellentFlags, BaseRate, BonusPerCore, MaximumRate, AvailableCores and SelectedCores from UTF-8 JSON after inventory synchronization. Completed distinguishes a committed failed roll from a rejected request.</CausedReaction><Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields></Packet>
+    <Packet><HeaderType>C2HeaderWithSubCode</HeaderType><Code>FD</Code><SubCode>01</SubCode><Name>CosmeticArmorResponseExtended</Name><Direction>ServerToClient</Direction><SentWhen>A cosmetic armor request was processed.</SentWhen><CausedReaction>The custom client replaces its cosmetic slots using the UTF-8 JSON snapshot containing RequestId, Status and Skins entries with Part, ItemType and ordinary excellent/wing BonusFlags. It never changes combat equipment.</CausedReaction><Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields></Packet>
+    <Packet><HeaderType>C2HeaderWithSubCode</HeaderType><Code>FD</Code><SubCode>02</SubCode><Name>SkinShopResponseExtended</Name><Direction>ServerToClient</Direction><SentWhen>A skin shop catalog or purchase request was processed.</SentWhen><CausedReaction>The custom client displays UTF-8 JSON with RequestId, Status, Balance, Items (ItemType, Name, Part, Price, Eligible, Pool) and shared Pools of standard Bonuses (Number, Label). Preview changes only the local character appearance.</CausedReaction><Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields></Packet>
+<Packet><HeaderType>C1HeaderWithSubCode</HeaderType><Code>FE</Code><SubCode>01</SubCode><Name>StoreCombinedPriceResponse</Name><Length>55</Length><Direction>ServerToClient</Direction><SentWhen>A TwinMU personal-store or mail operation is requested.</SentWhen><CausedReaction>The server validates ownership and all payment components.</CausedReaction><Fields><Field><Index>4</Index><Type>Boolean</Type><Name>OwnStore</Name></Field><Field><Index>5</Index><Type>Byte</Type><Name>Slot</Name></Field><Field><Index>6</Index><Type>Byte</Type><Name>Count</Name></Field><Field><Index>7</Index><Type>Binary</Type><Length>48</Length><Name>Components</Name></Field></Fields></Packet>
+<Packet><HeaderType>C1HeaderWithSubCode</HeaderType><Code>FE</Code><SubCode>02</SubCode><Name>StoreMailAttachmentResponse</Name><Length>7</Length><Direction>ServerToClient</Direction><SentWhen>A TwinMU personal-store or mail operation is requested.</SentWhen><CausedReaction>The server validates ownership and all payment components.</CausedReaction><Fields><Field><Index>4</Index><Type>ShortLittleEndian</Type><Name>LetterIndex</Name></Field><Field><Index>6</Index><Type>Boolean</Type><Name>Available</Name></Field></Fields></Packet>
+  <Packet><HeaderType>C2HeaderWithSubCode</HeaderType><Code>FD</Code><SubCode>05</SubCode><Name>MuunResponseExtended</Name><Direction>ServerToClient</Direction><SentWhen>A custom client requests Muun operations or a Muun appearance changes.</SentWhen><CausedReaction>Operations: 0 refresh, 1 deposit bag source, 2 withdraw stored source, 3 equip stored source to target 0 or 1, 4 unequip source, 5 feed target duplicate to source, 6 evolve source using target bag stone, 7 repair source using target bag material, 8 exchange bag material in source using the recipe index in target. Responses contain authoritative UTF-8 JSON with species catalogue and exchange recipes. Appearance packets identify the player and two visible pet types, or AttackTarget and MuunSlot for a server-authorized assisted monster attack.</CausedReaction><Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields></Packet>
+<Packet><HeaderType>C2HeaderWithSubCode</HeaderType><Code>FD</Code><SubCode>06</SubCode><Name>MuunAppearanceExtended</Name><Direction>ServerToClient</Direction><SentWhen>A custom client requests Muun operations or a Muun appearance changes.</SentWhen><CausedReaction>Operations: 0 refresh, 1 deposit bag source, 2 withdraw stored source, 3 equip stored source to target 0 or 1, 4 unequip source, 5 feed target duplicate to source, 6 evolve source using target bag stone, 7 repair source using target bag material, 8 exchange bag material in source using the recipe index in target. Responses contain authoritative UTF-8 JSON with species catalogue and exchange recipes. Appearance packets identify the player and two visible pet types, or AttackTarget and MuunSlot for a server-authorized assisted monster attack.</CausedReaction><Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields></Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>08</SubCode><Name>RankTitleResponseExtended</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>A rank shop request has been processed.</SentWhen>
+      <CausedReaction>The client displays UTF-8 JSON containing RequestId, Status, Balance (account WCoinC), Active and Ranks (Rank, Price, Owned and Name).</CausedReaction>
+      <Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>07</SubCode><Name>RankTitleAppearanceExtended</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>A player enters view or changes their equipped rank title.</SentWhen>
+      <CausedReaction>The custom client reads UTF-8 JSON with a Ranks array containing Id, Name and Rank for each player. Rank zero clears the title.</CausedReaction>
+      <Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>09</SubCode><Name>DailyRewardResponseExtended</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>A player enters the game world with the daily login rewards enabled, or a daily reward request has been processed.</SentWhen>
+      <CausedReaction>The client displays UTF-8 JSON containing RequestId (zero when entering the world), Status, Enabled, Month (year times 100 plus month), Today, DaysInMonth, ClaimedMask (bit 0 is day 1) and Days (Day, Zen, WCoinC, WCoinP, GoblinPoints and an optional Item with ItemType, Name, Level, Durability, Luck, Skill, Option and Excellent). It opens the calendar by itself when today's reward can be claimed.</CausedReaction>
+      <Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>0A</SubCode><Name>GuideBookResponseExtended</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>A Guide Book request was processed, or a game master published the guide (RequestId zero).</SentWhen>
+      <CausedReaction>The client displays UTF-8 JSON with RequestId, Status, CanEdit, Draft and Unpublished. Unless the request was refused it also contains the guide (Revision, Categories with Id and Name, Pages with Id, CategoryId, Title and Body), the server's Values which pages quote as {key}, and BossRewards (Monster, Name, WCoinC, WCoinP, GoblinPoints, CoreChance, CoreCount).</CausedReaction>
+      <Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>0C</SubCode><Name>MarketResponseExtended</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>A Marketplace request was processed.</SentWhen>
+      <CausedReaction>The client displays UTF-8 JSON with RequestId, Result, the settings (currencies with their tax, listing limits), the requested page of listings, the player's own listings and history, each with the item data in the inventory format.</CausedReaction>
+      <Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>0D</SubCode><Name>OfflineLevelingResponseExtended</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>An offline leveling request was processed, or the /offlevel command asks the client to open the window (RequestId zero, Open).</SentWhen>
+      <CausedReaction>The client displays UTF-8 JSON with RequestId, Result, Open, the allowed Currencies (Currency, PerHour, Balance, ProtectionCurrency, ProtectionPerHour, ProtectionBalance), AllowProtection, MaximumHours, LevelBasedZen, ZenStart and ZenByHours.</CausedReaction>
+      <Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>0E</SubCode><Name>ItemBonusesResponseExtended</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>An item attributes request was processed.</SentWhen>
+      <CausedReaction>The client adds the lines in purple to the items' tooltips: UTF-8 JSON with RequestId and Items, each with its Type (group * 512 + number) and Lines (Text, and ByLevel with the text of item levels which have a level bonus).</CausedReaction>
+      <Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>0F</SubCode><Name>FeaturesResponseExtended</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>A features request was processed.</SentWhen>
+      <CausedReaction>The client reads UTF-8 JSON with RequestId, Features and ItemAttributesRevision. If present, ItemNames holds Names keyed by item type and Next, the cursor for the next page or zero for the last page.</CausedReaction>
+      <Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>0B</SubCode><Name>PartySearchResponseExtended</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>A Party Search request was processed.</SentWhen>
+      <CausedReaction>The client displays UTF-8 JSON with RequestId, Result, Settings (the player's own listing, or null) and Parties (Leader, Map, X, Y, Level, MinimumLevel, Members, MaxMembers, Classes, GuildOnly, SameGuild, Password, Joinable).</CausedReaction>
+      <Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields>
+    </Packet>
+    <Packet>
+      <HeaderType>C2HeaderWithSubCode</HeaderType>
+      <Code>FD</Code><SubCode>10</SubCode><Name>DuelBettingResponseExtended</Name>
+      <Direction>ServerToClient</Direction>
+      <SentWhen>A Duel Arena request was processed, or immediately before the standard duel invitation packet for a custom client.</SentWhen>
+      <CausedReaction>The client reads UTF-8 JSON with RequestId, Enabled, localized Status, the countdown and winning-score settings, and Duels with fighters, classes, scores, time, status, eligibility and per-currency pools. An Invitation object instead supplies the challenger, their class, public betting choice, seconds and winning score for the standard invitation.</CausedReaction>
+      <Fields><Field><Index>5</Index><Type>Binary</Type><Name>Data</Name></Field></Fields>
+    </Packet>
+</Packets>
   <Enums>
     <Enum>
       <Name>GensType</Name>

@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameServer.RemoteView.World;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Network;
@@ -31,6 +32,7 @@ public class ShowSkillAnimationPlugIn : IShowSkillAnimationPlugIn
     private const ushort NovaStartSkillId = 58;
     private const short ForceSkillId = 60;
     private const short ForceWaveSkillId = 66;
+    private const short TelegraphedAreaSkillId = TelegraphedAreaMonsterIntelligence.AnimationSkillNumber;
 
     private readonly RemotePlayer _player;
 
@@ -55,6 +57,13 @@ public class ShowSkillAnimationPlugIn : IShowSkillAnimationPlugIn
         }
 
         var playerId = attacker.GetId(this._player);
+        if (attacker is Monster && skillNumber == TelegraphedAreaSkillId && target is { } monsterSkillTarget)
+        {
+            await this._player.Connection.SendMonsterSkillAnimationAsync(
+                NumberConversionExtensions.ToUnsigned(skillNumber), playerId, monsterSkillTarget.GetId(this._player)).ConfigureAwait(false);
+            return;
+        }
+
         var targetId = target is { } t ? (effectApplied ? (ushort)(t.GetId(this._player) | 0x8000) : t.GetId(this._player)) : (ushort)0;
         var skillId = NumberConversionExtensions.ToUnsigned(skillNumber);
         await this._player.Connection.SendSkillAnimationAsync(skillId, playerId, targetId).ConfigureAwait(false);

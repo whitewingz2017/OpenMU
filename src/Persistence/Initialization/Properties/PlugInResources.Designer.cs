@@ -1060,6 +1060,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
 
         /// <summary>
+        /// Looks up a localized string similar to Enables a growing ground warning and delayed area damage for Eclipse Phoenix..
+        /// </summary>
+        public static string EclipsePhoenixTelegraphUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("EclipsePhoenixTelegraphUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// Looks up a localized string similar to Enable Eclipse Phoenix ground attack.
+        /// </summary>
+        public static string EclipsePhoenixTelegraphUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("EclipsePhoenixTelegraphUpdatePlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to This update completes the dark knight master tree skills and effects. It also fixes the double wield damage calculations..
         /// </summary>
         public static string FinishDarkKnightMasterTreePlugInBase_Description {

@@ -422,6 +422,61 @@
             Creates the <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.CachingGenericRepository`1"/> of a persistent type.
             </summary>
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.CharacterAccountRow">
+            <summary>
+            A character name with the identifier of its account.
+            </summary>
+            <param name="Name">The name of the character.</param>
+            <param name="AccountId">The identifier of the account.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.CharacterAccountRow.#ctor(System.String,System.Guid)">
+            <summary>
+            A character name with the identifier of its account.
+            </summary>
+            <param name="Name">The name of the character.</param>
+            <param name="AccountId">The identifier of the account.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.CharacterAccountRow.Name">
+            <summary>The name of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.CharacterAccountRow.AccountId">
+            <summary>The identifier of the account.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.CharacterRankingRow">
+            <summary>
+            A row of the query of the character ranking.
+            </summary>
+            <param name="Name">The name of the character.</param>
+            <param name="ClassName">The name of the character class.</param>
+            <param name="Level">The level.</param>
+            <param name="MasterLevel">The master level.</param>
+            <param name="Resets">The resets.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.CharacterRankingRow.#ctor(System.String,MUnique.OpenMU.Interfaces.LocalizedString,System.Single,System.Single,System.Single)">
+            <summary>
+            A row of the query of the character ranking.
+            </summary>
+            <param name="Name">The name of the character.</param>
+            <param name="ClassName">The name of the character class.</param>
+            <param name="Level">The level.</param>
+            <param name="MasterLevel">The master level.</param>
+            <param name="Resets">The resets.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.CharacterRankingRow.Name">
+            <summary>The name of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.CharacterRankingRow.ClassName">
+            <summary>The name of the character class.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.CharacterRankingRow.Level">
+            <summary>The level.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.CharacterRankingRow.MasterLevel">
+            <summary>The master level.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.CharacterRankingRow.Resets">
+            <summary>The resets.</summary>
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.ConfigFileDatabaseConnectionStringProvider">
             <summary>
             Implementation of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.IDatabaseConnectionSettingProvider"/> which takes the connection strings out of
@@ -915,6 +970,11 @@
             Gets the persistent Castle Siege state.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext.CrywolfData">
+            <summary>
+            Gets the persistent state of the crywolf event.
+            </summary>
+        </member>
         <member name="P:MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext.CastleSiegeGuildRegistrations">
             <summary>
             Gets the Castle Siege guild registrations.
@@ -938,6 +998,16 @@
         <member name="P:MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext.CashShopCoinGrants">
             <summary>
             Gets the grants of cash shop coins to the accounts.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext.AccountExternalLinks">
+            <summary>
+            Gets the links of the accounts to users of external services.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext.GuildChatBindings">
+            <summary>
+            Gets the bindings of the chats of guilds to channels of external services.
             </summary>
         </member>
         <member name="P:MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext.GensMembers">
@@ -1116,6 +1186,17 @@
             </summary>
             <param name="builder">The builder.</param>
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Extensions.ModelBuilder.AccountExternalLinkExtensions">
+            <summary>
+            Extensions for the <see cref="T:Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder"/> of the <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLink"/>.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Extensions.ModelBuilder.AccountExternalLinkExtensions.Apply(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLink})">
+            <summary>
+            Applies the settings for the <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLink"/> entity.
+            </summary>
+            <param name="builder">The builder.</param>
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Extensions.ModelBuilder.AttributeExtensions">
             <summary>
             Extensions for the <see cref="T:System.Attribute"/>-related <see cref="T:Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder"/>s.
@@ -1267,6 +1348,17 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Extensions.ModelBuilder.GensExtensions.Apply(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{MUnique.OpenMU.Persistence.EntityFramework.Model.GensAbuse})">
             <summary>
             Applies the settings for the <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GensAbuse"/> entity.
+            </summary>
+            <param name="builder">The builder.</param>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Extensions.ModelBuilder.GuildChatBindingExtensions">
+            <summary>
+            Extensions for the <see cref="T:Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder"/> of the <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBinding"/>.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Extensions.ModelBuilder.GuildChatBindingExtensions.Apply(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder{MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBinding})">
+            <summary>
+            Applies the settings for the <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBinding"/> entity.
             </summary>
             <param name="builder">The builder.</param>
         </member>
@@ -1753,6 +1845,9 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.GuildServerContext.GetMemberNamesAsync(System.Guid)">
             <inheritdoc/>
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.GuildServerContext.GetGuildMembershipAsync(System.String)">
+            <inheritdoc/>
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.GuildServerContext.GetAlliancesAsync(System.Guid)">
             <inheritdoc/>
         </member>
@@ -1762,7 +1857,21 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.GuildServerContext.SearchGuildsAsync(System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.GuildServerContext.CountGuildsAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.GuildServerContext.GetAllianceMasterIdsAsync(System.Collections.Generic.IReadOnlyCollection{System.Guid})">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.GuildServerContext.CreateGuildMembershipQuery(Microsoft.EntityFrameworkCore.DbContext,System.String)">
+            <summary>
+            Creates the query for the guild membership of a character.
+            </summary>
+            <param name="context">The context.</param>
+            <param name="characterName">The name of the character.</param>
+            <returns>The query.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.GuildServerContext.GetGuildStatisticsAsync(System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.IConfigurationChangeListener">
@@ -1947,6 +2056,33 @@
             <remarks>
             These types are included in the context, but their navigations are not resolved.
             </remarks>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.JewelDropTotal">
+            <summary>Global telemetry, keyed by item code across game configurations and game servers.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.JewelDropTotal.ItemCode">
+            <summary>Gets or sets the single jewel code. It is an item type, not an entity identifier.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.JewelDropTotal.Total">
+            <summary>Gets or sets the cumulative quantity.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.JewelDropTotal.TrackingSinceUtc">
+            <summary>Gets or sets when tracking of this jewel first began.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.JewelStorageRow">
+            <summary>A grouped projection; no player inventories are materialized for reporting.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.JewelStorageRow.OwnerId">
+            <summary>Gets or sets the storage identifier.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.JewelStorageRow.DefinitionId">
+            <summary>Gets or sets the physical item definition identifier.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.JewelStorageRow.Level">
+            <summary>Gets or sets the physical item level.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.JewelStorageRow.Amount">
+            <summary>Gets or sets the quantity.</summary>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Json.AccountJsonObjectLoader">
             <summary>
@@ -3146,6 +3282,246 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddCashShop.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddCrywolfEvent">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddCrywolfEvent.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddCrywolfEvent.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddCrywolfEvent.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddJewelBankBalances">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddJewelBankBalances.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddJewelBankBalances.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddJewelBankBalances.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddItemExpiration">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddItemExpiration.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddItemExpiration.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddItemExpiration.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddPurchasedMagicEffects">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddPurchasedMagicEffects.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddPurchasedMagicEffects.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddPurchasedMagicEffects.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddDiscordIntegration">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddDiscordIntegration.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddDiscordIntegration.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddDiscordIntegration.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddJewelDropStatistics">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddJewelDropStatistics.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddJewelDropStatistics.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AddJewelDropStatistics.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.PersonalStoreCurrencies">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.PersonalStoreCurrencies.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.PersonalStoreCurrencies.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.PersonalStoreCurrencies.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.RedeemCodes">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.RedeemCodes.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.RedeemCodes.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.RedeemCodes.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.StoreMailCombinedPrices">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.StoreMailCombinedPrices.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.StoreMailCombinedPrices.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.StoreMailCombinedPrices.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.SkinInventory">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.SkinInventory.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.SkinInventory.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.SkinInventory.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.MuunInventory">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.MuunInventory.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.MuunInventory.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.MuunInventory.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.RedeemCodeZen">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.RedeemCodeZen.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.RedeemCodeZen.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.RedeemCodeZen.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AccountPlayTime">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AccountPlayTime.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AccountPlayTime.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AccountPlayTime.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.RankTitles">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.RankTitles.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.RankTitles.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.RankTitles.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.EarnedRankStandingsAndEquipmentDrops">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.EarnedRankStandingsAndEquipmentDrops.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.EarnedRankStandingsAndEquipmentDrops.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.EarnedRankStandingsAndEquipmentDrops.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.DailyLoginRewards">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.DailyLoginRewards.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.DailyLoginRewards.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.DailyLoginRewards.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.Marketplace">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.Marketplace.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.Marketplace.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.Marketplace.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.ItemBoxRewardOptions">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.ItemBoxRewardOptions.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.ItemBoxRewardOptions.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.ItemBoxRewardOptions.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.DuelBetEscrow">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.DuelBetEscrow.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.DuelBetEscrow.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.DuelBetEscrow.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.GameServerAccessMode">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.GameServerAccessMode.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.GameServerAccessMode.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Migrations.GameServerAccessMode.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Migrations.AdminPanel.InitialAdminPanelUsers">
             <inheritdoc />
         </member>
@@ -3296,6 +3672,17 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.Account.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLink">
+            <summary>
+            The Entity Framework Core implementation of <see cref="T:MUnique.OpenMU.DataModel.Entities.AccountExternalLink"/>.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLink.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLink.GetHashCode">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.AppearanceData">
@@ -4111,6 +4498,14 @@
         <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.QuestStates">
             <inheritdoc/>
         </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.RawPurchasedEffects">
+            <summary>
+            Gets the raw collection of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.PurchasedEffects" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.PurchasedEffects">
+            <inheritdoc/>
+        </member>
         <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.CharacterClassId">
             <summary>
             Gets or sets the identifier of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.CharacterClass"/>.
@@ -4148,6 +4543,32 @@
             </summary>
         </member>
         <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.Inventory">
+            <inheritdoc/>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.MuunInventoryId">
+            <summary>
+            Gets or sets the identifier of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.MuunInventory"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.RawMuunInventory">
+            <summary>
+            Gets the raw object of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.MuunInventory" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.MuunInventory">
+            <inheritdoc/>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.SkinInventoryId">
+            <summary>
+            Gets or sets the identifier of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.SkinInventory"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.RawSkinInventory">
+            <summary>
+            Gets the raw object of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.SkinInventory" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.SkinInventory">
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.Character.Equals(System.Object)">
@@ -4239,6 +4660,35 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterClass.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffect">
+            <summary>
+            The Entity Framework Core implementation of <see cref="T:MUnique.OpenMU.DataModel.Entities.CharacterMagicEffect"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffect.Id">
+            <summary>
+            Gets or sets the identifier of this instance.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffect.DefinitionId">
+            <summary>
+            Gets or sets the identifier of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffect.Definition"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffect.RawDefinition">
+            <summary>
+            Gets the raw object of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffect.Definition" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffect.Definition">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffect.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffect.GetHashCode">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterName">
@@ -4548,6 +4998,17 @@
         <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.ConstValueAttribute.AggregateType">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.CrywolfData">
+            <summary>
+            The Entity Framework Core implementation of <see cref="T:MUnique.OpenMU.DataModel.Entities.CrywolfData"/>.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.CrywolfData.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.CrywolfData.GetHashCode">
+            <inheritdoc/>
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.DropItemGroup">
             <summary>
             The Entity Framework Core implementation of <see cref="T:MUnique.OpenMU.DataModel.Configuration.DropItemGroup"/>.
@@ -4645,6 +5106,22 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelArea.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelBetEscrow">
+            <summary>
+            The Entity Framework Core implementation of <see cref="T:MUnique.OpenMU.DataModel.Entities.DuelBetEscrow"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelBetEscrow.Id">
+            <summary>
+            Gets or sets the identifier of this instance.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelBetEscrow.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelBetEscrow.GetHashCode">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelConfiguration">
@@ -5338,6 +5815,14 @@
             Gets or sets the identifier of this instance.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapDefinition.RawTerrainVariants">
+            <summary>
+            Gets the raw collection of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapDefinition.TerrainVariants" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapDefinition.TerrainVariants">
+            <inheritdoc/>
+        </member>
         <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapDefinition.RawMonsterSpawns">
             <summary>
             Gets the raw collection of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapDefinition.MonsterSpawns" />.
@@ -5414,6 +5899,28 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapDefinition.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant">
+            <summary>
+            The Entity Framework Core implementation of <see cref="T:MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant.Id">
+            <summary>
+            Gets or sets the identifier of this instance.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant.Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant.AssignValuesOf(MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant,MUnique.OpenMU.DataModel.Configuration.GameConfiguration)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant.GetHashCode">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GameServerConfiguration">
@@ -5541,6 +6048,17 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.Guild.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBinding">
+            <summary>
+            The Entity Framework Core implementation of <see cref="T:MUnique.OpenMU.DataModel.Entities.GuildChatBinding"/>.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBinding.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBinding.GetHashCode">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.IncreasableItemOption">
@@ -6338,6 +6856,19 @@
         <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.LetterBody.Header">
             <inheritdoc/>
         </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.LetterBody.AttachmentId">
+            <summary>
+            Gets or sets the identifier of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.LetterBody.Attachment"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.LetterBody.RawAttachment">
+            <summary>
+            Gets the raw object of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.LetterBody.Attachment" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.LetterBody.Attachment">
+            <inheritdoc/>
+        </member>
         <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.LetterBody.SenderAppearanceId">
             <summary>
             Gets or sets the identifier of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.LetterBody.SenderAppearance"/>.
@@ -6495,6 +7026,30 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.MagicEffectDefinition.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListing">
+            <summary>
+            The Entity Framework Core implementation of <see cref="T:MUnique.OpenMU.DataModel.Entities.MarketListing"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListing.ItemId">
+            <summary>
+            Gets or sets the identifier of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListing.Item"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListing.RawItem">
+            <summary>
+            Gets the raw object of <see cref="P:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListing.Item" />.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListing.Item">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListing.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListing.GetHashCode">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillDefinition">
@@ -7360,6 +7915,44 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.Rectangle.GetHashCode">
             <inheritdoc/>
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCode">
+            <summary>
+            The Entity Framework Core implementation of <see cref="T:MUnique.OpenMU.DataModel.Entities.RedeemCode"/>.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCode.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCode.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeClaim">
+            <summary>
+            The Entity Framework Core implementation of <see cref="T:MUnique.OpenMU.DataModel.Entities.RedeemCodeClaim"/>.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeClaim.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeClaim.GetHashCode">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemItemReward">
+            <summary>
+            The Entity Framework Core implementation of <see cref="T:MUnique.OpenMU.DataModel.Entities.RedeemItemReward"/>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemItemReward.Id">
+            <summary>
+            Gets or sets the identifier of this instance.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemItemReward.Equals(System.Object)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemItemReward.GetHashCode">
+            <inheritdoc/>
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.SimpleCraftingSettings">
             <summary>
             The Entity Framework Core implementation of <see cref="T:MUnique.OpenMU.DataModel.Configuration.ItemCrafting.SimpleCraftingSettings"/>.
@@ -7717,6 +8310,19 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.AccountReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.Account,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLinkReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLink"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLinkReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLinkReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLink,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLinkReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.AccountExternalLink,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.AppearanceDataReferenceResolvingConverter">
             <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.AppearanceData"/>.</summary>
         </member>
@@ -8029,6 +8635,19 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterClassReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterClass,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffectReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffect"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffectReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffectReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffect,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffectReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterMagicEffect,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterQuestStateReferenceResolvingConverter">
             <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.CharacterQuestState"/>.</summary>
         </member>
@@ -8133,6 +8752,19 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.ConstValueAttributeReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.ConstValueAttribute,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.CrywolfDataReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.CrywolfData"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.CrywolfDataReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.CrywolfDataReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.CrywolfData,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.CrywolfDataReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.CrywolfData,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.DropItemGroupReferenceResolvingConverter">
             <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.DropItemGroup"/>.</summary>
         </member>
@@ -8157,6 +8789,19 @@
             <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelAreaReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.DuelArea,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelBetEscrowReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelBetEscrow"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelBetEscrowReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelBetEscrowReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.DuelBetEscrow,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelBetEscrowReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.DuelBetEscrow,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.DuelConfigurationReferenceResolvingConverter">
@@ -8250,6 +8895,19 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapDefinitionReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapDefinition,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariantReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariantReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariantReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariantReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GameServerConfigurationReferenceResolvingConverter">
             <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GameServerConfiguration"/>.</summary>
         </member>
@@ -8339,6 +8997,19 @@
             <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GuildReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.Guild,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBindingReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBinding"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBindingReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBindingReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBinding,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBindingReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.GuildChatBinding,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.GuildMemberReferenceResolvingConverter">
@@ -8692,6 +9363,19 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.MagicEffectDefinitionReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.MagicEffectDefinition,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListingReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListing"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListingReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListingReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListing,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListingReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.MarketListing,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillDefinitionReferenceResolvingConverter">
             <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillDefinition"/>.</summary>
         </member>
@@ -8950,6 +9634,45 @@
             <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RectangleReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.Rectangle,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCode"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCode,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCode,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeClaimReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeClaim"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeClaimReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeClaimReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeClaim,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeClaimReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemCodeClaim,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemItemRewardReferenceResolvingConverter">
+            <summary>Reads and resolves the references of <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemItemReward"/>.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemItemRewardReferenceResolvingConverter.#ctor(System.Type[])">
+            <summary>Initializes a new instance of the converter.</summary>
+            <param name="ignoredTypes">The ignored types.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemItemRewardReferenceResolvingConverter.ReadPropertyValue(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemItemReward,System.Text.Json.JsonSerializerOptions)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemItemRewardReferenceResolvingConverter.ReadCollectionItem(System.Int32,System.Text.Json.Utf8JsonReader@,MUnique.OpenMU.Persistence.EntityFramework.Model.RedeemItemReward,System.Text.Json.JsonSerializerOptions)">
             <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.Model.SimpleCraftingSettingsReferenceResolvingConverter">
@@ -9275,6 +9998,7 @@
             <summary>
             Persistence context which is used by in-game players.
             </summary>
+            <summary>Jewel reporting and atomic production counters.</summary>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.#ctor(Microsoft.EntityFrameworkCore.DbContext,MUnique.OpenMU.Persistence.EntityFramework.IContextAwareRepositoryProvider,Microsoft.Extensions.Logging.ILogger{MUnique.OpenMU.Persistence.EntityFramework.PlayerContext})">
             <summary>
@@ -9290,6 +10014,9 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.CanSaveLetterAsync(MUnique.OpenMU.Interfaces.LetterHeader,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.TryLinkAccountAsync(System.String,System.String,System.DateTime,System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.AuthenticateAsync(System.String,System.String,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
@@ -9303,6 +10030,15 @@
             <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.SearchAccountsAsync(System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.SearchAccountPageAsync(System.String,System.Nullable{MUnique.OpenMU.DataModel.Entities.AccountState},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetAccountStatisticsAsync(System.DateTime,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetMiniGameLeaderboardAsync(System.Collections.Generic.IReadOnlyCollection{System.Guid},System.Nullable{System.DateTime},System.Int32,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetAccountByCharacterNameAsync(System.String,System.Threading.CancellationToken)">
@@ -9326,10 +10062,103 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetCashShopCoinGrantByReferenceAsync(System.String,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetAccountIdByLoginNameAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetCharacterStatusAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetAccountChatBanUntilAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetGuildChatBindingsAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.CreateMiniGameLeaderboardQuery(Microsoft.EntityFrameworkCore.DbContext,System.Collections.Generic.IReadOnlyCollection{System.Guid},System.Nullable{System.DateTime},System.Int32)">
+            <summary>
+            Creates the query of <see cref="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetMiniGameLeaderboardAsync(System.Collections.Generic.IReadOnlyCollection{System.Guid},System.Nullable{System.DateTime},System.Int32,System.Threading.CancellationToken)"/>.
+            </summary>
+            <param name="context">The database context.</param>
+            <param name="miniGameIds">The identifiers of the mini game definitions.</param>
+            <param name="since">The optional point in time (UTC) since which finished games are counted.</param>
+            <param name="count">The maximum number of characters.</param>
+            <returns>The query.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetAccountExternalLinkAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetAccountExternalLinkByUserAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetAccountExternalLinkByCodeAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetAccountIdsByCharacterNamesAsync(System.Collections.Generic.IReadOnlyCollection{System.String},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetAccountExternalLinksAsync(System.String,System.Collections.Generic.IReadOnlyCollection{System.Guid},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetAccountExternalLinksAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetGensMemberAsync(System.Guid,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetCompetitiveRankLeadersAsync(System.DateTime,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetCharacterRankingAsync(System.Guid,System.Guid,System.Guid,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetCharacterSummaryAsync(System.String,System.Guid,System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetGensAbuseAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.CreateCharacterRankingQuery(System.Linq.IQueryable{MUnique.OpenMU.Persistence.EntityFramework.Model.Account},System.Guid,System.Guid,System.Guid,System.Int32)">
+            <summary>
+            Creates the query of the character ranking.
+            </summary>
+            <param name="accounts">The accounts.</param>
+            <param name="levelAttributeId">The identifier of the attribute definition of the level.</param>
+            <param name="masterLevelAttributeId">The identifier of the attribute definition of the master level.</param>
+            <param name="resetsAttributeId">The identifier of the attribute definition of the resets.</param>
+            <param name="count">The maximum number of entries.</param>
+            <returns>The query.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.CreateCharacterSummaryQuery(System.Linq.IQueryable{MUnique.OpenMU.Persistence.EntityFramework.Model.Character},System.Guid,System.Guid,System.Guid)">
+            <summary>
+            Creates the query which projects the characters to their summary.
+            </summary>
+            <param name="characters">The characters.</param>
+            <param name="levelAttributeId">The identifier of the attribute definition of the level.</param>
+            <param name="masterLevelAttributeId">The identifier of the attribute definition of the master level.</param>
+            <param name="resetsAttributeId">The identifier of the attribute definition of the resets.</param>
+            <returns>The query.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.CreateGuildChatBindingsQuery(Microsoft.EntityFrameworkCore.DbContext,System.Guid,System.Guid)">
+            <summary>
+            Creates the query of <see cref="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetGuildChatBindingsAsync(System.Guid,System.Guid,System.Threading.CancellationToken)"/>.
+            </summary>
+            <param name="context">The database context.</param>
+            <param name="guildId">The persistent identifier of the guild.</param>
+            <param name="allianceMasterGuildId">The persistent identifier of the master guild of the alliance.</param>
+            <returns>The query.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.CreateAccountIdsByCharacterNamesQuery(System.Linq.IQueryable{MUnique.OpenMU.Persistence.EntityFramework.Model.Account},System.Collections.Generic.IReadOnlyCollection{System.String})">
+            <summary>
+            Creates the query of the identifiers of the accounts of characters.
+            </summary>
+            <param name="accounts">The accounts.</param>
+            <param name="characterNames">The names of the characters.</param>
+            <returns>The query.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.RecordJewelDropAsync(System.Int32,System.Int64,System.DateTime)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.PlayerContext.GetJewelStatisticsAsync(System.Int32[])">
             <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.RepositoryProvider">
@@ -9563,6 +10392,16 @@
         <member name="M:MUnique.OpenMU.Persistence.EntityFramework.TypedContexts.CastleSiegePendingRewardTypedContext.#ctor">
             <summary>
             Initializes a new instance of the <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.TypedContexts.CastleSiegePendingRewardTypedContext"/> class.
+            </summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Persistence.EntityFramework.TypedContexts.CrywolfDataTypedContext">
+            <summary>
+            The <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.TypedContext"/> for <see cref="T:MUnique.OpenMU.DataModel.Entities.CrywolfData"/>, which uses a compiled model.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.EntityFramework.TypedContexts.CrywolfDataTypedContext.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:MUnique.OpenMU.Persistence.EntityFramework.TypedContexts.CrywolfDataTypedContext"/> class.
             </summary>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.EntityFramework.TypedContexts.GensAbuseTypedContext">

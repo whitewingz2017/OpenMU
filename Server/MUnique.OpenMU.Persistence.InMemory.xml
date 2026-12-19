@@ -70,6 +70,9 @@
         <member name="M:MUnique.OpenMU.Persistence.InMemory.GuildServerInMemoryContext.GetMemberNamesAsync(System.Guid)">
             <inheritdoc/>
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.GuildServerInMemoryContext.GetGuildMembershipAsync(System.String)">
+            <inheritdoc/>
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.InMemory.GuildServerInMemoryContext.GetAlliancesAsync(System.Guid)">
             <inheritdoc/>
         </member>
@@ -79,7 +82,13 @@
         <member name="M:MUnique.OpenMU.Persistence.InMemory.GuildServerInMemoryContext.SearchGuildsAsync(System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.GuildServerInMemoryContext.CountGuildsAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.InMemory.GuildServerInMemoryContext.GetAllianceMasterIdsAsync(System.Collections.Generic.IReadOnlyCollection{System.Guid})">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.GuildServerInMemoryContext.GetGuildStatisticsAsync(System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.Persistence.InMemory.IMemoryRepository">
@@ -355,6 +364,7 @@
             <summary>
             In-memory context implementation for <see cref="T:MUnique.OpenMU.Persistence.IPlayerContext"/>.
             </summary>
+            <summary>Jewel reporting for the in-memory database.</summary>
         </member>
         <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.#ctor(MUnique.OpenMU.Persistence.InMemory.InMemoryRepositoryProvider)">
             <summary>
@@ -377,8 +387,17 @@
         <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetAccountsOrderedByLoginNameAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetAccountStatisticsAsync(System.DateTime,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetMiniGameLeaderboardAsync(System.Collections.Generic.IReadOnlyCollection{System.Guid},System.Nullable{System.DateTime},System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.SearchAccountsAsync(System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
             <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.SearchAccountPageAsync(System.String,System.Nullable{MUnique.OpenMU.DataModel.Entities.AccountState},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.CanSaveLetterAsync(MUnique.OpenMU.Interfaces.LetterHeader,System.Threading.CancellationToken)">
             <inheritdoc/>
@@ -404,10 +423,58 @@
         <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetCashShopCoinGrantByReferenceAsync(System.String,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetAccountIdByLoginNameAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetCharacterStatusAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetAccountChatBanUntilAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.TryLinkAccountAsync(System.String,System.String,System.DateTime,System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetGuildChatBindingsAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetAccountExternalLinkAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetAccountExternalLinkByUserAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetAccountExternalLinkByCodeAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetAccountIdsByCharacterNamesAsync(System.Collections.Generic.IReadOnlyCollection{System.String},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetAccountExternalLinksAsync(System.String,System.Collections.Generic.IReadOnlyCollection{System.Guid},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetAccountExternalLinksAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetGensMemberAsync(System.Guid,System.Threading.CancellationToken)">
             <inheritdoc />
         </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetCompetitiveRankLeadersAsync(System.DateTime,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetCharacterRankingAsync(System.Guid,System.Guid,System.Guid,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetCharacterSummaryAsync(System.String,System.Guid,System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
         <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetGensAbuseAsync(System.Guid,System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.RecordJewelDropAsync(System.Int32,System.Int64,System.DateTime)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Persistence.InMemory.PlayerInMemoryContext.GetJewelStatisticsAsync(System.Int32[])">
             <inheritdoc />
         </member>
     </members>

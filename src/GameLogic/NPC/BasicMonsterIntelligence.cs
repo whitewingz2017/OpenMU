@@ -157,6 +157,13 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
     protected virtual ValueTask<bool> CanAttackAsync() => ValueTask.FromResult(true);
 
     /// <summary>
+    /// Performs the attack against the selected target. Specialized monster intelligences can
+    /// change the attack sequence while keeping the common target selection and movement.
+    /// </summary>
+    /// <param name="target">The target to attack.</param>
+    protected virtual ValueTask AttackAsync(IAttackable target) => this.Monster.AttackAsync(target);
+
+    /// <summary>
     /// Handles the tick when no target is available, moves the monster randomly.
     /// </summary>
     protected virtual async ValueTask TickWithoutTargetAsync()
@@ -246,7 +253,7 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
             && !this.Monster.IsAtSafezone()
             && this.Monster.HasLineOfSightTo(this.CurrentTarget))
         {
-            await this.Monster.AttackAsync(this.CurrentTarget).ConfigureAwait(false);
+            await this.AttackAsync(this.CurrentTarget).ConfigureAwait(false);
             return;
         }
 

@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameServer.RemoteView.World;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Network.Packets.ServerToClient;
@@ -42,6 +43,12 @@ public class ShowSkillAnimationPlugIn095 : IShowSkillAnimationPlugIn
     public async ValueTask ShowSkillAnimationAsync(IAttacker attacker, IAttackable? target, short skillNumber, bool effectApplied)
     {
         var playerId = attacker.GetId(this._player);
+        if (attacker is Monster && skillNumber == TelegraphedAreaMonsterIntelligence.AnimationSkillNumber && target is { } monsterSkillTarget)
+        {
+            await this._player.Connection.SendMonsterSkillAnimationAsync((ushort)skillNumber, playerId, monsterSkillTarget.GetId(this._player)).ConfigureAwait(false);
+            return;
+        }
+
         var targetId = target.GetId(this._player);
         await this._player.Connection.SendSkillAnimation095Async((byte)skillNumber, playerId, targetId, effectApplied).ConfigureAwait(false);
     }

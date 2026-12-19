@@ -65,6 +65,9 @@
         <member name="M:MUnique.OpenMU.FriendServer.FriendServer.FriendRequestAsync(System.String,System.String)">
             <inheritdoc/>
         </member>
+        <member name="M:MUnique.OpenMU.FriendServer.FriendServer.GetOnlineServerIdAsync(System.String)">
+            <inheritdoc/>
+        </member>
         <member name="M:MUnique.OpenMU.FriendServer.FriendServer.IsFriendAsync(System.String,System.String)">
             <inheritdoc/>
         </member>

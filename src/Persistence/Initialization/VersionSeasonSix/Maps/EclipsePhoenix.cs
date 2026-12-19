@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Maps;
 
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.Initialization.Skills;
 
@@ -32,8 +33,9 @@ internal static class EclipsePhoenix
         var name = LocalizedString.FromResource(() => MonsterNames.EclipsePhoenix);
         var monster = configuration.Monsters.SingleOrDefault(m => m.Number == Number);
         var spawnId = GuidHelper.CreateGuid<MonsterSpawnArea>(map.Number, SpawnNumber);
-        if (map.MonsterSpawns.Any(s => s.GetId() == spawnId || s.MonsterDefinition?.Number == Number))
+        if (monster is not null && monster.Designation.SourceKey != name.SourceKey)
         {
+            // This installation already uses the client number for a different monster.
             return;
         }
 
@@ -70,9 +72,14 @@ internal static class EclipsePhoenix
             monster.AddAttributes(attributes, context, configuration);
             configuration.Monsters.Add(monster);
         }
-        else if (monster.Designation.SourceKey != name.SourceKey)
+
+        if (string.IsNullOrWhiteSpace(monster.IntelligenceTypeName))
         {
-            // This installation already uses the client number for a different monster.
+            monster.IntelligenceTypeName = typeof(TelegraphedAreaMonsterIntelligence).FullName;
+        }
+
+        if (map.MonsterSpawns.Any(s => s.GetId() == spawnId || s.MonsterDefinition?.Number == Number))
+        {
             return;
         }
 

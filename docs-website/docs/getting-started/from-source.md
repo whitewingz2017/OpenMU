@@ -148,6 +148,14 @@ quick test, but player progress is **not saved**.
 
 ## Building from the command line
 
+On Windows, run `publish-openmu.bat` in the repository root to publish a Release
+build to `out\Server`. Stop the server and back up any customized files in that
+folder before publishing again. To launch this build, set `DB_ADMIN_USER` and
+`DB_ADMIN_PW` as described in step 3 and run `start-openmu.bat` in the repository
+root.
+
+To publish directly with the .NET CLI on any platform, run
+
 ```bash
 dotnet publish src/Startup/MUnique.OpenMU.Startup.csproj --configuration Release
 ```

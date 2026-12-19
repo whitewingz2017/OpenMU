@@ -11,6 +11,7 @@
           "MUnique.OpenMU.ChatServer": "1.0.0",
           "MUnique.OpenMU.ConnectServer": "1.0.0",
           "MUnique.OpenMU.DataModel": "1.0.0",
+          "MUnique.OpenMU.Discord": "1.0.0",
           "MUnique.OpenMU.FriendServer": "1.0.0",
           "MUnique.OpenMU.GameLogic": "1.0.0",
           "MUnique.OpenMU.GameServer": "1.0.0",
@@ -22,7 +23,9 @@
           "MUnique.OpenMU.Persistence.EntityFramework": "1.0.0",
           "MUnique.OpenMU.Persistence.InMemory": "1.0.0",
           "MUnique.OpenMU.Persistence.Initialization": "1.0.0",
+          "MUnique.OpenMU.Telemetry": "1.0.0",
           "MUnique.OpenMU.Web.AdminPanel": "1.0.0",
+          "MUnique.OpenMU.Web.AdminPanel.Mcp": "1.0.0",
           "Serilog": "4.3.0",
           "Serilog.Extensions.Hosting": "10.0.0",
           "Serilog.Settings.Configuration": "10.0.0",
@@ -55,6 +58,49 @@
           "lib/net6.0/Castle.Core.dll": {
             "assemblyVersion": "5.0.0.0",
             "fileVersion": "5.1.1.0"
+          }
+        }
+      },
+      "Discord.Net.Core/3.20.2": {
+        "dependencies": {
+          "Newtonsoft.Json": "13.0.4"
+        },
+        "runtime": {
+          "lib/net10.0/Discord.Net.Core.dll": {
+            "assemblyVersion": "3.20.2.0",
+            "fileVersion": "3.20.2.0"
+          }
+        }
+      },
+      "Discord.Net.Dave/3.20.2": {
+        "runtime": {
+          "lib/net10.0/Discord.Net.Dave.dll": {
+            "assemblyVersion": "3.20.2.0",
+            "fileVersion": "3.20.2.0"
+          }
+        }
+      },
+      "Discord.Net.Rest/3.20.2": {
+        "dependencies": {
+          "Discord.Net.Core": "3.20.2"
+        },
+        "runtime": {
+          "lib/net10.0/Discord.Net.Rest.dll": {
+            "assemblyVersion": "3.20.2.0",
+            "fileVersion": "3.20.2.0"
+          }
+        }
+      },
+      "Discord.Net.WebSocket/3.20.2": {
+        "dependencies": {
+          "Discord.Net.Core": "3.20.2",
+          "Discord.Net.Dave": "3.20.2",
+          "Discord.Net.Rest": "3.20.2"
+        },
+        "runtime": {
+          "lib/net10.0/Discord.Net.WebSocket.dll": {
+            "assemblyVersion": "3.20.2.0",
+            "fileVersion": "3.20.2.0"
           }
         }
       },
@@ -224,6 +270,14 @@
           }
         }
       },
+      "Microsoft.Extensions.AI.Abstractions/10.5.2": {
+        "runtime": {
+          "lib/net10.0/Microsoft.Extensions.AI.Abstractions.dll": {
+            "assemblyVersion": "10.5.0.0",
+            "fileVersion": "10.500.226.25501"
+          }
+        }
+      },
       "Microsoft.Extensions.DependencyModel/10.0.0": {
         "runtime": {
           "lib/net10.0/Microsoft.Extensions.DependencyModel.dll": {
@@ -248,6 +302,39 @@
           }
         }
       },
+      "ModelContextProtocol/1.4.1": {
+        "dependencies": {
+          "ModelContextProtocol.Core": "1.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/ModelContextProtocol.dll": {
+            "assemblyVersion": "1.4.1.0",
+            "fileVersion": "1.4.1.0"
+          }
+        }
+      },
+      "ModelContextProtocol.AspNetCore/1.4.1": {
+        "dependencies": {
+          "ModelContextProtocol": "1.4.1"
+        },
+        "runtime": {
+          "lib/net10.0/ModelContextProtocol.AspNetCore.dll": {
+            "assemblyVersion": "1.4.1.0",
+            "fileVersion": "1.4.1.0"
+          }
+        }
+      },
+      "ModelContextProtocol.Core/1.4.1": {
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "10.5.2"
+        },
+        "runtime": {
+          "lib/net10.0/ModelContextProtocol.Core.dll": {
+            "assemblyVersion": "1.4.1.0",
+            "fileVersion": "1.4.1.0"
+          }
+        }
+      },
       "Moq/4.20.72": {
         "dependencies": {
           "Castle.Core": "5.1.1"
@@ -256,6 +343,14 @@
           "lib/net6.0/Moq.dll": {
             "assemblyVersion": "4.20.72.0",
             "fileVersion": "4.20.72.0"
+          }
+        }
+      },
+      "Newtonsoft.Json/13.0.4": {
+        "runtime": {
+          "lib/net6.0/Newtonsoft.Json.dll": {
+            "assemblyVersion": "13.0.0.0",
+            "fileVersion": "13.0.4.30916"
           }
         }
       },
@@ -370,6 +465,69 @@
           "lib/net10.0/Npgsql.EntityFrameworkCore.PostgreSQL.dll": {
             "assemblyVersion": "10.0.0.0",
             "fileVersion": "10.0.0.0"
+          }
+        }
+      },
+      "OpenTelemetry/1.19.1": {
+        "dependencies": {
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "1.19.1"
+        },
+        "runtime": {
+          "lib/net10.0/OpenTelemetry.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.19.1.2198"
+          }
+        }
+      },
+      "OpenTelemetry.Api/1.19.1": {
+        "runtime": {
+          "lib/net10.0/OpenTelemetry.Api.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.19.1.2198"
+          }
+        }
+      },
+      "OpenTelemetry.Api.ProviderBuilderExtensions/1.19.1": {
+        "dependencies": {
+          "OpenTelemetry.Api": "1.19.1"
+        },
+        "runtime": {
+          "lib/net10.0/OpenTelemetry.Api.ProviderBuilderExtensions.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.19.1.2198"
+          }
+        }
+      },
+      "OpenTelemetry.Exporter.OpenTelemetryProtocol/1.19.1": {
+        "dependencies": {
+          "OpenTelemetry": "1.19.1"
+        },
+        "runtime": {
+          "lib/net10.0/OpenTelemetry.Exporter.OpenTelemetryProtocol.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.19.1.2198"
+          }
+        }
+      },
+      "OpenTelemetry.Extensions.Hosting/1.19.1": {
+        "dependencies": {
+          "OpenTelemetry": "1.19.1"
+        },
+        "runtime": {
+          "lib/net10.0/OpenTelemetry.Extensions.Hosting.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.19.1.2198"
+          }
+        }
+      },
+      "OpenTelemetry.Instrumentation.AspNetCore/1.19.0": {
+        "dependencies": {
+          "OpenTelemetry.Api.ProviderBuilderExtensions": "1.19.1"
+        },
+        "runtime": {
+          "lib/net10.0/OpenTelemetry.Instrumentation.AspNetCore.dll": {
+            "assemblyVersion": "1.19.0.1364",
+            "fileVersion": "1.19.0.1364"
           }
         }
       },
@@ -504,16 +662,24 @@
       "MUnique.OpenMU.Annotations/1.0.0": {
         "runtime": {
           "MUnique.OpenMU.Annotations.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
       "MUnique.OpenMU.AttributeSystem/1.0.0": {
         "runtime": {
           "MUnique.OpenMU.AttributeSystem.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
+          }
+        },
+        "resources": {
+          "de/MUnique.OpenMU.AttributeSystem.resources.dll": {
+            "locale": "de"
+          },
+          "zh-CN/MUnique.OpenMU.AttributeSystem.resources.dll": {
+            "locale": "zh-CN"
           }
         }
       },
@@ -522,12 +688,12 @@
           "MUnique.OpenMU.Interfaces": "1.0.0",
           "MUnique.OpenMU.Network": "0.9.10",
           "MUnique.OpenMU.Network.Analyzer": "1.0.0",
-          "MUnique.OpenMU.Network.Packets": "0.9.10"
+          "MUnique.OpenMU.Network.Packets": "0.9.11"
         },
         "runtime": {
           "MUnique.OpenMU.ChatServer.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
@@ -536,12 +702,12 @@
           "MUnique.OpenMU.Interfaces": "1.0.0",
           "MUnique.OpenMU.Network": "0.9.10",
           "MUnique.OpenMU.Network.Analyzer": "1.0.0",
-          "MUnique.OpenMU.Network.Packets": "0.9.10"
+          "MUnique.OpenMU.Network.Packets": "0.9.11"
         },
         "runtime": {
           "MUnique.OpenMU.ConnectServer.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
@@ -555,8 +721,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.DataModel.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         },
         "resources": {
@@ -565,6 +731,25 @@
           },
           "zh-CN/MUnique.OpenMU.DataModel.resources.dll": {
             "locale": "zh-CN"
+          }
+        }
+      },
+      "MUnique.OpenMU.Discord/1.0.0": {
+        "dependencies": {
+          "Discord.Net.WebSocket": "3.20.2",
+          "MUnique.OpenMU.GameLogic": "1.0.0",
+          "MUnique.OpenMU.Interfaces": "1.0.0",
+          "MUnique.OpenMU.Persistence": "1.0.0"
+        },
+        "runtime": {
+          "MUnique.OpenMU.Discord.dll": {
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
+          }
+        },
+        "resources": {
+          "de/MUnique.OpenMU.Discord.resources.dll": {
+            "locale": "de"
           }
         }
       },
@@ -577,8 +762,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.FriendServer.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
@@ -596,8 +781,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.GameLogic.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         },
         "resources": {
@@ -617,15 +802,15 @@
           "MUnique.OpenMU.Interfaces": "1.0.0",
           "MUnique.OpenMU.Network": "0.9.10",
           "MUnique.OpenMU.Network.Analyzer": "1.0.0",
-          "MUnique.OpenMU.Network.Packets": "0.9.10",
+          "MUnique.OpenMU.Network.Packets": "0.9.11",
           "MUnique.OpenMU.Pathfinding": "1.0.0",
           "MUnique.OpenMU.Persistence": "1.0.0",
           "MUnique.OpenMU.PlugIns": "0.9.10"
         },
         "runtime": {
           "MUnique.OpenMU.GameServer.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         },
         "resources": {
@@ -645,16 +830,16 @@
         },
         "runtime": {
           "MUnique.OpenMU.GuildServer.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
       "MUnique.OpenMU.Interfaces/1.0.0": {
         "runtime": {
           "MUnique.OpenMU.Interfaces.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         },
         "resources": {
@@ -673,8 +858,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.LoginServer.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
@@ -686,8 +871,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.Network.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         },
         "resources": {
@@ -703,31 +888,31 @@
         "dependencies": {
           "MUnique.OpenMU.Interfaces": "1.0.0",
           "MUnique.OpenMU.Network": "0.9.10",
-          "MUnique.OpenMU.Network.Packets": "0.9.10"
+          "MUnique.OpenMU.Network.Packets": "0.9.11"
         },
         "runtime": {
           "MUnique.OpenMU.Network.Analyzer.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
-      "MUnique.OpenMU.Network.Packets/0.9.10": {
+      "MUnique.OpenMU.Network.Packets/0.9.11": {
         "dependencies": {
           "MUnique.OpenMU.Network": "0.9.10"
         },
         "runtime": {
           "MUnique.OpenMU.Network.Packets.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
       "MUnique.OpenMU.Pathfinding/1.0.0": {
         "runtime": {
           "MUnique.OpenMU.Pathfinding.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
@@ -739,8 +924,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.Persistence.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
@@ -758,8 +943,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.Persistence.EntityFramework.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
@@ -775,8 +960,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.Persistence.Initialization.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         },
         "resources": {
@@ -797,8 +982,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.Persistence.InMemory.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
@@ -809,8 +994,22 @@
         },
         "runtime": {
           "MUnique.OpenMU.PlugIns.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
+          }
+        }
+      },
+      "MUnique.OpenMU.Telemetry/1.0.0": {
+        "dependencies": {
+          "MUnique.OpenMU.Network": "0.9.10",
+          "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.19.1",
+          "OpenTelemetry.Extensions.Hosting": "1.19.1",
+          "OpenTelemetry.Instrumentation.AspNetCore": "1.19.0"
+        },
+        "runtime": {
+          "MUnique.OpenMU.Telemetry.dll": {
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
@@ -819,10 +1018,13 @@
           "BCrypt.Net-Next": "4.0.3",
           "BlazorInputFile": "0.2.0",
           "MUnique.OpenMU.DataModel": "1.0.0",
+          "MUnique.OpenMU.Discord": "1.0.0",
           "MUnique.OpenMU.GameLogic": "1.0.0",
           "MUnique.OpenMU.Network.Analyzer": "1.0.0",
           "MUnique.OpenMU.Persistence": "1.0.0",
           "MUnique.OpenMU.Persistence.Initialization": "1.0.0",
+          "MUnique.OpenMU.Telemetry": "1.0.0",
+          "MUnique.OpenMU.Web.AdminPanel.Operations": "1.0.0",
           "MUnique.OpenMU.Web.Map": "1.0.0",
           "MUnique.OpenMU.Web.Shared": "1.0.0",
           "Microsoft.AspNetCore.Components.QuickGrid": "10.0.2",
@@ -831,8 +1033,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.Web.AdminPanel.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         },
         "resources": {
@@ -844,6 +1046,29 @@
           }
         }
       },
+      "MUnique.OpenMU.Web.AdminPanel.Mcp/1.0.0": {
+        "dependencies": {
+          "MUnique.OpenMU.Web.AdminPanel.Operations": "1.0.0",
+          "ModelContextProtocol.AspNetCore": "1.4.1"
+        },
+        "runtime": {
+          "MUnique.OpenMU.Web.AdminPanel.Mcp.dll": {
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
+          }
+        }
+      },
+      "MUnique.OpenMU.Web.AdminPanel.Operations/1.0.0": {
+        "dependencies": {
+          "MUnique.OpenMU.GameLogic": "1.0.0"
+        },
+        "runtime": {
+          "MUnique.OpenMU.Web.AdminPanel.Operations.dll": {
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
+          }
+        }
+      },
       "MUnique.OpenMU.Web.ItemEditor/1.0.0": {
         "dependencies": {
           "MUnique.OpenMU.DataModel": "1.0.0",
@@ -852,8 +1077,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.Web.ItemEditor.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         }
       },
@@ -865,8 +1090,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.Web.Map.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         },
         "resources": {
@@ -888,8 +1113,8 @@
         },
         "runtime": {
           "MUnique.OpenMU.Web.Shared.dll": {
-            "assemblyVersion": "0.9.10.0",
-            "fileVersion": "0.9.10.0"
+            "assemblyVersion": "0.9.12.0",
+            "fileVersion": "0.9.12.0"
           }
         },
         "resources": {
@@ -929,6 +1154,34 @@
       "sha512": "sha512-rpYtIczkzGpf+EkZgDr9CClTdemhsrwA/W5hMoPjLkRFnXzH44zDLoovXeKtmxb1ykXK9aJVODSpiJml8CTw2g==",
       "path": "castle.core/5.1.1",
       "hashPath": "castle.core.5.1.1.nupkg.sha512"
+    },
+    "Discord.Net.Core/3.20.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-uU1ElfPytaOMuc1PpXpYT47jg3YC/z487fVzNrF0kqt82CeINPK+DuQ9UKeX7OkPLsjQD2boScTRNnyr22UFKA==",
+      "path": "discord.net.core/3.20.2",
+      "hashPath": "discord.net.core.3.20.2.nupkg.sha512"
+    },
+    "Discord.Net.Dave/3.20.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-5ifJrHweUq5Gib4lwnBIqE2x9+c0nAlcDGIa7TVzZQGzVaMJbQGqI+97cLTUvK4Z3Hk51f9d8t4wy1CyweVwPw==",
+      "path": "discord.net.dave/3.20.2",
+      "hashPath": "discord.net.dave.3.20.2.nupkg.sha512"
+    },
+    "Discord.Net.Rest/3.20.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-4tOtq7qfzZd90KL2IGYKZEpSeRy89o2aW5U6ikJlEEHP5o03fXfCk3RbjIo4OmdLe1CyOUHjVXRKCsT1f1/3Ew==",
+      "path": "discord.net.rest/3.20.2",
+      "hashPath": "discord.net.rest.3.20.2.nupkg.sha512"
+    },
+    "Discord.Net.WebSocket/3.20.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-d6BdoWq8XVl8o/kREMUNc+ctmtwo0POCFIGI0ZTWRDrFbhZ8g3BRZDKnV1VNiw1UtDCq3DwSEWl2Yin7G6XSCg==",
+      "path": "discord.net.websocket/3.20.2",
+      "hashPath": "discord.net.websocket.3.20.2.nupkg.sha512"
     },
     "Mapster/7.4.0": {
       "type": "package",
@@ -993,6 +1246,13 @@
       "path": "microsoft.entityframeworkcore.relational/10.0.2",
       "hashPath": "microsoft.entityframeworkcore.relational.10.0.2.nupkg.sha512"
     },
+    "Microsoft.Extensions.AI.Abstractions/10.5.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Ei+YWV9Ybnps7pR1dgjlG29gelXEwZkhLVAcWmKe6HvXS6LNBYgSdWiY3Hk9OZXYtK34rv/NtLWBQYQGOBQYPQ==",
+      "path": "microsoft.extensions.ai.abstractions/10.5.2",
+      "hashPath": "microsoft.extensions.ai.abstractions.10.5.2.nupkg.sha512"
+    },
     "Microsoft.Extensions.DependencyModel/10.0.0": {
       "type": "package",
       "serviceable": true,
@@ -1007,12 +1267,40 @@
       "path": "microsoft.win32.systemevents/6.0.0",
       "hashPath": "microsoft.win32.systemevents.6.0.0.nupkg.sha512"
     },
+    "ModelContextProtocol/1.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-mP5hvBpoWe5EbWBqHWD09A4Dy6Pq+/vV2dumOV4uegCZcg+yqf8q8wrxtuZ3EQyXEJn9jzsnoiI/qyfJAihlZQ==",
+      "path": "modelcontextprotocol/1.4.1",
+      "hashPath": "modelcontextprotocol.1.4.1.nupkg.sha512"
+    },
+    "ModelContextProtocol.AspNetCore/1.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-AoI+00fRxb0GAMMabMUgpV5QhNoa/F7I9oiVGHfJKtBZ4g/DEyoDdTS9Rp/m4e3MnXhhvSBeu2wTafhesdf52w==",
+      "path": "modelcontextprotocol.aspnetcore/1.4.1",
+      "hashPath": "modelcontextprotocol.aspnetcore.1.4.1.nupkg.sha512"
+    },
+    "ModelContextProtocol.Core/1.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-G/hOBZkJsvF3MSy0sOvXdxca5uRe2Sb4xk7xRuTWNZI45khVBjOLo6nSzGilctIICavNVxbxUF908fLYI9RxkQ==",
+      "path": "modelcontextprotocol.core/1.4.1",
+      "hashPath": "modelcontextprotocol.core.1.4.1.nupkg.sha512"
+    },
     "Moq/4.20.72": {
       "type": "package",
       "serviceable": true,
       "sha512": "sha512-EA55cjyNn8eTNWrgrdZJH5QLFp2L43oxl1tlkoYUKIE9pRwL784OWiTXeCV5ApS+AMYEAlt7Fo03A2XfouvHmQ==",
       "path": "moq/4.20.72",
       "hashPath": "moq.4.20.72.nupkg.sha512"
+    },
+    "Newtonsoft.Json/13.0.4": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A==",
+      "path": "newtonsoft.json/13.0.4",
+      "hashPath": "newtonsoft.json.13.0.4.nupkg.sha512"
     },
     "Nito.AsyncEx/5.1.2": {
       "type": "package",
@@ -1090,6 +1378,48 @@
       "sha512": "sha512-E2+uSWxSB8LdsUVwPaqRWOcGOP92biry2JEwc0KJMdLJF+aZdczeIdEXVwEyv4nSVMQJH0o8tLhyAMiR6VF0lw==",
       "path": "npgsql.entityframeworkcore.postgresql/10.0.0",
       "hashPath": "npgsql.entityframeworkcore.postgresql.10.0.0.nupkg.sha512"
+    },
+    "OpenTelemetry/1.19.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-6ywhc3upf+dq8EsOohj7I7zS3l4yX9vfbtFkvyEC8xIUY4Z9iDIOVuke356eCAzIZaWtmwmmyl2UXYCp5n7I3Q==",
+      "path": "opentelemetry/1.19.1",
+      "hashPath": "opentelemetry.1.19.1.nupkg.sha512"
+    },
+    "OpenTelemetry.Api/1.19.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-9JKIH+xrV0HNTFjQC8zrx9gZpDOMEljN5Htg/U0VE2IvO3N+7bKALCCsGy5tp09marX5dd8UkrgQFoLaulIBRw==",
+      "path": "opentelemetry.api/1.19.1",
+      "hashPath": "opentelemetry.api.1.19.1.nupkg.sha512"
+    },
+    "OpenTelemetry.Api.ProviderBuilderExtensions/1.19.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-HtGe72B/IhzKqdU0a3fNE5osax/Cegwxd+p4u6lOFy20nsgmeaFuP2NRyFs1WvrOv/bpkII3IvvBkKoZXG8BLg==",
+      "path": "opentelemetry.api.providerbuilderextensions/1.19.1",
+      "hashPath": "opentelemetry.api.providerbuilderextensions.1.19.1.nupkg.sha512"
+    },
+    "OpenTelemetry.Exporter.OpenTelemetryProtocol/1.19.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-vsYYOBf/KxNubnuoja8pjJ9LG0zCC9HAYPay+R6N5ZKZMbhNdKWbaq6JZqJqTvK+55rudiqErJySekf9ql8okA==",
+      "path": "opentelemetry.exporter.opentelemetryprotocol/1.19.1",
+      "hashPath": "opentelemetry.exporter.opentelemetryprotocol.1.19.1.nupkg.sha512"
+    },
+    "OpenTelemetry.Extensions.Hosting/1.19.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-3qqZfVmW8mKA2/fRwI83o8z+yZd33KbEqRlXrlX0+3e/U7i+z0MQiCr0L3Axxa0jGdiylIrpWX4DIT9nAbJ00A==",
+      "path": "opentelemetry.extensions.hosting/1.19.1",
+      "hashPath": "opentelemetry.extensions.hosting.1.19.1.nupkg.sha512"
+    },
+    "OpenTelemetry.Instrumentation.AspNetCore/1.19.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-reypo7g0Nzyssg1EkbfWU6W58CVFgtgkSEGrFXtbpA+bNit7HUs7587DOkOdPCgqWr3IL4f6X9B2yhnU6POrFA==",
+      "path": "opentelemetry.instrumentation.aspnetcore/1.19.0",
+      "hashPath": "opentelemetry.instrumentation.aspnetcore.1.19.0.nupkg.sha512"
     },
     "Pipelines.Sockets.Unofficial/2.2.8": {
       "type": "package",
@@ -1193,6 +1523,11 @@
       "serviceable": false,
       "sha512": ""
     },
+    "MUnique.OpenMU.Discord/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
     "MUnique.OpenMU.FriendServer/1.0.0": {
       "type": "project",
       "serviceable": false,
@@ -1233,7 +1568,7 @@
       "serviceable": false,
       "sha512": ""
     },
-    "MUnique.OpenMU.Network.Packets/0.9.10": {
+    "MUnique.OpenMU.Network.Packets/0.9.11": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
@@ -1268,7 +1603,22 @@
       "serviceable": false,
       "sha512": ""
     },
+    "MUnique.OpenMU.Telemetry/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
     "MUnique.OpenMU.Web.AdminPanel/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "MUnique.OpenMU.Web.AdminPanel.Mcp/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "MUnique.OpenMU.Web.AdminPanel.Operations/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>MUnique.OpenMU.Telemetry</name>
+    </assembly>
+    <members>
+        <member name="T:MUnique.OpenMU.Telemetry.MetricsRegistry">
+            <summary>
+            Registry for metrics which should be exposed by the application.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Telemetry.MetricsRegistry.Meters">
+            <summary>
+            Gets the registered meters.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Telemetry.MetricsRegistry.AddMeter(System.String)">
+            <summary>
+            Adds the meter with the specified name.
+            </summary>
+            <param name="meterName">Name of the meter.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Telemetry.MetricsRegistry.AddMeters(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Adds the meters with the specified names.
+            </summary>
+            <param name="meterNames">The names of the meters.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Telemetry.MetricsRegistry.AddNetworkMeters">
+            <summary>
+            Adds the network meters.
+            </summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Telemetry.TelemetryExtensions">
+            <summary>
+            Extensions to export logs, metrics and traces with OpenTelemetry.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Telemetry.TelemetryExtensions.IsOtlpExportConfigured(Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Determines whether an OTLP endpoint is configured, to which logs, metrics and traces are exported.
+            </summary>
+            <param name="configuration">The configuration.</param>
+            <returns><c>true</c>, if the standard <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> is configured.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Telemetry.TelemetryExtensions.AddOpenTelemetry(Microsoft.AspNetCore.Builder.WebApplicationBuilder,System.String)">
+            <summary>
+            Configures logging, tracing and the export of all telemetry signals over OTLP.
+            </summary>
+            <param name="builder">The web application builder.</param>
+            <param name="serviceName">Name of the service.</param>
+            <returns>The configured web application builder.</returns>
+            <remarks>
+            The export is only enabled when an OTLP endpoint is configured, e.g. by the standard
+            environment variable <c>OTEL_EXPORTER_OTLP_ENDPOINT</c>. All other standard OTEL_* environment
+            variables apply as well, e.g. <c>OTEL_EXPORTER_OTLP_PROTOCOL</c> or <c>OTEL_RESOURCE_ATTRIBUTES</c>.
+            Log levels are configured as usual through the <c>Logging</c> configuration section,
+            e.g. by the environment variable <c>Logging__LogLevel__Default</c>.
+            </remarks>
+        </member>
+        <member name="M:MUnique.OpenMU.Telemetry.TelemetryExtensions.AddOpenTelemetryMetrics(Microsoft.AspNetCore.Builder.WebApplicationBuilder,MUnique.OpenMU.Telemetry.MetricsRegistry)">
+            <summary>
+            Adds the open telemetry metrics.
+            </summary>
+            <param name="builder">The web application builder.</param>
+            <param name="registry">The registry.</param>
+            <returns>The configured web application builder.</returns>
+        </member>
+    </members>
+</doc>

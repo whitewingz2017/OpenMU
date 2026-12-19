@@ -114,28 +114,51 @@
             <summary>
             Extensions for <see cref="T:MUnique.OpenMU.PlugIns.AsyncEventHandler"/>.
             </summary>
+            <remarks>
+            Invoking a multicast <see cref="T:System.Threading.Tasks.ValueTask"/> delegate directly returns only the task of its
+            last subscriber, so the other subscribers would run unobserved, and their exceptions would get
+            lost. That's why these methods invoke the subscribers one after another and await each of them.
+            </remarks>
         </member>
         <member name="M:MUnique.OpenMU.PlugIns.EventExtensions.SafeInvokeAsync``1(MUnique.OpenMU.PlugIns.AsyncEventHandler{``0},System.Func{``0})">
             <summary>
             Invokes an event if any event handler is registered. If none is registered, nothing happens.
+            The subscribers are invoked one after another, each after the previous one completed.
             </summary>
             <typeparam name="T">The type of the event args.</typeparam>
             <param name="handler">The handler.</param>
             <param name="argsFactory">The arguments factory.</param>
+            <returns>The task which completes after all subscribers completed.</returns>
+            <remarks>
+            When a subscriber throws, the remaining subscribers are still invoked, and the exception is
+            thrown afterwards; an <see cref="T:System.AggregateException"/> when several subscribers threw.
+            </remarks>
         </member>
         <member name="M:MUnique.OpenMU.PlugIns.EventExtensions.SafeInvokeAsync``1(MUnique.OpenMU.PlugIns.AsyncEventHandler{``0},``0)">
             <summary>
             Invokes an event if any event handler is registered. If none is registered, nothing happens.
+            The subscribers are invoked one after another, each after the previous one completed.
             </summary>
             <typeparam name="T">The type of the event args.</typeparam>
             <param name="handler">The handler.</param>
             <param name="args">The arguments.</param>
+            <returns>The task which completes after all subscribers completed.</returns>
+            <remarks>
+            When a subscriber throws, the remaining subscribers are still invoked, and the exception is
+            thrown afterwards; an <see cref="T:System.AggregateException"/> when several subscribers threw.
+            </remarks>
         </member>
         <member name="M:MUnique.OpenMU.PlugIns.EventExtensions.SafeInvokeAsync(MUnique.OpenMU.PlugIns.AsyncEventHandler)">
             <summary>
             Invokes an event if any event handler is registered. If none is registered, nothing happens.
+            The subscribers are invoked one after another, each after the previous one completed.
             </summary>
             <param name="handler">The handler.</param>
+            <returns>The task which completes after all subscribers completed.</returns>
+            <remarks>
+            When a subscriber throws, the remaining subscribers are still invoked, and the exception is
+            thrown afterwards; an <see cref="T:System.AggregateException"/> when several subscribers threw.
+            </remarks>
         </member>
         <member name="T:MUnique.OpenMU.PlugIns.ICustomPlugInContainer`1">
             <summary>
@@ -588,6 +611,12 @@
             When it's set, the plugins are discovered by searching the types of the assemblies.
             </summary>
         </member>
+        <member name="F:MUnique.OpenMU.PlugIns.PlugInManager.ExternalPlugInsDirectoryName">
+            <summary>
+            The name of the directory below the application directory, from which external plugin assemblies
+            (<see cref="P:MUnique.OpenMU.PlugIns.PlugInConfiguration.ExternalAssemblyName"/>) are loaded.
+            </summary>
+        </member>
         <member name="M:MUnique.OpenMU.PlugIns.PlugInManager.#ctor(System.Collections.Generic.ICollection{MUnique.OpenMU.PlugIns.PlugInConfiguration},Microsoft.Extensions.Logging.ILoggerFactory,System.IServiceProvider,System.Text.Json.Serialization.ReferenceHandler)">
             <summary>
             Initializes a new instance of the <see cref="T:MUnique.OpenMU.PlugIns.PlugInManager" /> class.
@@ -791,6 +820,15 @@
             </summary>
             <param name="plugIn">The type of the plugin.</param>
             <returns>The registration of the plugin.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.PlugIns.PlugInManager.GetExternalAssemblyPath(System.String)">
+            <summary>
+            Gets the absolute path of an external plugin assembly, which has to be located in the
+            <see cref="F:MUnique.OpenMU.PlugIns.PlugInManager.ExternalPlugInsDirectoryName"/> directory of the application.
+            </summary>
+            <param name="assemblyName">The file name of the assembly.</param>
+            <returns>The absolute path.</returns>
+            <exception cref="T:System.ArgumentException">The name is not a plain file name.</exception>
         </member>
         <member name="T:MUnique.OpenMU.PlugIns.PlugInManager.DuplicatePlugInGuidException">
             <summary>

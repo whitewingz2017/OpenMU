@@ -1455,6 +1455,16 @@
             The jewel special item type.
             </summary>
         </member>
+        <member name="F:MUnique.OpenMU.DataModel.Configuration.SpecialItemType.ExcellentAccessories">
+            <summary>
+            Excellent rings and pendants, with a separately configured drop chance.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.DataModel.Configuration.SpecialItemType.ExcellentEquipment">
+            <summary>
+            Excellent equipment excluding rings and pendants.
+            </summary>
+        </member>
         <member name="T:MUnique.OpenMU.DataModel.Configuration.DropItemGroup">
             <summary>
             Idea: append several "drop item groups" with its certain probability.
@@ -1918,6 +1928,9 @@
             </summary>
             <remarks>Default value is 3.</remarks>
         </member>
+        <member name="P:MUnique.OpenMU.DataModel.Configuration.GameConfiguration.MaximumSocketCountDrop">
+            <summary>Gets or sets the socket limit for newly generated drops. Null uses the item's full capacity.</summary>
+        </member>
         <member name="P:MUnique.OpenMU.DataModel.Configuration.GameConfiguration.DamagePerOneItemDurability">
             <summary>
             Gets or sets the accumulated damage which needs to be done to decrease <see cref="P:MUnique.OpenMU.DataModel.Entities.Item.Durability"/> of a defending item by 1.
@@ -2108,6 +2121,12 @@
             Content of the *.att file in the original server.
             </remarks>
         </member>
+        <member name="P:MUnique.OpenMU.DataModel.Configuration.GameMapDefinition.TerrainVariants">
+            <summary>
+            Gets or sets the variants of the terrain, which replace the <see cref="P:MUnique.OpenMU.DataModel.Configuration.GameMapDefinition.TerrainData"/> in certain states
+            of the map, e.g. during an event.
+            </summary>
+        </member>
         <member name="P:MUnique.OpenMU.DataModel.Configuration.GameMapDefinition.MonsterSpawns">
             <summary>
             Gets or sets the defined monster spawn areas.
@@ -2176,6 +2195,57 @@
         <member name="M:MUnique.OpenMU.DataModel.Configuration.GameMapDefinition.AssignValuesOf(MUnique.OpenMU.DataModel.Configuration.GameMapDefinition,MUnique.OpenMU.DataModel.Configuration.GameConfiguration)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant">
+            <summary>
+            Defines an alternative terrain of a map, which replaces its <see cref="P:MUnique.OpenMU.DataModel.Configuration.GameMapDefinition.TerrainData"/>
+            in a certain state, e.g. while the crywolf fortress is occupied.
+            </summary>
+            <inheritdoc />
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant.Number">
+            <summary>
+            Gets or sets the number, which identifies the variant on its map, e.g. the state in which it applies.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant.Description">
+            <summary>
+            Gets or sets the description.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant.TerrainData">
+            <summary>
+            Gets or sets the terrain data.
+            </summary>
+            <remarks>
+            Content of the *.att file in the original server.
+            </remarks>
+        </member>
+        <member name="M:MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant.ToString">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant.Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant.AssignValuesOf(System.Object,MUnique.OpenMU.DataModel.Configuration.GameConfiguration)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant.AssignValuesOf(MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant,MUnique.OpenMU.DataModel.Configuration.GameConfiguration)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.DataModel.Configuration.GameServerAccessMode">
+            <summary>
+            Determines which accounts may enter a game server.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.DataModel.Configuration.GameServerAccessMode.Public">
+            <summary>Any eligible account may enter.</summary>
+        </member>
+        <member name="F:MUnique.OpenMU.DataModel.Configuration.GameServerAccessMode.GameMasterOnly">
+            <summary>Only game master accounts may enter.</summary>
+        </member>
+        <member name="F:MUnique.OpenMU.DataModel.Configuration.GameServerAccessMode.GoldOnly">
+            <summary>Only accounts with active Gold Channel time may enter.</summary>
+        </member>
         <member name="T:MUnique.OpenMU.DataModel.Configuration.GameServerConfiguration">
             <summary>
             Defines the game server configuration.
@@ -2229,6 +2299,11 @@
         <member name="P:MUnique.OpenMU.DataModel.Configuration.GameServerDefinition.PvpEnabled">
             <summary>
             Gets or sets a value indicating whether PVP is enabled on this server.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Configuration.GameServerDefinition.AccessMode">
+            <summary>
+            Gets or sets which accounts may enter this server.
             </summary>
         </member>
         <member name="P:MUnique.OpenMU.DataModel.Configuration.GameServerDefinition.ServerConfiguration">
@@ -2722,6 +2797,18 @@
             <summary>
             Gets or sets the effect which should be shown in the game client when this drop group is applied.
             </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Configuration.ItemDropItemGroup.HasLuck">
+            <summary>Gets or sets whether the reward has luck. Null uses the item's random option settings.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Configuration.ItemDropItemGroup.HasSkill">
+            <summary>Gets or sets whether the reward has its skill. Null uses the usual random skill roll.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Configuration.ItemDropItemGroup.OptionLevel">
+            <summary>Gets or sets the normal option level, from zero (none) to seven. Null keeps random options.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Configuration.ItemDropItemGroup.ExcellentOptions">
+            <summary>Gets or sets exact excellent option flags (1, 2, 4, 8, 16, 32). Zero removes them; null keeps random options.</summary>
         </member>
         <member name="M:MUnique.OpenMU.DataModel.Configuration.ItemDropItemGroup.Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration)">
             <inheritdoc />
@@ -4716,6 +4803,11 @@
             The castle siege lever NPC interaction window.
             </summary>
         </member>
+        <member name="F:MUnique.OpenMU.DataModel.Configuration.NpcWindow.CastleSiegeGuardsman">
+            <summary>
+            The castle siege guardsman window, which shows the castle siege status and the guild registration.
+            </summary>
+        </member>
         <member name="T:MUnique.OpenMU.DataModel.Configuration.NpcObjectKind">
             <summary>
             Type of a non-player-character object.
@@ -5405,19 +5497,9 @@
             The curse damage type.
             </summary>
         </member>
-        <member name="F:MUnique.OpenMU.DataModel.Configuration.DamageType.SummonedMonster">
-            <summary>
-            The summoned monster damage type.
-            </summary>
-        </member>
         <member name="F:MUnique.OpenMU.DataModel.Configuration.DamageType.Fenrir">
             <summary>
             The damage of the fenrir pet.
-            </summary>
-        </member>
-        <member name="F:MUnique.OpenMU.DataModel.Configuration.DamageType.All">
-            <summary>
-            All damage types.
             </summary>
         </member>
         <member name="T:MUnique.OpenMU.DataModel.Configuration.SkillType">
@@ -6105,6 +6187,12 @@
             Gets or sets a value indicating whether this instance is vault extended.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Account.JewelBankBalances">
+            <summary>
+            Gets or sets the jewel bank ledger, keyed by item group, number and level.
+            </summary>
+            <remarks>Stored with inventory changes in the player's persistence transaction.</remarks>
+        </member>
         <member name="P:MUnique.OpenMU.DataModel.Entities.Account.WCoinC">
             <summary>
             Gets or sets the available WCoin (C) of the cash shop.
@@ -6134,6 +6222,27 @@
             Only the game server changes it, because it may hold the account in memory;
             other services add a <see cref="T:MUnique.OpenMU.DataModel.Entities.CashShopCoinGrant"/>.
             </remarks>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Account.PlayTimeSeconds">
+            <summary>
+            Gets or sets the total time in seconds which characters of this account spent in the game.
+            </summary>
+            <remarks>
+            Offline leveling doesn't count. Only the game server changes it, because it may hold the account in memory.
+            </remarks>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Account.DailyRewardMonth">
+            <summary>
+            Gets or sets the month of the daily login rewards in <see cref="P:MUnique.OpenMU.DataModel.Entities.Account.DailyRewardClaimedDays"/>,
+            as year times 100 plus month in the server's local time, e.g. 202611.
+            </summary>
+            <remarks>A different month means that no reward of the current month was claimed yet.</remarks>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Account.DailyRewardClaimedDays">
+            <summary>
+            Gets or sets the days of <see cref="P:MUnique.OpenMU.DataModel.Entities.Account.DailyRewardMonth"/> whose daily login reward was claimed;
+            bit 0 is the first day of the month.
+            </summary>
         </member>
         <member name="P:MUnique.OpenMU.DataModel.Entities.Account.IsTemplate">
             <summary>
@@ -6169,8 +6278,102 @@
             attribute definition to the <see cref="P:MUnique.OpenMU.DataModel.Entities.Account.Attributes"/> and the <see cref="P:MUnique.OpenMU.DataModel.Entities.Character.Attributes"/>.
             </remarks>
         </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Account.VipExpiresAtUtc">
+            <summary>Gets or sets when the account-wide VIP access from Gold Channel Tickets expires.</summary>
+        </member>
         <member name="M:MUnique.OpenMU.DataModel.Entities.Account.ToString">
             <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.DataModel.Entities.AccountExternalLink">
+            <summary>
+            A link of an <see cref="T:MUnique.OpenMU.DataModel.Entities.Account"/> to a user of an external service, e.g. Discord.
+            </summary>
+            <remarks>
+            The link is created in two steps: In the game, the player requests a one-time code, which
+            is stored as hash with an expiration. In the external service, the user enters the code,
+            which links the user to the account.
+            It's not part of the <see cref="T:MUnique.OpenMU.DataModel.Entities.Account"/> aggregate, because the external service links it
+            while a game server may hold the account in memory. That's why it refers to its account by identifier.
+            </remarks>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.AccountExternalLink.Id">
+            <summary>
+            Gets or sets the identifier.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.AccountExternalLink.AccountId">
+            <summary>
+            Gets or sets the identifier of the linked account.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.AccountExternalLink.Provider">
+            <summary>
+            Gets or sets the name of the external service, e.g. <c>discord</c>.
+            An account can be linked to one user per service.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.AccountExternalLink.ExternalUserId">
+            <summary>
+            Gets or sets the identifier of the user in the external service;
+            <c>null</c>, if the link isn't confirmed yet.
+            A user can be linked to one account.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.AccountExternalLink.ExternalUserName">
+            <summary>
+            Gets or sets the name of the user in the external service, at the time of linking.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.AccountExternalLink.CharacterName">
+            <summary>
+            Gets or sets the name of the character, as which the user appears, e.g. when chatting from the external service.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.AccountExternalLink.LinkedAt">
+            <summary>
+            Gets or sets the timestamp at which the user was linked.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.AccountExternalLink.Notifications">
+            <summary>
+            Gets or sets the types of notifications which the user receives in the external service.
+            They are opt-in, so there are none by default.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.AccountExternalLink.CodeHash">
+            <summary>
+            Gets or sets the hash of the pending one-time code; <c>null</c>, if there is none.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.AccountExternalLink.CodeExpiresAt">
+            <summary>
+            Gets or sets the timestamp until which the pending code is valid.
+            </summary>
+        </member>
+        <member name="T:MUnique.OpenMU.DataModel.Entities.AccountNotificationTypes">
+            <summary>
+            The types of notifications which a player receives in an external service, e.g. as direct message in Discord.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.DataModel.Entities.AccountNotificationTypes.None">
+            <summary>
+            No notifications.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.DataModel.Entities.AccountNotificationTypes.LoginAttempt">
+            <summary>
+            Somebody tried to log into the account while it was logged in.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.DataModel.Entities.AccountNotificationTypes.LetterReceived">
+            <summary>
+            A character of the account received a letter.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.DataModel.Entities.AccountNotificationTypes.FriendOnline">
+            <summary>
+            A friend of a character of the account entered the game.
+            </summary>
         </member>
         <member name="T:MUnique.OpenMU.DataModel.Entities.AppearanceData">
             <summary>
@@ -6703,6 +6906,30 @@
             Gets or sets the number of inventory extensions.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Character.OwnedRankTitlesJson">
+            <summary>Gets or sets the permanently owned rank identifiers as a JSON array.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Character.ActiveRankTitle">
+            <summary>Gets or sets the equipped rank identifier, or zero for none.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Character.HideRankTitle">
+            <summary>Gets or sets whether the player explicitly hides titles, including automatically earned badges.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Character.DuelWins">
+            <summary>Gets or sets the number of completed duel victories.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Character.LastDuelWinUtc">
+            <summary>Gets or sets when the latest duel victory was earned, to resolve tied standings.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Character.PlayerKillWeekStartUtc">
+            <summary>Gets or sets the UTC start of the local server week counted by <see cref="P:MUnique.OpenMU.DataModel.Entities.Character.WeeklyPlayerKills"/>.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Character.WeeklyPlayerKills">
+            <summary>Gets or sets this week's player kills, independently of the PK penalty.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Character.LastWeeklyPlayerKillUtc">
+            <summary>Gets or sets when this week's latest kill was earned, to resolve tied standings.</summary>
+        </member>
         <member name="P:MUnique.OpenMU.DataModel.Entities.Character.KeyConfiguration">
             <summary>
             Gets or sets the key configuration, which is set by the client and just saved as is.
@@ -6747,6 +6974,12 @@
             Gets or sets the inventory.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Character.MuunInventory">
+            <summary>Gets or sets the separate Muun inventory; positions zero and one are equipped pets.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Character.SkinInventory">
+            <summary>Gets or sets the character-owned skin collection, separate from usable inventory cells.</summary>
+        </member>
         <member name="P:MUnique.OpenMU.DataModel.Entities.Character.DropItemGroups">
             <summary>
             Gets or sets the drop item groups.
@@ -6757,8 +6990,28 @@
             Gets or sets the quest states.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Character.PurchasedEffects">
+            <summary>
+            Gets or sets the purchased effects which continue to expire while offline.
+            </summary>
+        </member>
         <member name="M:MUnique.OpenMU.DataModel.Entities.Character.ToString">
             <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.DataModel.Entities.CharacterMagicEffect">
+            <summary>
+            A purchased effect with an absolute deadline, retained while the character is offline.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.CharacterMagicEffect.Definition">
+            <summary>
+            Gets or sets the effect which provides the configured bonuses and conflict group.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.CharacterMagicEffect.ExpiresAtUtc">
+            <summary>
+            Gets or sets the UTC instant when the effect expires.
+            </summary>
         </member>
         <member name="T:MUnique.OpenMU.DataModel.Entities.CharacterQuestState">
             <summary>
@@ -6793,6 +7046,62 @@
         </member>
         <member name="M:MUnique.OpenMU.DataModel.Entities.CharacterQuestState.ToString">
             <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.DataModel.Entities.CrywolfData">
+            <summary>
+            Persistent state of the crywolf event, stored as a single row, like the original game does it.
+            It keeps the result of the last event until the next one.
+            </summary>
+            <remarks>
+            It's written by the game server which runs the event, and read by the other game servers,
+            so that the occupation state and its benefits and penalties apply on all of them.
+            </remarks>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.CrywolfData.Id">
+            <summary>
+            Gets or sets the unique identifier of this record.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.CrywolfData.IsOccupied">
+            <summary>
+            Gets or sets a value indicating whether the crywolf fortress is occupied by Balgass,
+            because the last event failed. Otherwise, it's in peace.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.CrywolfData.IsWarRunning">
+            <summary>
+            Gets or sets a value indicating whether the war is running, from the preparation of the fortress
+            until the end of the battle. Meanwhile, neither the benefits nor the penalties apply.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.CrywolfData.WarStart">
+            <summary>
+            Gets or sets the time (UTC) when the war started, or <see langword="null"/> if it isn't running.
+            </summary>
+            <remarks>
+            The other game servers consider the war as ended after the longest possible duration of the event,
+            in case the game server which runs it stopped during the war.
+            </remarks>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.CrywolfData.LastBattleEnd">
+            <summary>
+            Gets or sets the time (UTC) when the last battle ended, or <see langword="null"/> if there was no battle yet.
+            </summary>
+        </member>
+        <member name="T:MUnique.OpenMU.DataModel.Entities.DuelBetEscrow">
+            <summary>Stakes held for one duel, or its outstanding account payouts after settlement.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.DuelBetEscrow.Entries">
+            <summary>Gets or sets the serialized stakes or outstanding payouts.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.DuelBetEscrow.LeaseUntil">
+            <summary>Gets or sets when the match's last lease expires and its stakes become refundable.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.DuelBetEscrow.Settled">
+            <summary>Gets or sets a value indicating whether the entries are settled payouts.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.DuelBetEscrow.Revision">
+            <summary>Gets or sets the revision guarding settlement and claims from multiple game servers.</summary>
         </member>
         <member name="T:MUnique.OpenMU.DataModel.Entities.GensAbuse">
             <summary>
@@ -6922,6 +7231,78 @@
         <member name="M:MUnique.OpenMU.DataModel.Entities.Guild.ToString">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.DataModel.Entities.GuildChatBinding">
+            <summary>
+            A binding of the chat of a guild or alliance to a channel of an external service, e.g. Discord,
+            so that the messages are mirrored in both directions.
+            </summary>
+            <remarks>
+            It's not part of the <see cref="T:MUnique.OpenMU.DataModel.Entities.Guild"/> aggregate, because it's managed by the external service.
+            That's why it refers to its guild by identifier.
+            </remarks>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.GuildChatBinding.Id">
+            <summary>
+            Gets or sets the identifier.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.GuildChatBinding.GuildId">
+            <summary>
+            Gets or sets the identifier of the guild. For an alliance, it's the master guild of the alliance.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.GuildChatBinding.Scope">
+            <summary>
+            Gets or sets the scope, which tells if the chat of the guild or of its alliance is bound.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.GuildChatBinding.Provider">
+            <summary>
+            Gets or sets the name of the external service, e.g. <c>discord</c>.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.GuildChatBinding.ExternalServerId">
+            <summary>
+            Gets or sets the identifier of the server of the external service, e.g. of the Discord server.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.GuildChatBinding.ExternalChannelId">
+            <summary>
+            Gets or sets the identifier of the channel of the external service.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.GuildChatBinding.IsHosted">
+            <summary>
+            Gets or sets a value indicating whether the channel is hosted by the server owner,
+            i.e. it's in the Discord server of the game server and was created for the guild.
+            Otherwise, it's in a Discord server of the guild.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.GuildChatBinding.BoundBy">
+            <summary>
+            Gets or sets the name of the character which bound the chat.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.GuildChatBinding.BoundAt">
+            <summary>
+            Gets or sets the timestamp at which the chat was bound.
+            </summary>
+        </member>
+        <member name="T:MUnique.OpenMU.DataModel.Entities.GuildChatScope">
+            <summary>
+            The chat of a guild which is bound to a channel of an external service.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.DataModel.Entities.GuildChatScope.Guild">
+            <summary>
+            The chat of the guild.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.DataModel.Entities.GuildChatScope.Alliance">
+            <summary>
+            The chat of the alliance whose master is the guild.
+            </summary>
+        </member>
         <member name="T:MUnique.OpenMU.DataModel.Entities.GuildMember">
             <summary>
             Information about a guild member.
@@ -7009,6 +7390,12 @@
             Gets or sets the currently remaining durability.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Item.ExpiresAtUtc">
+            <summary>
+            Gets or sets the UTC expiration of this item, or <see langword="null"/> for a permanent item.
+            The clock starts when a cash shop product is collected, and continues while offline.
+            </summary>
+        </member>
         <member name="P:MUnique.OpenMU.DataModel.Entities.Item.Level">
             <summary>
             Gets or sets the level of the item.
@@ -7038,6 +7425,12 @@
             <summary>
             Gets or sets the price which was set by the player for his personal store.
             </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Item.StorePriceItemType">
+            <summary>Gets or sets the extended personal-store currency: zero for Zen, a packed jewel type, or an account-coin code.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.Item.StorePricesJson">
+            <summary>Gets or sets the combined personal-store price, paid in full at purchase.</summary>
         </member>
         <member name="P:MUnique.OpenMU.DataModel.Entities.Item.PetExperience">
             <summary>
@@ -7201,6 +7594,18 @@
             Gets or sets the rotation of the sender character.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.LetterBody.Attachment">
+            <summary>Gets or sets a purchased item awaiting collection by this letter's recipient.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.LetterBody.AttachedPriceType">
+            <summary>Gets or sets the currency of attached proceeds: zero for zen, a cash shop coin code, or an item type (group &lt;&lt; 12 | number).</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.LetterBody.AttachedPriceAmount">
+            <summary>Gets or sets the amount of attached proceeds awaiting collection; zero when there are none.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.LetterBody.ClaimRevision">
+            <summary>Gets or sets the optimistic token preventing duplicate attachment claims.</summary>
+        </member>
         <member name="P:MUnique.OpenMU.DataModel.Entities.LetterBody.Animation">
             <summary>
             Gets or sets the animation of the sender character.
@@ -7213,6 +7618,61 @@
         </member>
         <member name="M:MUnique.OpenMU.DataModel.Entities.LetterBody.ToString">
             <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.DataModel.Entities.MarketListing">
+            <summary>
+            An item a character offers on the Marketplace, and after it ended, the record of its sale, cancel or expiry.
+            </summary>
+            <remarks>
+            It's not part of the <see cref="T:MUnique.OpenMU.DataModel.Entities.Account"/> aggregate: other accounts buy the item while the seller may be
+            offline or on another game server, so it refers to its seller by identifier and name. While the listing is
+            active it holds the item; afterwards the item is in the mail of the buyer or the seller.
+            </remarks>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.Id">
+            <summary>Gets or sets the identifier.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.SellerAccountId">
+            <summary>Gets or sets the identifier of the seller's account.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.SellerName">
+            <summary>Gets or sets the name of the selling character, who gets the mail.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.Item">
+            <summary>Gets or sets the offered item, while the listing is active.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.ItemData">
+            <summary>Gets or sets the item as the client shows it (its inventory data, hexadecimal), kept for the history.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.ItemName">
+            <summary>Gets or sets the item's name, kept for the history and the search.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.PriceType">
+            <summary>Gets or sets the currency: zero for zen, a cash shop coin code, or an item type (group &lt;&lt; 12 | number).</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.Price">
+            <summary>Gets or sets the price in the currency.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.ListedAt">
+            <summary>Gets or sets when the item was listed.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.ExpiresAt">
+            <summary>Gets or sets when the listing ends and the item goes back to the seller.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.State">
+            <summary>Gets or sets the state: 0 active, 1 sold, 2 cancelled, 3 expired.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.BuyerName">
+            <summary>Gets or sets the name of the buying character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.ClosedAt">
+            <summary>Gets or sets when the listing ended.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.Proceeds">
+            <summary>Gets or sets what the seller got after the tax.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.MarketListing.Revision">
+            <summary>Gets or sets the optimistic token which lets only one buy, cancel or expiry end the listing.</summary>
         </member>
         <member name="T:MUnique.OpenMU.DataModel.Entities.QuestMonsterKillRequirementState">
             <summary>
@@ -7231,6 +7691,96 @@
         </member>
         <member name="M:MUnique.OpenMU.DataModel.Entities.QuestMonsterKillRequirementState.ToString">
             <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.DataModel.Entities.RedeemCode">
+            <summary>An administrator-managed gift code. Rewards and its usage count commit together.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.Id">
+            <summary>Gets or sets the stable identifier derived from the normalized code.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.Code">
+            <summary>Gets or sets the case-insensitive ASCII code.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.Description">
+            <summary>Gets or sets an operator description.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.Enabled">
+            <summary>Gets or sets a value indicating whether claims are allowed.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.ExpiresAt">
+            <summary>Gets or sets the optional UTC expiry.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.MaximumUses">
+            <summary>Gets or sets the total claim limit, or zero for unlimited.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.UsedCount">
+            <summary>Gets or sets the number of committed claims.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.PerCharacter">
+            <summary>Gets or sets a value indicating whether each character, rather than each account, may claim once.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.ItemsJson">
+            <summary>Gets or sets the reward list as JSON of ItemCode, Level and Count.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.WCoinC">
+            <summary>Gets or sets the WCoin C reward.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.WCoinP">
+            <summary>Gets or sets the WCoin P reward.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.GoblinPoints">
+            <summary>Gets or sets the Goblin Points reward.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.Zen">
+            <summary>Gets or sets the Zen reward, added to the redeeming character's inventory.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCode.Revision">
+            <summary>Gets or sets the concurrency token, replaced by every edit or claim.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.DataModel.Entities.RedeemCodeClaim">
+            <summary>A durable, unique receipt saved in the same transaction as its rewards.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCodeClaim.Id">
+            <summary>Gets or sets the identifier derived from the code and its account or character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCodeClaim.CodeId">
+            <summary>Gets or sets the code identifier.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCodeClaim.AccountId">
+            <summary>Gets or sets the account identifier.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCodeClaim.CharacterId">
+            <summary>Gets or sets the character identifier.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCodeClaim.CharacterName">
+            <summary>Gets or sets the character name at claim time.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemCodeClaim.RedeemedAt">
+            <summary>Gets or sets the UTC claim timestamp.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.DataModel.Entities.RedeemCodeRules">
+            <summary>Shared code normalization, stable keys and operator-input validation.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.DataModel.Entities.RedeemCodeRules.Normalize(System.String)">
+            <summary>Normalizes a code; returns an empty string for invalid input.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.DataModel.Entities.RedeemCodeRules.Key(System.String)">
+            <summary>Creates a deterministic database key with a domain separator.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.DataModel.Entities.RedeemCodeRules.Rewards(MUnique.OpenMU.DataModel.Entities.RedeemCode)">
+            <summary>Validates rewards and returns their parsed item list.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.DataModel.Entities.RedeemItemReward">
+            <summary>One plain item reward. ItemCode is group * 512 + number.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemItemReward.ItemCode">
+            <summary>Gets or sets the item identifier.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemItemReward.Level">
+            <summary>Gets or sets the item level.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.DataModel.Entities.RedeemItemReward.Count">
+            <summary>Gets or sets the number of separate items.</summary>
         </member>
         <member name="T:MUnique.OpenMU.DataModel.Entities.SkillEntry">
             <summary>

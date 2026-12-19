@@ -1,6 +1,6 @@
 @import '../../_content/Microsoft.AspNetCore.Components.QuickGrid/Microsoft.AspNetCore.Components.QuickGrid.boiwgh0w5b.bundle.scp.css';
 @import '../../_content/MUnique.OpenMU.Web.ItemEditor/MUnique.OpenMU.Web.ItemEditor.26k5bbuot0.bundle.scp.css';
-@import '../../_content/MUnique.OpenMU.Web.Shared/MUnique.OpenMU.Web.Shared.2wzwrxfrae.bundle.scp.css';
+@import '../../_content/MUnique.OpenMU.Web.Shared/MUnique.OpenMU.Web.Shared.um6izggh1f.bundle.scp.css';
 
 /* _content/MUnique.OpenMU.Web.AdminPanel/Components/ItemDrops/DropItemGroupTable.razor.rz.scp.css */
 .drop-group-table .description-column[b-q5ofdkxa0d] {
@@ -32,6 +32,43 @@
 
 .drop-group-table .type-select[b-q5ofdkxa0d] {
     min-width: 9rem;
+}
+/* _content/MUnique.OpenMU.Web.AdminPanel/Components/Layout/ConfigNavMenu.razor.rz.scp.css */
+/* The game configuration menu opens inside the sidebar, below its toggle, instead of floating over the page:
+   bootstrap positions a dropdown absolutely, with a minimum width wider than the sidebar. */
+.dropdown-menu.show[b-lvdyhv6epd] {
+    position: static;
+    float: none;
+    width: 100%;
+    min-width: 0;
+    margin: 0.25rem 0 0 0;
+    border: 0;
+    border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0.25);
+    box-shadow: none;
+}
+
+.dropdown-menu[b-lvdyhv6epd]  .dropdown-item {
+    color: #d7d7d7;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 0.3rem 0.75rem;
+    border-radius: 4px;
+}
+
+.dropdown-menu[b-lvdyhv6epd]  .dropdown-item:hover,
+.dropdown-menu[b-lvdyhv6epd]  .dropdown-item:focus {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.dropdown-menu[b-lvdyhv6epd]  .dropdown-item.active {
+    background-color: rgba(255, 255, 255, 0.37);
+    color: white;
+}
+
+.dropdown-divider[b-lvdyhv6epd] {
+    border-color: rgba(255, 255, 255, 0.15);
 }
 /* _content/MUnique.OpenMU.Web.AdminPanel/Components/Layout/ConfigurationSearch.razor.rz.scp.css */
 .configuration-search[b-zjyzbluzoi] {
@@ -604,6 +641,144 @@ main[b-iim2ifnpp7] {
 .qr-code[b-riuj97aflh]  svg {
     width: 12rem;
     height: 12rem;
+}
+/* _content/MUnique.OpenMU.Web.AdminPanel/Pages/DailyRewards.razor.rz.scp.css */
+.daily-toolbar[b-cxy5yd4jpx] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.daily-legend[b-cxy5yd4jpx] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.daily-swatch[b-cxy5yd4jpx] {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 0.2rem;
+}
+
+.daily-swatch.set[b-cxy5yd4jpx] {
+    background-color: #2e9e57;
+}
+
+.daily-swatch.unset[b-cxy5yd4jpx] {
+    background-color: #c94545;
+    margin-left: 0.5rem;
+}
+
+.daily-calendar[b-cxy5yd4jpx] {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(7.5rem, 1fr));
+    gap: 0.5rem;
+    max-width: 70rem;
+    margin-bottom: 0.5rem;
+}
+
+.daily-slot[b-cxy5yd4jpx] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 6.5rem;
+    padding: 0.4rem 0.5rem;
+    text-align: left;
+    border: 2px solid transparent;
+    border-radius: 0.4rem;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.08s ease-in-out, box-shadow 0.08s ease-in-out;
+}
+
+.daily-slot:hover[b-cxy5yd4jpx],
+.daily-slot:focus-visible[b-cxy5yd4jpx] {
+    transform: translateY(-2px);
+    box-shadow: 0 0.25rem 0.6rem rgba(0, 0, 0, 0.25);
+}
+
+.daily-slot.set[b-cxy5yd4jpx] {
+    background: linear-gradient(160deg, #36b366, #23824a);
+    border-color: #1d6b3d;
+}
+
+.daily-slot.unset[b-cxy5yd4jpx] {
+    background: linear-gradient(160deg, #d65656, #a83636);
+    border-color: #8a2a2a;
+}
+
+.daily-slot.editing[b-cxy5yd4jpx] {
+    outline: 3px solid #f2c94c;
+    outline-offset: 1px;
+}
+
+.daily-slot-day[b-cxy5yd4jpx] {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 0.2rem;
+}
+
+.daily-slot-line[b-cxy5yd4jpx] {
+    font-size: 0.78rem;
+    line-height: 1.15;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.daily-slot-empty[b-cxy5yd4jpx] {
+    font-size: 0.8rem;
+    opacity: 0.85;
+    font-style: italic;
+}
+
+.daily-actions[b-cxy5yd4jpx] {
+    margin-top: 1rem;
+}
+
+.daily-backdrop[b-cxy5yd4jpx] {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background-color: rgba(0, 0, 0, 0.45);
+}
+
+.daily-editor[b-cxy5yd4jpx] {
+    position: fixed;
+    z-index: 1050;
+    top: 50%;
+    left: 50%;
+    width: min(36rem, 94vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.35);
+}
+
+.daily-item-box[b-cxy5yd4jpx] {
+    padding: 0.75rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 0.4rem;
+}
+
+.daily-item-box legend[b-cxy5yd4jpx] {
+    float: none;
+    width: auto;
+    padding: 0 0.3rem;
+    margin-bottom: 0;
+    font-size: 1rem;
+}
+
+@media (max-width: 60rem) {
+    .daily-calendar[b-cxy5yd4jpx] {
+        grid-template-columns: repeat(4, minmax(6.5rem, 1fr));
+    }
 }
 /* _content/MUnique.OpenMU.Web.AdminPanel/Pages/EditConfigGrid.razor.rz.scp.css */
 .col-title[b-4tptwwa3w3] {

@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.Persistence.Initialization.Skills;
 using MUnique.OpenMU.Persistence.Initialization.Updates;
 using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Maps;
@@ -67,6 +68,29 @@ internal class EclipsePhoenixTest
         Assert.That(map.MonsterSpawns.Any(s => s.MonsterDefinition == monster), Is.False);
     }
 
+    /// <summary>
+    /// The optional update enables the telegraphed attack on a Phoenix already present in an existing configuration.
+    /// </summary>
+    [Test]
+    public async Task EnablesGroundAttackOnExistingPhoenixAsync()
+    {
+        var (context, configuration) = await TestGameConfiguration.CreateSeason6Async().ConfigureAwait(false);
+        using var _ = context;
+        var map = configuration.Maps.Single(m => m.Number == Icarus.Number);
+        var monster = configuration.Monsters.Single(m => m.Number == EclipsePhoenix.Number);
+        var spawn = map.MonsterSpawns.Single(s => s.MonsterDefinition == monster);
+        monster.IntelligenceTypeName = null;
+
+        var update = new EclipsePhoenixTelegraphUpdatePlugIn();
+        Assert.That(update.IsMandatory, Is.False);
+        await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
+        Assert.That(monster.IntelligenceTypeName, Is.EqualTo(typeof(TelegraphedAreaMonsterIntelligence).FullName));
+        Assert.That(map.MonsterSpawns.Single(s => s.MonsterDefinition == monster), Is.SameAs(spawn));
+
+        await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
+        Assert.That(map.MonsterSpawns.Single(s => s.MonsterDefinition == monster), Is.SameAs(spawn));
+    }
+
     private static MonsterSpawnArea AssertEncounter(GameConfiguration configuration, GameMapDefinition map)
     {
         var monster = configuration.Monsters.Single(m => m.Number == 670);
@@ -76,6 +100,7 @@ internal class EclipsePhoenixTest
         Assert.That(monster[Stats.Level], Is.EqualTo(115));
         Assert.That(monster[Stats.MaximumHealth], Is.EqualTo(150000));
         Assert.That(monster.AttackSkill?.Number, Is.EqualTo((short)SkillNumber.FireBall));
+        Assert.That(monster.IntelligenceTypeName, Is.EqualTo(typeof(TelegraphedAreaMonsterIntelligence).FullName));
         Assert.That(monster.RespawnDelay, Is.EqualTo(TimeSpan.FromMinutes(5)));
         Assert.That((spawn.X1, spawn.Y1, spawn.X2, spawn.Y2), Is.EqualTo(((byte)42, (byte)231, (byte)42, (byte)231)));
         Assert.That(spawn.Quantity, Is.EqualTo(1));

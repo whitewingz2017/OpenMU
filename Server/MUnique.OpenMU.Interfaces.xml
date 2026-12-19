@@ -4,6 +4,55 @@
         <name>MUnique.OpenMU.Interfaces</name>
     </assembly>
     <members>
+        <member name="T:MUnique.OpenMU.Interfaces.AccountLoginBlockedEvent">
+            <summary>
+            Somebody tried to log into an account with the correct password, while the account was already logged in.
+            </summary>
+            <remarks>
+            Logins with a wrong password don't cause it; they don't reach the point where the account is known to be logged in.
+            </remarks>
+            <param name="ServerId">The identifier of the game server.</param>
+            <param name="TimestampUtc">The timestamp, in UTC.</param>
+            <param name="LoginName">The login name of the account.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Interfaces.AccountLoginBlockedEvent.#ctor(System.Byte,System.DateTime,System.String)">
+            <summary>
+            Somebody tried to log into an account with the correct password, while the account was already logged in.
+            </summary>
+            <remarks>
+            Logins with a wrong password don't cause it; they don't reach the point where the account is known to be logged in.
+            </remarks>
+            <param name="ServerId">The identifier of the game server.</param>
+            <param name="TimestampUtc">The timestamp, in UTC.</param>
+            <param name="LoginName">The login name of the account.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.AccountLoginBlockedEvent.LoginName">
+            <summary>The login name of the account.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Interfaces.AccountUnlinkedEvent">
+            <summary>
+            The link of an account to a user of an external service, e.g. Discord, was removed in the game or in the admin panel.
+            </summary>
+            <param name="ServerId">The identifier of the game server; or 0, if the link was removed in the admin panel.</param>
+            <param name="TimestampUtc">The timestamp, in UTC.</param>
+            <param name="Provider">The name of the external service, e.g. <c>discord</c>.</param>
+            <param name="ExternalUserId">The identifier of the user in the external service.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Interfaces.AccountUnlinkedEvent.#ctor(System.Byte,System.DateTime,System.String,System.String)">
+            <summary>
+            The link of an account to a user of an external service, e.g. Discord, was removed in the game or in the admin panel.
+            </summary>
+            <param name="ServerId">The identifier of the game server; or 0, if the link was removed in the admin panel.</param>
+            <param name="TimestampUtc">The timestamp, in UTC.</param>
+            <param name="Provider">The name of the external service, e.g. <c>discord</c>.</param>
+            <param name="ExternalUserId">The identifier of the user in the external service.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.AccountUnlinkedEvent.Provider">
+            <summary>The name of the external service, e.g. <c>discord</c>.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.AccountUnlinkedEvent.ExternalUserId">
+            <summary>The identifier of the user in the external service.</summary>
+        </member>
         <member name="T:MUnique.OpenMU.Interfaces.AllianceGuildEntry">
             <summary>
             An entry of the alliance guild list.
@@ -34,6 +83,43 @@
         <member name="P:MUnique.OpenMU.Interfaces.AllianceGuildEntry.Logo">
             <summary>The logo of the guild.</summary>
         </member>
+        <member name="T:MUnique.OpenMU.Interfaces.BossKilledEvent">
+            <summary>
+            A boss monster got killed.
+            </summary>
+            <remarks>
+            Names of configuration objects, like maps or monsters, are passed as the full value of a <see cref="T:MUnique.OpenMU.Interfaces.LocalizedString"/>,
+            so that a receiver can translate them with <c>new LocalizedString(name).GetTranslation(culture)</c>.
+            </remarks>
+            <param name="ServerId">The identifier of the game server on which the event happened.</param>
+            <param name="TimestampUtc">The timestamp, in UTC, when the event happened.</param>
+            <param name="KillerName">The character name of the player who killed the boss.</param>
+            <param name="MonsterName">The name of the boss.</param>
+            <param name="MapName">The name of the map.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Interfaces.BossKilledEvent.#ctor(System.Byte,System.DateTime,System.String,System.String,System.String)">
+            <summary>
+            A boss monster got killed.
+            </summary>
+            <remarks>
+            Names of configuration objects, like maps or monsters, are passed as the full value of a <see cref="T:MUnique.OpenMU.Interfaces.LocalizedString"/>,
+            so that a receiver can translate them with <c>new LocalizedString(name).GetTranslation(culture)</c>.
+            </remarks>
+            <param name="ServerId">The identifier of the game server on which the event happened.</param>
+            <param name="TimestampUtc">The timestamp, in UTC, when the event happened.</param>
+            <param name="KillerName">The character name of the player who killed the boss.</param>
+            <param name="MonsterName">The name of the boss.</param>
+            <param name="MapName">The name of the map.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.BossKilledEvent.KillerName">
+            <summary>The character name of the player who killed the boss.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.BossKilledEvent.MonsterName">
+            <summary>The name of the boss.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.BossKilledEvent.MapName">
+            <summary>The name of the map.</summary>
+        </member>
         <member name="T:MUnique.OpenMU.Interfaces.CastleSiegeStateChangedEvent">
             <summary>
             The state of the castle siege changed, e.g. the battle started.
@@ -47,8 +133,10 @@
             The persistent identifier of the guild which owns the castle, if any. After the battle, it's the winner.
             The name can be retrieved with <see cref="M:MUnique.OpenMU.Interfaces.IGuildServer.GetPersistentGuildNameAsync(System.Guid)"/>.
             </param>
+            <param name="NextBattleStartUtc">The time, in UTC, when the next battle starts, if it's known.</param>
+            <param name="NextBattleEndUtc">The time, in UTC, when the next battle ends, if it's known.</param>
         </member>
-        <member name="M:MUnique.OpenMU.Interfaces.CastleSiegeStateChangedEvent.#ctor(System.Byte,System.DateTime,System.String,System.String,System.DateTime,System.Nullable{System.Guid})">
+        <member name="M:MUnique.OpenMU.Interfaces.CastleSiegeStateChangedEvent.#ctor(System.Byte,System.DateTime,System.String,System.String,System.DateTime,System.Nullable{System.Guid},System.Nullable{System.DateTime},System.Nullable{System.DateTime})">
             <summary>
             The state of the castle siege changed, e.g. the battle started.
             </summary>
@@ -61,6 +149,8 @@
             The persistent identifier of the guild which owns the castle, if any. After the battle, it's the winner.
             The name can be retrieved with <see cref="M:MUnique.OpenMU.Interfaces.IGuildServer.GetPersistentGuildNameAsync(System.Guid)"/>.
             </param>
+            <param name="NextBattleStartUtc">The time, in UTC, when the next battle starts, if it's known.</param>
+            <param name="NextBattleEndUtc">The time, in UTC, when the next battle ends, if it's known.</param>
         </member>
         <member name="P:MUnique.OpenMU.Interfaces.CastleSiegeStateChangedEvent.PreviousState">
             <summary>The name of the previous state, e.g. <c>Ready</c>.</summary>
@@ -76,6 +166,88 @@
             The persistent identifier of the guild which owns the castle, if any. After the battle, it's the winner.
             The name can be retrieved with <see cref="M:MUnique.OpenMU.Interfaces.IGuildServer.GetPersistentGuildNameAsync(System.Guid)"/>.
             </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.CastleSiegeStateChangedEvent.NextBattleStartUtc">
+            <summary>The time, in UTC, when the next battle starts, if it's known.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.CastleSiegeStateChangedEvent.NextBattleEndUtc">
+            <summary>The time, in UTC, when the next battle ends, if it's known.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Interfaces.CharacterLevelMilestoneEvent">
+            <summary>
+            A character reached a notable level or master level.
+            </summary>
+            <remarks>
+            Names of configuration objects, like maps or monsters, are passed as the full value of a <see cref="T:MUnique.OpenMU.Interfaces.LocalizedString"/>,
+            so that a receiver can translate them with <c>new LocalizedString(name).GetTranslation(culture)</c>.
+            </remarks>
+            <param name="ServerId">The identifier of the game server on which the event happened.</param>
+            <param name="TimestampUtc">The timestamp, in UTC, when the event happened.</param>
+            <param name="CharacterName">The name of the character.</param>
+            <param name="CharacterClassName">The name of the class of the character.</param>
+            <param name="Level">The reached level.</param>
+            <param name="IsMasterLevel">A value indicating whether <paramref name="Level"/> is a master level.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Interfaces.CharacterLevelMilestoneEvent.#ctor(System.Byte,System.DateTime,System.String,System.String,System.Int32,System.Boolean)">
+            <summary>
+            A character reached a notable level or master level.
+            </summary>
+            <remarks>
+            Names of configuration objects, like maps or monsters, are passed as the full value of a <see cref="T:MUnique.OpenMU.Interfaces.LocalizedString"/>,
+            so that a receiver can translate them with <c>new LocalizedString(name).GetTranslation(culture)</c>.
+            </remarks>
+            <param name="ServerId">The identifier of the game server on which the event happened.</param>
+            <param name="TimestampUtc">The timestamp, in UTC, when the event happened.</param>
+            <param name="CharacterName">The name of the character.</param>
+            <param name="CharacterClassName">The name of the class of the character.</param>
+            <param name="Level">The reached level.</param>
+            <param name="IsMasterLevel">A value indicating whether <paramref name="Level"/> is a master level.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.CharacterLevelMilestoneEvent.CharacterName">
+            <summary>The name of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.CharacterLevelMilestoneEvent.CharacterClassName">
+            <summary>The name of the class of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.CharacterLevelMilestoneEvent.Level">
+            <summary>The reached level.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.CharacterLevelMilestoneEvent.IsMasterLevel">
+            <summary>A value indicating whether <paramref name="Level"/> is a master level.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Interfaces.ChatMessageEvent">
+            <summary>
+            A player sent a message to the guild, alliance or world chat.
+            </summary>
+            <param name="ServerId">The identifier of the game server.</param>
+            <param name="TimestampUtc">The timestamp, in UTC.</param>
+            <param name="Channel">The chat.</param>
+            <param name="GuildId">The (non-persistent) identifier of the guild of the sender, for the guild and alliance chat.</param>
+            <param name="Sender">The name of the character which sent the message.</param>
+            <param name="Message">The message, without the prefix of the chat.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Interfaces.ChatMessageEvent.#ctor(System.Byte,System.DateTime,MUnique.OpenMU.Interfaces.GameChatChannel,System.UInt32,System.String,System.String)">
+            <summary>
+            A player sent a message to the guild, alliance or world chat.
+            </summary>
+            <param name="ServerId">The identifier of the game server.</param>
+            <param name="TimestampUtc">The timestamp, in UTC.</param>
+            <param name="Channel">The chat.</param>
+            <param name="GuildId">The (non-persistent) identifier of the guild of the sender, for the guild and alliance chat.</param>
+            <param name="Sender">The name of the character which sent the message.</param>
+            <param name="Message">The message, without the prefix of the chat.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.ChatMessageEvent.Channel">
+            <summary>The chat.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.ChatMessageEvent.GuildId">
+            <summary>The (non-persistent) identifier of the guild of the sender, for the guild and alliance chat.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.ChatMessageEvent.Sender">
+            <summary>The name of the character which sent the message.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.ChatMessageEvent.Message">
+            <summary>The message, without the prefix of the chat.</summary>
         </member>
         <member name="T:MUnique.OpenMU.Interfaces.ChatServerAuthenticationInfo">
             <summary>
@@ -174,6 +346,26 @@
         <member name="P:MUnique.OpenMU.Interfaces.FriendViewItem.FriendName">
             <summary>
             Gets or sets the name of the friend.
+            </summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Interfaces.GameChatChannel">
+            <summary>
+            The chats of the game which reach more than the players nearby.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Interfaces.GameChatChannel.Guild">
+            <summary>
+            The chat of a guild.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Interfaces.GameChatChannel.Alliance">
+            <summary>
+            The chat of an alliance of guilds.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Interfaces.GameChatChannel.World">
+            <summary>
+            The world chat, which all players of all game servers can read.
             </summary>
         </member>
         <member name="T:MUnique.OpenMU.Interfaces.GameEvent">
@@ -614,6 +806,13 @@
             <param name="sender">The sender.</param>
             <param name="message">The message.</param>
         </member>
+        <member name="M:MUnique.OpenMU.Interfaces.IEventPublisher.WorldChatMessageAsync(System.String,System.String)">
+            <summary>
+            Notifies the game servers that a message was sent to the world chat, which all players of all game servers can read.
+            </summary>
+            <param name="sender">The sender.</param>
+            <param name="message">The message.</param>
+        </member>
         <member name="M:MUnique.OpenMU.Interfaces.IEventPublisher.PlayerAlreadyLoggedInAsync(System.Byte,System.String)">
             <summary>
             Notifies that a client tried to log into an already logged-in account.
@@ -727,6 +926,16 @@
             <param name="friendName">Name of the friend.</param>
             <param name="roomNumber">The room number.</param>
             <returns>The success of the invitation.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Interfaces.IFriendServer.GetOnlineServerIdAsync(System.String)">
+            <summary>
+            Gets the identifier of the game server on which the character is online.
+            </summary>
+            <param name="characterName">The name of the character.</param>
+            <returns>
+            The identifier of the game server; or <see langword="null"/>, if the character is offline
+            or invisible (which looks like offline to other players).
+            </returns>
         </member>
         <member name="T:MUnique.OpenMU.Interfaces.IFriendSystemSubscriber">
             <summary>
@@ -905,6 +1114,13 @@
             <param name="sender">The sender character name.</param>
             <param name="message">The message.</param>
         </member>
+        <member name="M:MUnique.OpenMU.Interfaces.IGameServer.WorldChatMessageAsync(System.String,System.String)">
+            <summary>
+            Sends a message of the world chat to all connected players.
+            </summary>
+            <param name="sender">The sender, e.g. the character name.</param>
+            <param name="message">The message.</param>
+        </member>
         <member name="M:MUnique.OpenMU.Interfaces.IGameServer.SendGlobalMessageAsync(System.String,MUnique.OpenMU.Interfaces.MessageType)">
             <summary>
             Sends a global message to all connected players with the specified message type.
@@ -967,9 +1183,9 @@
             Notifies the game server that the hostility between two guilds (or alliances) has changed.
             </summary>
             <param name="guildIdA">The identifier of the first guild.</param>
-            <param name="allianceGuildIdsA">All guild IDs in the alliance of guild A (or just [guildIdA] if not in an alliance).</param>
+            <param name="allianceGuildIdsA">The affected guild IDs on the first side, including all alliance members for a direct hostility change.</param>
             <param name="guildIdB">The identifier of the second guild.</param>
-            <param name="allianceGuildIdsB">All guild IDs in the alliance of guild B (or just [guildIdB] if not in an alliance).</param>
+            <param name="allianceGuildIdsB">The affected guild IDs on the second side. Membership reconciliation may send a single changed pair.</param>
             <param name="created"><c>true</c> if hostility was created; <c>false</c> if it was removed.</param>
         </member>
         <member name="T:MUnique.OpenMU.Interfaces.IGameServerInstanceManager">
@@ -1522,6 +1738,35 @@
         <member name="M:MUnique.OpenMU.Interfaces.LetterHeader.ToString">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.Interfaces.LetterReceivedEvent">
+            <summary>
+            A character received a letter.
+            </summary>
+            <param name="ServerId">The identifier of the game server.</param>
+            <param name="TimestampUtc">The timestamp, in UTC.</param>
+            <param name="ReceiverName">The name of the character which received the letter.</param>
+            <param name="SenderName">The name of the character which sent the letter.</param>
+            <param name="Subject">The subject of the letter.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Interfaces.LetterReceivedEvent.#ctor(System.Byte,System.DateTime,System.String,System.String,System.String)">
+            <summary>
+            A character received a letter.
+            </summary>
+            <param name="ServerId">The identifier of the game server.</param>
+            <param name="TimestampUtc">The timestamp, in UTC.</param>
+            <param name="ReceiverName">The name of the character which received the letter.</param>
+            <param name="SenderName">The name of the character which sent the letter.</param>
+            <param name="Subject">The subject of the letter.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.LetterReceivedEvent.ReceiverName">
+            <summary>The name of the character which received the letter.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.LetterReceivedEvent.SenderName">
+            <summary>The name of the character which sent the letter.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.LetterReceivedEvent.Subject">
+            <summary>The subject of the letter.</summary>
+        </member>
         <member name="T:MUnique.OpenMU.Interfaces.LocalizedString">
             <summary>
             Represents a string which can be translated to different languages and serializes into a single string.
@@ -1984,6 +2229,63 @@
         <member name="P:MUnique.OpenMU.Interfaces.MiniGameStartedEvent.PlayerCount">
             <summary>The number of players which are playing the game.</summary>
         </member>
+        <member name="T:MUnique.OpenMU.Interfaces.MonsterDropPickedUpEvent">
+            <summary>
+            A player picked up a notable item, e.g. a jewel, which a monster dropped.
+            </summary>
+            <remarks>
+            Names of configuration objects, like maps, monsters or items, are passed as the full value of a <see cref="T:MUnique.OpenMU.Interfaces.LocalizedString"/>,
+            so that a receiver can translate them with <c>new LocalizedString(name).GetTranslation(culture)</c>.
+            </remarks>
+            <param name="ServerId">The identifier of the game server on which the event happened.</param>
+            <param name="TimestampUtc">The timestamp, in UTC, when the item was picked up.</param>
+            <param name="CharacterName">The name of the character who picked up the item.</param>
+            <param name="MonsterName">The name of the monster which dropped the item.</param>
+            <param name="MapName">The name of the map.</param>
+            <param name="X">The x coordinate where the item lay.</param>
+            <param name="Y">The y coordinate where the item lay.</param>
+            <param name="ItemName">The name of the item.</param>
+            <param name="ItemLevel">The level of the item.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Interfaces.MonsterDropPickedUpEvent.#ctor(System.Byte,System.DateTime,System.String,System.String,System.String,System.Byte,System.Byte,System.String,System.Byte)">
+            <summary>
+            A player picked up a notable item, e.g. a jewel, which a monster dropped.
+            </summary>
+            <remarks>
+            Names of configuration objects, like maps, monsters or items, are passed as the full value of a <see cref="T:MUnique.OpenMU.Interfaces.LocalizedString"/>,
+            so that a receiver can translate them with <c>new LocalizedString(name).GetTranslation(culture)</c>.
+            </remarks>
+            <param name="ServerId">The identifier of the game server on which the event happened.</param>
+            <param name="TimestampUtc">The timestamp, in UTC, when the item was picked up.</param>
+            <param name="CharacterName">The name of the character who picked up the item.</param>
+            <param name="MonsterName">The name of the monster which dropped the item.</param>
+            <param name="MapName">The name of the map.</param>
+            <param name="X">The x coordinate where the item lay.</param>
+            <param name="Y">The y coordinate where the item lay.</param>
+            <param name="ItemName">The name of the item.</param>
+            <param name="ItemLevel">The level of the item.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.MonsterDropPickedUpEvent.CharacterName">
+            <summary>The name of the character who picked up the item.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.MonsterDropPickedUpEvent.MonsterName">
+            <summary>The name of the monster which dropped the item.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.MonsterDropPickedUpEvent.MapName">
+            <summary>The name of the map.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.MonsterDropPickedUpEvent.X">
+            <summary>The x coordinate where the item lay.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.MonsterDropPickedUpEvent.Y">
+            <summary>The y coordinate where the item lay.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.MonsterDropPickedUpEvent.ItemName">
+            <summary>The name of the item.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.MonsterDropPickedUpEvent.ItemLevel">
+            <summary>The level of the item.</summary>
+        </member>
         <member name="T:MUnique.OpenMU.Interfaces.MonsterItemDroppedEvent">
             <summary>
             A killed monster dropped a notable item, e.g. an excellent or ancient item.
@@ -2041,6 +2343,30 @@
         <member name="P:MUnique.OpenMU.Interfaces.MonsterItemDroppedEvent.IsAncient">
             <summary>A value indicating whether the item is ancient.</summary>
         </member>
+        <member name="T:MUnique.OpenMU.Interfaces.PlayerEnteredGameEvent">
+            <summary>
+            A character entered the game.
+            </summary>
+            <param name="ServerId">The identifier of the game server.</param>
+            <param name="TimestampUtc">The timestamp, in UTC.</param>
+            <param name="CharacterId">The identifier of the character.</param>
+            <param name="CharacterName">The name of the character.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Interfaces.PlayerEnteredGameEvent.#ctor(System.Byte,System.DateTime,System.Guid,System.String)">
+            <summary>
+            A character entered the game.
+            </summary>
+            <param name="ServerId">The identifier of the game server.</param>
+            <param name="TimestampUtc">The timestamp, in UTC.</param>
+            <param name="CharacterId">The identifier of the character.</param>
+            <param name="CharacterName">The name of the character.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.PlayerEnteredGameEvent.CharacterId">
+            <summary>The identifier of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Interfaces.PlayerEnteredGameEvent.CharacterName">
+            <summary>The name of the character.</summary>
+        </member>
         <member name="T:MUnique.OpenMU.Interfaces.ServerInfo">
             <summary>
             The state info about a server.
@@ -2055,6 +2381,9 @@
             <summary>
             Gets or sets the count of current connections.
             </summary>
+            <remarks>
+            For a game server, these are the logged in players, which are limited by <see cref="P:MUnique.OpenMU.Interfaces.ServerInfo.MaximumConnections"/>.
+            </remarks>
         </member>
         <member name="T:MUnique.OpenMU.Interfaces.ServerType">
             <summary>
@@ -2079,6 +2408,11 @@
         <member name="F:MUnique.OpenMU.Interfaces.ServerType.ChatServer">
             <summary>
             A chat server.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Interfaces.ServerType.Discord">
+            <summary>
+            The Discord bot.
             </summary>
         </member>
         <member name="T:MUnique.OpenMU.Interfaces.SpecialServerIds">

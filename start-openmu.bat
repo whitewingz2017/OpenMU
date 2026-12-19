@@ -1,13 +1,13 @@
 @echo off
 setlocal
- title OpenMU Server
-cd /d "C:\OpenMU\Server" || (
-  echo [ERROR] C:\OpenMU\Server was not found.
+title OpenMU Server
+cd /d "%~dp0out\Server" || (
+  echo [ERROR] "%~dp0out\Server" was not found. Run publish-openmu.bat first.
   pause
   exit /b 1
 )
 if not exist "MUnique.OpenMU.Startup.dll" (
-  echo [ERROR] OpenMU startup DLL not found.
+  echo [ERROR] OpenMU startup DLL not found. Run publish-openmu.bat first.
   pause
   exit /b 1
 )

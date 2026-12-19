@@ -1,0 +1,487 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>MUnique.OpenMU.Web.AdminPanel.Operations</name>
+    </assembly>
+    <members>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.AccountReadOperations">
+            <summary>Reads accounts and persisted character data without exposing credentials.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.AccountReadOperations.#ctor(MUnique.OpenMU.Persistence.IPersistenceContextProvider,MUnique.OpenMU.Persistence.IDataSource{MUnique.OpenMU.DataModel.Configuration.GameConfiguration},MUnique.OpenMU.Interfaces.ILoginServer)">
+            <summary>Reads accounts and persisted character data without exposing credentials.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.AccountReadOperations.SearchAsync(System.String,System.Nullable{MUnique.OpenMU.DataModel.Entities.AccountState},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches accounts by login, e-mail, character name and optional state.</summary>
+            <param name="text">The search text.</param>
+            <param name="state">The optional account state.</param>
+            <param name="offset">The number of matches to skip.</param>
+            <param name="limit">The maximum number of matches.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>A bounded page of account summaries.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.AccountReadOperations.GetAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Reads one account and its character summaries.</summary>
+            <param name="loginName">The exact login name.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>Safe account fields and online status.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.AccountReadOperations.GetCharacterAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Reads a character's saved state, clearly distinguished from live state.</summary>
+            <param name="characterName">The exact character name.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The persisted character details.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.AdminOperationAttribute">
+            <summary>Declares the minimum role of a UI independent admin operation.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.AdminOperationAttribute.#ctor(MUnique.OpenMU.Persistence.AdminAuth.AdminRole)">
+            <summary>Declares the minimum role of a UI independent admin operation.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.AdminOperationAttribute.Role">
+            <summary>Gets the minimum role required to run the operation.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.AdminOperationsExtensions">
+            <summary>Registers UI independent admin read operations.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.AdminOperationsExtensions.AddAdminReadOperations(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>Adds the read operations to the application.</summary>
+            <param name="services">The service collection.</param>
+            <returns>The same collection for further registration.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.AdminReadResult">
+            <summary>Creates bounded JSON results from explicitly selected, non-secret fields.</summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Web.AdminPanel.Operations.AdminReadResult.MaximumRows">
+            <summary>The maximum number of rows in one response, including nested lists.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.AdminReadResult.From(System.Object)">
+            <summary>Serializes an explicitly projected result.</summary>
+            <param name="value">The explicitly selected safe values.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.AdminReadResult.Page``1(System.Collections.Generic.IEnumerable{``0},System.Int32,System.Int32,System.Int32)">
+            <summary>Creates a page with the count before paging.</summary>
+            <typeparam name="T">The type of the projected rows.</typeparam>
+            <param name="items">The projected rows of this page.</param>
+            <param name="total">The count before paging.</param>
+            <param name="offset">The number of matches skipped.</param>
+            <param name="limit">The requested page size.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.AdminReadResult.ValidatePage(System.Int32,System.Int32)">
+            <summary>Rejects paging outside the supported bounds.</summary>
+            <param name="offset">The requested number of skipped matches.</param>
+            <param name="limit">The requested page size.</param>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.AdminStatisticsSnapshot">
+            <summary>Dashboard statistics shared by the admin panel and agents.</summary>
+            <param name="Summary">The scope of the statistics.</param>
+            <param name="NewAccountDays">The number of days used for new accounts.</param>
+            <param name="Accounts">The account and character counts.</param>
+            <param name="Guilds">The guild and alliance counts.</param>
+            <param name="OnlinePlayerHistory">The available online player samples.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.AdminStatisticsSnapshot.#ctor(System.String,System.Int32,MUnique.OpenMU.Persistence.AccountStatistics,MUnique.OpenMU.Persistence.GuildStatistics,System.Collections.Generic.IReadOnlyList{MUnique.OpenMU.Web.AdminPanel.Operations.PlayerCountSample})">
+            <summary>Dashboard statistics shared by the admin panel and agents.</summary>
+            <param name="Summary">The scope of the statistics.</param>
+            <param name="NewAccountDays">The number of days used for new accounts.</param>
+            <param name="Accounts">The account and character counts.</param>
+            <param name="Guilds">The guild and alliance counts.</param>
+            <param name="OnlinePlayerHistory">The available online player samples.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.AdminStatisticsSnapshot.Summary">
+            <summary>The scope of the statistics.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.AdminStatisticsSnapshot.NewAccountDays">
+            <summary>The number of days used for new accounts.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.AdminStatisticsSnapshot.Accounts">
+            <summary>The account and character counts.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.AdminStatisticsSnapshot.Guilds">
+            <summary>The guild and alliance counts.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.AdminStatisticsSnapshot.OnlinePlayerHistory">
+            <summary>The available online player samples.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationReadConflictException">
+            <summary>Signals that a shared configuration collection changed while it was read.</summary>
+            <param name="innerException">The collection enumeration failure.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationReadConflictException.#ctor(System.InvalidOperationException)">
+            <summary>Signals that a shared configuration collection changed while it was read.</summary>
+            <param name="innerException">The collection enumeration failure.</param>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationReadOperations">
+            <summary>Provides bounded, discoverable read access to the game configuration.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationReadOperations.#ctor(MUnique.OpenMU.Persistence.IDataSource{MUnique.OpenMU.DataModel.Configuration.GameConfiguration},MUnique.OpenMU.Web.AdminPanel.Operations.IAdminReadModel)">
+            <summary>Provides bounded, discoverable read access to the game configuration.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationReadOperations.Types">
+            <summary>Lists the supported configuration types.</summary>
+            <returns>The type catalog with captions and descriptions.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationReadOperations.Describe(System.String)">
+            <summary>Describes safe fields, enum values and references of a configuration type.</summary>
+            <param name="type">The invariant type name from config_types.</param>
+            <returns>The schema and captions of a configuration type.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationReadOperations.SearchAsync(System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches the same captions and names as the panel's configuration search.</summary>
+            <param name="text">The case-insensitive search text.</param>
+            <param name="offset">The number of matches to skip.</param>
+            <param name="limit">The maximum number of matches.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>A bounded page of search hits.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationReadOperations.QueryAsync(System.String,System.String,System.String,System.String,System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Queries a configuration type using a single scalar comparison.</summary>
+            <param name="type">The type name.</param>
+            <param name="field">The optional filter field.</param>
+            <param name="op">One of eq, ne, contains, gt, ge, lt or le.</param>
+            <param name="value">The comparison value as invariant text.</param>
+            <param name="fields">The optional comma-separated selected fields.</param>
+            <param name="offset">The number of matches to skip.</param>
+            <param name="limit">The maximum number of matches.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>A bounded page of matching objects.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationReadOperations.GetAsync(System.String,System.Guid,System.Int32,System.Threading.CancellationToken)">
+            <summary>Reads one configuration object by identifier.</summary>
+            <param name="type">The type name.</param>
+            <param name="id">The persistent object identifier.</param>
+            <param name="depth">The nested object depth, from zero to two.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>A bounded object with references represented by identifiers and captions.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationSearchHit">
+            <summary>A scalar configuration search result.</summary>
+            <param name="Caption">The caption.</param>
+            <param name="Path">The path.</param>
+            <param name="Url">The url.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationSearchHit.#ctor(System.String,System.String,System.String)">
+            <summary>A scalar configuration search result.</summary>
+            <param name="Caption">The caption.</param>
+            <param name="Path">The path.</param>
+            <param name="Url">The url.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationSearchHit.Caption">
+            <summary>The caption.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationSearchHit.Path">
+            <summary>The path.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.ConfigurationSearchHit.Url">
+            <summary>The url.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.GuildReadOperations">
+            <summary>Reads guilds, membership and relationships without returning tracked entities.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.GuildReadOperations.#ctor(MUnique.OpenMU.Persistence.IPersistenceContextProvider)">
+            <summary>Reads guilds, membership and relationships without returning tracked entities.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.GuildReadOperations.SearchAsync(System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Searches guild names.</summary>
+            <param name="text">The case-insensitive search text.</param>
+            <param name="offset">The number of matches to skip.</param>
+            <param name="limit">The maximum number of matches.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>A page of guild summaries.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.GuildReadOperations.GetAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Reads one guild by its exact name.</summary>
+            <param name="name">The exact guild name.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The guild and its members and relationships.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.IAdminReadModel">
+            <summary>Supplies existing dashboard and search data without depending on a UI framework.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.IAdminReadModel.PlayerHistory">
+            <summary>Gets the sampled online player history of the last 24 hours.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.IAdminReadModel.SearchConfigurationAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Gets the configuration search entries matching the supplied text.</summary>
+            <param name="text">The case-insensitive search text.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The matching entries as scalar fields.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.IAdminReadModel.GetPendingUpdatesAsync(System.Threading.CancellationToken)">
+            <summary>Gets the number of pending configuration updates.</summary>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The number of pending updates.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboard">
+            <summary>
+            The leaderboard of a mini game type, shared by the admin panel and agents.
+            </summary>
+            <param name="Summary">The scope of the leaderboard.</param>
+            <param name="AvailableTypes">The mini game types which save their ranking statistics, so that they have a leaderboard.</param>
+            <param name="MiniGameType">The type of the mini game of this leaderboard; <c>null</c>, if no mini game has a leaderboard.</param>
+            <param name="Days">The number of past days of which finished games are counted; <c>null</c> for all time.</param>
+            <param name="Entries">The best characters, ordered by their total score.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboard.#ctor(System.String,System.Collections.Generic.IReadOnlyList{MUnique.OpenMU.DataModel.Configuration.MiniGameType},System.Nullable{MUnique.OpenMU.DataModel.Configuration.MiniGameType},System.Nullable{System.Int32},System.Collections.Generic.IReadOnlyList{MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboardEntry})">
+            <summary>
+            The leaderboard of a mini game type, shared by the admin panel and agents.
+            </summary>
+            <param name="Summary">The scope of the leaderboard.</param>
+            <param name="AvailableTypes">The mini game types which save their ranking statistics, so that they have a leaderboard.</param>
+            <param name="MiniGameType">The type of the mini game of this leaderboard; <c>null</c>, if no mini game has a leaderboard.</param>
+            <param name="Days">The number of past days of which finished games are counted; <c>null</c> for all time.</param>
+            <param name="Entries">The best characters, ordered by their total score.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboard.Summary">
+            <summary>The scope of the leaderboard.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboard.AvailableTypes">
+            <summary>The mini game types which save their ranking statistics, so that they have a leaderboard.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboard.MiniGameType">
+            <summary>The type of the mini game of this leaderboard; <c>null</c>, if no mini game has a leaderboard.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboard.Days">
+            <summary>The number of past days of which finished games are counted; <c>null</c> for all time.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboard.Entries">
+            <summary>The best characters, ordered by their total score.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboardEntry">
+            <summary>
+            An entry of a mini game leaderboard.
+            </summary>
+            <param name="Rank">The rank, starting at 1.</param>
+            <param name="CharacterName">The name of the character.</param>
+            <param name="ClassName">The name of the character class.</param>
+            <param name="TotalScore">The sum of all scores of the character.</param>
+            <param name="BestScore">The best score which the character reached in one game.</param>
+            <param name="GameCount">The number of played games.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboardEntry.#ctor(System.Int32,System.String,System.String,System.Int64,System.Int32,System.Int32)">
+            <summary>
+            An entry of a mini game leaderboard.
+            </summary>
+            <param name="Rank">The rank, starting at 1.</param>
+            <param name="CharacterName">The name of the character.</param>
+            <param name="ClassName">The name of the character class.</param>
+            <param name="TotalScore">The sum of all scores of the character.</param>
+            <param name="BestScore">The best score which the character reached in one game.</param>
+            <param name="GameCount">The number of played games.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboardEntry.Rank">
+            <summary>The rank, starting at 1.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboardEntry.CharacterName">
+            <summary>The name of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboardEntry.ClassName">
+            <summary>The name of the character class.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboardEntry.TotalScore">
+            <summary>The sum of all scores of the character.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboardEntry.BestScore">
+            <summary>The best score which the character reached in one game.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameLeaderboardEntry.GameCount">
+            <summary>The number of played games.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameReadOperations">
+            <summary>
+            Reads the leaderboards of the mini games, like Blood Castle, Devil Square and Chaos Castle.
+            </summary>
+            <remarks>
+            The leaderboards are built from the saved <see cref="T:MUnique.OpenMU.DataModel.Statistics.MiniGameRankingEntry"/>s,
+            which are only saved for mini games with <see cref="P:MUnique.OpenMU.DataModel.Configuration.MiniGameDefinition.SaveRankingStatistics"/>.
+            </remarks>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameReadOperations.#ctor(MUnique.OpenMU.Persistence.IPersistenceContextProvider,MUnique.OpenMU.Persistence.IDataSource{MUnique.OpenMU.DataModel.Configuration.GameConfiguration})">
+            <summary>
+            Reads the leaderboards of the mini games, like Blood Castle, Devil Square and Chaos Castle.
+            </summary>
+            <remarks>
+            The leaderboards are built from the saved <see cref="T:MUnique.OpenMU.DataModel.Statistics.MiniGameRankingEntry"/>s,
+            which are only saved for mini games with <see cref="P:MUnique.OpenMU.DataModel.Configuration.MiniGameDefinition.SaveRankingStatistics"/>.
+            </remarks>
+        </member>
+        <member name="F:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameReadOperations.MaximumEntryCount">
+            <summary>
+            The maximum number of characters of a leaderboard.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameReadOperations.MaximumDays">
+            <summary>
+            The maximum number of past days of which finished games can be counted.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.MiniGameReadOperations.LeaderboardAsync(System.Nullable{MUnique.OpenMU.DataModel.Configuration.MiniGameType},System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>Reads the best characters of a mini game type, with all its levels combined.</summary>
+            <param name="miniGameType">The type of the mini game; <c>null</c> for the first one which has a leaderboard.</param>
+            <param name="days">The number of past days of which finished games are counted; <c>null</c> for all time.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The leaderboard, and the mini game types which have one.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.NotExposedToAgentsAttribute">
+            <summary>Documents why an operation has no agent equivalent.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.NotExposedToAgentsAttribute.#ctor(System.String)">
+            <summary>Documents why an operation has no agent equivalent.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.NotExposedToAgentsAttribute.Reason">
+            <summary>Gets the reason for excluding this operation.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.PlayerCountSample">
+            <summary>A sample of the online player count.</summary>
+            <param name="Timestamp">The timestamp.</param>
+            <param name="PlayerCount">The playercount.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.PlayerCountSample.#ctor(System.DateTime,System.Int32)">
+            <summary>A sample of the online player count.</summary>
+            <param name="Timestamp">The timestamp.</param>
+            <param name="PlayerCount">The playercount.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.PlayerCountSample.Timestamp">
+            <summary>The timestamp.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Operations.PlayerCountSample.PlayerCount">
+            <summary>The playercount.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.PluginReadOperations">
+            <summary>Reads plugin metadata without exposing custom configuration or source.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.PluginReadOperations.#ctor(MUnique.OpenMU.PlugIns.PlugInManager)">
+            <summary>Reads plugin metadata without exposing custom configuration or source.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.PluginReadOperations.List(System.String,System.Int32,System.Int32)">
+            <summary>Lists known plugins with their active state and extension points.</summary>
+            <param name="text">The optional name filter.</param>
+            <param name="offset">The number of matches to skip.</param>
+            <param name="limit">The maximum number of matches.</param>
+            <returns>A bounded page of plugin metadata.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Operations.ServerReadOperations">
+            <summary>Reads server health, statistics and live players in either deployment.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ServerReadOperations.#ctor(MUnique.OpenMU.Interfaces.IServerProvider,MUnique.OpenMU.Interfaces.ILoginServer,MUnique.OpenMU.Persistence.IPersistenceContextProvider,MUnique.OpenMU.Persistence.IDataSource{MUnique.OpenMU.DataModel.Configuration.GameConfiguration},MUnique.OpenMU.Web.AdminPanel.Operations.IAdminReadModel,MUnique.OpenMU.Interfaces.IGuildServer)">
+            <summary>Reads server health, statistics and live players in either deployment.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ServerReadOperations.OverviewAsync(System.Threading.CancellationToken)">
+            <summary>Reads the server dashboard as data.</summary>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>Server states, version, uptime and database health.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ServerReadOperations.StatisticsAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>Reads account, character and guild counts and recent player history.</summary>
+            <param name="newAccountDays">The period in days for counting new accounts.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The dashboard statistics.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ServerReadOperations.PlayersAsync(System.Nullable{System.Int32},System.Nullable{System.UInt16},System.String,System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists online accounts, enriched with live character data where available.</summary>
+            <param name="serverId">The optional game server identifier.</param>
+            <param name="mapNumber">The optional map number.</param>
+            <param name="guildName">The optional exact guild name.</param>
+            <param name="offset">The number of matches to skip.</param>
+            <param name="limit">The maximum number of matches.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>A bounded page of online players with explicit live-data availability.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ServerReadOperations.DiagnosticsAsync(System.Threading.CancellationToken)">
+            <summary>Checks database connectivity and reports unresponsive servers.</summary>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>Read-only diagnostics without repairing or changing anything.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ServerReadOperations.ReadAccountStatisticsAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>Loads account counts independently so the dashboard can still show guild counts on failure.</summary>
+            <param name="newAccountDays">The period for counting new accounts.</param>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The account and character counts.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.AdminPanel.Operations.ServerReadOperations.ReadGuildStatisticsAsync(System.Threading.CancellationToken)">
+            <summary>Loads guild counts independently of account statistics.</summary>
+            <param name="cancellationToken">The cancellation token.</param>
+            <returns>The guild and alliance counts.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Auth.AdminPolicies">
+            <summary>
+            The authorization policies of the admin panel.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Web.AdminPanel.Auth.AdminPolicies.McpAccess">
+            <summary>The API-key-only policy of the MCP endpoint.</summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Web.AdminPanel.Auth.AdminPolicies.Viewer">
+            <summary>
+            Gets the policy which requires the viewer role.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Web.AdminPanel.Auth.AdminPolicies.Operator">
+            <summary>
+            Gets the  policy which requires the operator role.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Web.AdminPanel.Auth.AdminPolicies.Administrator">
+            <summary>
+            Gets the policy which requires the administrator role.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Web.AdminPanel.Auth.AdminPolicies.CashShop">
+            <summary>
+            The policy which requires the <see cref="P:MUnique.OpenMU.Persistence.AdminAuth.AdminRoles.CashShop"/> role, to grant cash shop coins.
+            </summary>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.AdminPanel.Auth.ApiKeyAuthenticationDefaults">
+            <summary>
+            Constants of the API key authentication.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Web.AdminPanel.Auth.ApiKeyAuthenticationDefaults.AuthenticationScheme">
+            <summary>
+            Gets the name of the authentication scheme.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.Web.AdminPanel.Auth.ApiKeyAuthenticationDefaults.ApiSchemes">
+            <summary>
+            Gets the authentication schemes which are accepted by the public API: an API key for external
+            applications, and the cookie of the admin panel, so a logged in user can use it as well.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Auth.ApiKeyAuthenticationDefaults.HeaderName">
+            <summary>
+            Gets the request header which carries the API key.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Auth.ApiKeyAuthenticationDefaults.AuthorizationHeaderScheme">
+            <summary>
+            Gets the scheme of the <c>Authorization</c> header which carries the API key as an alternative
+            to the <see cref="P:MUnique.OpenMU.Web.AdminPanel.Auth.ApiKeyAuthenticationDefaults.HeaderName"/> header.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Auth.ApiKeyAuthenticationDefaults.ClientNameClaimType">
+            <summary>
+            Gets the claim type which holds the configured name of the API client.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Auth.ApiKeyAuthenticationDefaults.ClientIdClaimType">
+            <summary>
+            Gets the claim type which holds the persistent, unique identifier of the API key.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Auth.ApiKeyAuthenticationDefaults.ApiPathPrefix">
+            <summary>
+            Gets the path prefix of the public API. Requests below it get a status code instead of a
+            redirect to the login page when they are not authenticated.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.AdminPanel.Auth.ApiKeyAuthenticationDefaults.MinimumKeyLength">
+            <summary>
+            Gets the minimum length of an API key.
+            </summary>
+            <remarks>
+            The key is a bearer credential which is sent with every request, so it has to have enough
+            entropy to make guessing it pointless. 32 characters are what a base64 encoded 24 byte
+            random value takes.
+            </remarks>
+        </member>
+    </members>
+</doc>

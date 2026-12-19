@@ -219,6 +219,23 @@
         <member name="M:MUnique.OpenMU.Web.Shared.ComponentBuilders.FlagsEnumFieldBuilder.CanBuildComponent(System.Reflection.PropertyInfo)">
             <inheritdoc/>
         </member>
+        <member name="T:MUnique.OpenMU.Web.Shared.ComponentBuilders.GameServerSelectionFieldBuilder">
+            <summary>
+            A <see cref="T:MUnique.OpenMU.Web.Shared.ComponentBuilders.IComponentBuilder"/> for the server scope of periodic task configurations.
+            </summary>
+            <remarks>
+            It matches <see cref="T:System.Collections.Generic.IList`1"/> of <see cref="T:System.Byte"/> declared within the
+            <see cref="T:MUnique.OpenMU.GameLogic.PlugIns.PeriodicTasks.PeriodicTaskConfiguration"/> hierarchy instead of matching by property
+            name, so renames can't silently degrade the editor to a number table, and other
+            byte lists (e.g. character class numbers) keep their generic editor.
+            </remarks>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.Shared.ComponentBuilders.GameServerSelectionFieldBuilder.BuildComponent(System.Object,System.Reflection.PropertyInfo,Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder,System.Int32,MUnique.OpenMU.Web.Shared.Services.IChangeNotificationService)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.Shared.ComponentBuilders.GameServerSelectionFieldBuilder.CanBuildComponent(System.Reflection.PropertyInfo)">
+            <inheritdoc/>
+        </member>
         <member name="T:MUnique.OpenMU.Web.Shared.ComponentBuilders.IComponentBuilder">
             <summary>
             Interface for a component builder for a specific property.
@@ -696,6 +713,45 @@
             <param name="text">The search text.</param>
             <param name="token">The cancellation token.</param>
             <returns>The available flags.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.Web.Shared.Components.Form.GameServerSelectionField">
+            <summary>
+            Selection field for <see cref="P:MUnique.OpenMU.GameLogic.PlugIns.PeriodicTasks.PeriodicTaskConfiguration.AllowedServerIds"/>.
+            Shows every configured game server with a checkbox, loaded live from the
+            database, so the list always reflects the current server setup.
+            An empty selection means the event runs on all servers.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Components.Form.GameServerSelectionField.ContextProvider">
+            <summary>
+            Gets or sets the persistence context provider, used to load the game servers.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Components.Form.GameServerSelectionField.Logger">
+            <summary>
+            Gets or sets the logger.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.Shared.Components.Form.GameServerSelectionField.OnInitializedAsync">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Web.Shared.Components.Form.GameServerSelectionField.GetStaleServerIds">
+            <summary>
+            Gets the selected server ids which are no longer configured, so they can still
+            be shown and removed instead of lingering invisibly in the selection.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Components.Form.GameServerSelectionField.Label">
+            <summary>
+            Gets or sets the label which should be displayed. If it's not explicitly provided, the component shows the
+            Name defined in the <see cref="T:System.ComponentModel.DataAnnotations.DisplayAttribute"/>. If there is no Name in a <see cref="T:System.ComponentModel.DataAnnotations.DisplayAttribute"/>, it shows the property name instead.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.Shared.Components.Form.GameServerSelectionField.TryParseValueFromString(System.String,System.Collections.Generic.IList{System.Byte}@,System.String@)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.Web.Shared.Components.Form.GameServerSelectionField.FormatValueAsString(System.Collections.Generic.IList{System.Byte})">
+            <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.Web.Shared.Components.Form.InputByte">
             <summary>
@@ -3141,12 +3197,12 @@
             Instance of a modal dialog, passed to the modal content so it can close itself.
             </summary>
         </member>
-        <member name="M:MUnique.OpenMU.Web.Shared.Components.Modal.ModalInstance.#ctor(MUnique.OpenMU.Web.Shared.Components.Modal.ModalReference,System.Action)">
+        <member name="M:MUnique.OpenMU.Web.Shared.Components.Modal.ModalInstance.#ctor(MUnique.OpenMU.Web.Shared.Components.Modal.ModalReference,System.Action{MUnique.OpenMU.Web.Shared.Components.Modal.ModalInstance})">
             <summary>
             Initializes a new instance of the <see cref="T:MUnique.OpenMU.Web.Shared.Components.Modal.ModalInstance"/> class.
             </summary>
             <param name="reference">The modal reference.</param>
-            <param name="onClose">The close action.</param>
+            <param name="onClose">The close action, invoked with this instance after the result was set.</param>
         </member>
         <member name="M:MUnique.OpenMU.Web.Shared.Components.Modal.ModalInstance.CloseAsync(MUnique.OpenMU.Web.Shared.Components.Modal.ModalResult)">
             <summary>
@@ -3272,6 +3328,16 @@
             Extra large modal.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Components.Modal.ModalMessage.Text">
+            <summary>
+            Gets or sets the text.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Components.Modal.ModalQuestion.Question">
+            <summary>
+            Gets or sets the text.
+            </summary>
+        </member>
         <member name="P:MUnique.OpenMU.Web.Shared.Components.Modal.ModalContainer.ChildContent">
             <summary>
             Gets or sets the child content.
@@ -3282,16 +3348,6 @@
         </member>
         <member name="M:MUnique.OpenMU.Web.Shared.Components.Modal.ModalContainer.Dispose">
             <inheritdoc />
-        </member>
-        <member name="P:MUnique.OpenMU.Web.Shared.Components.Modal.ModalMessage.Text">
-            <summary>
-            Gets or sets the text.
-            </summary>
-        </member>
-        <member name="P:MUnique.OpenMU.Web.Shared.Components.Modal.ModalQuestion.Question">
-            <summary>
-            Gets or sets the text.
-            </summary>
         </member>
         <member name="T:MUnique.OpenMU.Web.Shared.Components.ThemeSelector">
             <summary>
@@ -4345,6 +4401,30 @@
         <member name="P:MUnique.OpenMU.Web.Shared.Properties.Resources.CharacterCreatedPlugInsFailed">
             <summary>Gets the localized CharacterCreatedPlugInsFailed text.</summary>
         </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Properties.Resources.GameServerSelection_AllServersHint">
+            <summary>Gets the localized GameServerSelection_AllServersHint text.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Properties.Resources.GameServerSelection_SelectAll">
+            <summary>Gets the localized GameServerSelection_SelectAll text.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Properties.Resources.GameServerSelection_Clear">
+            <summary>Gets the localized GameServerSelection_Clear text.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Properties.Resources.GameServerSelection_NoServers">
+            <summary>Gets the localized GameServerSelection_NoServers text.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Properties.Resources.GameServerSelection_LoadFailed">
+            <summary>Gets the localized GameServerSelection_LoadFailed text.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Properties.Resources.GameServerSelection_PvpBadge">
+            <summary>Gets the localized GameServerSelection_PvpBadge text.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Properties.Resources.GameServerSelection_PveBadge">
+            <summary>Gets the localized GameServerSelection_PveBadge text.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Properties.Resources.GameServerSelection_UnknownServer">
+            <summary>Gets the localized GameServerSelection_UnknownServer text.</summary>
+        </member>
         <member name="T:MUnique.OpenMU.Web.Shared.RingBuffer`1">
             <summary>
             A ring buffer of <typeparamref name="T"/>.
@@ -4384,12 +4464,13 @@
             Service for <see cref="T:MUnique.OpenMU.DataModel.Entities.Account"/>s.
             </summary>
         </member>
-        <member name="M:MUnique.OpenMU.Web.Shared.Services.AccountService.#ctor(MUnique.OpenMU.Persistence.IDataSource{MUnique.OpenMU.DataModel.Entities.Account},MUnique.OpenMU.Web.Shared.Components.Modal.IModalService)">
+        <member name="M:MUnique.OpenMU.Web.Shared.Services.AccountService.#ctor(MUnique.OpenMU.Persistence.IDataSource{MUnique.OpenMU.DataModel.Entities.Account},MUnique.OpenMU.Web.Shared.Components.Modal.IModalService,MUnique.OpenMU.Persistence.IDataSource{MUnique.OpenMU.DataModel.Configuration.GameConfiguration})">
             <summary>
             Initializes a new instance of the <see cref="T:MUnique.OpenMU.Web.Shared.Services.AccountService"/> class.
             </summary>
             <param name="dataSource">The player context.</param>
             <param name="modalService">The modal service.</param>
+            <param name="gameConfigurationSource">The game configuration used for starting currency.</param>
         </member>
         <member name="E:MUnique.OpenMU.Web.Shared.Services.AccountService.DataChanged">
             <inheritdoc />
@@ -5110,8 +5191,16 @@
         </member>
         <member name="P:MUnique.OpenMU.Web.Shared.Services.ModalService.Current">
             <summary>
-            Gets the current modal state, or <see langword="null"/> if none is active.
+            Gets the current (topmost) modal state, or <see langword="null"/> if none is active.
             </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.Web.Shared.Services.ModalService.States">
+            <summary>
+            Gets a snapshot of the active modal states, from bottom to top.
+            </summary>
+            <remarks>
+            Returns a copy so renderers never observe the live list while it is being modified.
+            </remarks>
         </member>
         <member name="M:MUnique.OpenMU.Web.Shared.Services.ModalService.Show``1(System.String,MUnique.OpenMU.Web.Shared.Components.Modal.ModalParameters,MUnique.OpenMU.Web.Shared.Components.Modal.ModalOptions)">
             <inheritdoc />
@@ -5124,8 +5213,25 @@
         </member>
         <member name="M:MUnique.OpenMU.Web.Shared.Services.ModalService.Dismiss">
             <summary>
-            Dismisses the currently active modal.
+            Dismisses the currently active (topmost) modal.
             </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.Shared.Services.ModalService.Dismiss(MUnique.OpenMU.Web.Shared.Components.Modal.ModalInstance)">
+            <summary>
+            Dismisses the modal with the specified instance.
+            </summary>
+            <param name="instance">The modal instance to dismiss.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.Shared.Services.ModalService.Remove(MUnique.OpenMU.Web.Shared.Components.Modal.ModalInstance)">
+            <summary>
+            Removes the modal with the specified instance from the stack.
+            </summary>
+            <remarks>
+            The caller sets the <see cref="T:MUnique.OpenMU.Web.Shared.Components.Modal.ModalReference"/> result before calling this,
+            either via <see cref="M:MUnique.OpenMU.Web.Shared.Components.Modal.ModalInstance.CloseAsync(MUnique.OpenMU.Web.Shared.Components.Modal.ModalResult)"/> (which passes its own result)
+            or via <see cref="M:MUnique.OpenMU.Web.Shared.Services.ModalService.Dismiss(MUnique.OpenMU.Web.Shared.Components.Modal.ModalInstance)"/> (which records a cancellation).
+            </remarks>
+            <param name="instance">The modal instance to remove.</param>
         </member>
         <member name="T:MUnique.OpenMU.Web.Shared.Services.ModalService.ModalState">
             <summary>
@@ -5416,9 +5522,9 @@
         </member>
         <member name="M:MUnique.OpenMU.Web.Shared.Services.PlugInController.GetByIdAsync(System.Guid)">
             <summary>
-            Gets the plug-in by identifier.
+            Gets the plug-in by saved configuration identifier or plug-in type identifier.
             </summary>
-            <param name="id">The identifier.</param>
+            <param name="id">The saved configuration identifier or plug-in type identifier.</param>
             <returns>The plug-in view item, if found.</returns>
         </member>
         <member name="M:MUnique.OpenMU.Web.Shared.Services.PlugInController.ActivateAsync(MUnique.OpenMU.Web.Shared.Models.PlugInConfigurationViewItem)">
@@ -5433,11 +5539,26 @@
             </summary>
             <param name="item">The item.</param>
         </member>
-        <member name="M:MUnique.OpenMU.Web.Shared.Services.PlugInController.ShowPlugInConfigAsync(MUnique.OpenMU.Web.Shared.Models.PlugInConfigurationViewItem)">
+        <member name="M:MUnique.OpenMU.Web.Shared.Services.PlugInController.ShowPlugInConfigAsync(MUnique.OpenMU.Web.Shared.Models.PlugInConfigurationViewItem,System.Type)">
             <summary>
             Shows the custom plugin configuration in a modal dialog.
             </summary>
             <param name="item">The item.</param>
+            <param name="editorComponent">An optional specialized configuration editor.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.Shared.Services.PlugInController.LoadCustomConfigurationAsync(MUnique.OpenMU.Web.Shared.Models.PlugInConfigurationViewItem)">
+            <summary>
+            Loads the latest persisted custom configuration of a plugin, or a new default instance.
+            </summary>
+            <param name="item">The item.</param>
+            <returns>The configuration object.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.Web.Shared.Services.PlugInController.SaveCustomConfigurationAsync(MUnique.OpenMU.Web.Shared.Models.PlugInConfigurationViewItem,System.Object)">
+            <summary>
+            Serializes the custom configuration into the plugin configuration and saves it.
+            </summary>
+            <param name="item">The item.</param>
+            <param name="configuration">The configuration object.</param>
         </member>
         <member name="M:MUnique.OpenMU.Web.Shared.Services.PlugInController.BuildConfigurationDto(System.Type,MUnique.OpenMU.DataModel.Configuration.GameConfiguration,MUnique.OpenMU.PlugIns.PlugInConfiguration)">
             <summary>

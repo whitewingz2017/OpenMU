@@ -407,4 +407,10 @@
   <data name="EclipsePhoenixUpdatePlugIn_Description" xml:space="preserve">
     <value>Adds the Eclipse Phoenix (670) to Icarus (42, 231). Requires the matching MuMain monster assets.</value>
   </data>
+  <data name="EclipsePhoenixTelegraphUpdatePlugIn_Name" xml:space="preserve">
+    <value>Enable Eclipse Phoenix ground attack</value>
+  </data>
+  <data name="EclipsePhoenixTelegraphUpdatePlugIn_Description" xml:space="preserve">
+    <value>Enables a growing ground warning and delayed area damage for Eclipse Phoenix.</value>
+  </data>
 </root>

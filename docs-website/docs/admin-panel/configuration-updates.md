@@ -117,6 +117,12 @@ restart the game servers. Check that number 670 is free before applying the
 update. The update preserves custom monsters and leaves Phoenix of Darkness
 (77) and Ashwing (669) unchanged.
 
+**Enable Eclipse Phoenix ground attack** gives monster 670 a growing ground
+warning followed by a burst and delayed area damage. Fresh Season Six worlds
+already include the attack. For an existing world, install the matching MuMain
+client and assets, select this optional update, apply it and restart the game
+servers. This update also adds the Phoenix spawn if it is missing.
+
 **Add Ashwing** adds a level 110 phoenix at Icarus (47, 189) to Season Six.
 It respawns after three minutes. Its Cinder Gale animation fans out embers and its attack damages its current target. Install the matching MuMain client and monster assets before enabling this optional update.
 

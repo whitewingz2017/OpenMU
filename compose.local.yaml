@@ -1,0 +1,54 @@
+name: openmu-local
+
+services:
+  database:
+    image: postgres:18.6
+    environment:
+      POSTGRES_DB: openmu
+      POSTGRES_PASSWORD: ${OPENMU_LOCAL_DB_PASSWORD:?Local database password is missing}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "openmu"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  server:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0.12
+    user: app
+    working_dir: /app
+    command: ["dotnet", "MUnique.OpenMU.Startup.dll", "-autostart"]
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - default
+      - frontend
+    environment:
+      DB_HOST: database
+      DB_ADMIN_USER: postgres
+      DB_ADMIN_PW: ${OPENMU_LOCAL_DB_PASSWORD:?Local database password is missing}
+      Database__AssumeExternallyProvisioned: "true"
+      ASPNETCORE_URLS: http://+:8080
+      RESOLVE_IP: 192.168.1.4
+    volumes:
+      - ./out/Server:/app:ro
+      - ./out/recovery/logs:/app/logs
+      - ./out/recovery/data-protection-keys:/app/data-protection-keys
+      - ./out/recovery/captures:/app/captures
+    ports:
+      - "127.0.0.1:18080:8080"
+      - "44405-44406:44405-44406"
+      - "45901-45906:45901-45906"
+      - "45980:45980"
+      - "55901-55906:55901-55906"
+      - "55980:55980"
+
+networks:
+  default:
+    internal: true
+  frontend: {}
+
+volumes:
+  database:

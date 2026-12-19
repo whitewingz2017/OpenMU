@@ -1615,6 +1615,7 @@ internal sealed class BasicModelConverter
         target.Description = source.Description;
         target.ExperienceRate = source.ExperienceRate;
         target.PvpEnabled = source.PvpEnabled;
+        target.AccessMode = source.AccessMode;
         target.ServerConfiguration = (MUnique.OpenMU.DataModel.Configuration.GameServerConfiguration)this.ConvertObject(source.ServerConfiguration)!;
         target.GameConfiguration = (MUnique.OpenMU.DataModel.Configuration.GameConfiguration)this.ConvertObject(source.GameConfiguration)!;
         if (source.Endpoints is { } endpointsItems)

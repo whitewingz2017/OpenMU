@@ -112,14 +112,37 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
     /// <param name="target">The target.</param>
     public async ValueTask AttackAsync(IAttackable target)
     {
-        var hitInfo = await target.AttackByAsync(this, null, false).ConfigureAwait(false);
+        var hitInfo = await this.AttackTargetAsync(target).ConfigureAwait(false);
 
         await this.ForEachWorldObserverAsync<IShowAnimationPlugIn>(p => p.ShowMonsterAttackAnimationAsync(this, target, this.GetDirectionTo(target)), true).ConfigureAwait(false);
         if (this.Definition.AttackSkill is { } attackSkill)
         {
-            await target.TryApplyElementalEffectsAsync(this, attackSkill, this._skillPowerUps, this._skillPowerUpDuration, hitInfo).ConfigureAwait(false);
-
+            await this.ApplyAttackSkillEffectsAsync(target, hitInfo).ConfigureAwait(false);
             await this.ForEachWorldObserverAsync<IShowSkillAnimationPlugIn>(p => p.ShowSkillAnimationAsync(this, target, attackSkill, true), true).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Applies a monster's regular hit and configured skill effects without sending attack animations.
+    /// This lets a specialized monster intelligence resolve delayed attacks after showing its warning.
+    /// </summary>
+    /// <param name="target">The target that gets hit.</param>
+    /// <returns>The hit information, or <see langword="null" /> when the attack was blocked.</returns>
+    public async ValueTask<HitInfo?> AttackTargetAsync(IAttackable target)
+    {
+        return await target.AttackByAsync(this, null, false).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Applies the configured elemental effects of this monster's attack skill to a target.
+    /// </summary>
+    /// <param name="target">The target that was hit.</param>
+    /// <param name="hitInfo">The hit information from the attack.</param>
+    public async ValueTask ApplyAttackSkillEffectsAsync(IAttackable target, HitInfo? hitInfo)
+    {
+        if (this.Definition.AttackSkill is { } attackSkill)
+        {
+            await target.TryApplyElementalEffectsAsync(this, attackSkill, this._skillPowerUps, this._skillPowerUpDuration, hitInfo).ConfigureAwait(false);
         }
     }
 

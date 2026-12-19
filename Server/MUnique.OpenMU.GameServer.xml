@@ -134,7 +134,19 @@
         <member name="T:MUnique.OpenMU.GameServer.DefaultTcpGameServerListener">
             <summary>
             A game server listener that listens on a TCP port.
-            To be visible in the server list, this listener also registers the game server at the connect server.
+            To be visible in the server list, this listener also registers the game server at the connect server,
+            and keeps it informed about the number of logged in players.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.GameServer.DefaultTcpGameServerListener._reportLock">
+            <summary>
+            The lock for reading and reporting the number of logged in players, so that the last report
+            has the latest number, also when it changes on several threads at the same time.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.GameServer.DefaultTcpGameServerListener._refusedConnections">
+            <summary>
+            The number of connections which were refused since a connection was accepted the last time.
             </summary>
         </member>
         <member name="M:MUnique.OpenMU.GameServer.DefaultTcpGameServerListener.#ctor(MUnique.OpenMU.DataModel.Configuration.GameServerEndpoint,MUnique.OpenMU.Interfaces.ServerInfo,MUnique.OpenMU.GameLogic.IGameServerContext,MUnique.OpenMU.Interfaces.IGameServerStateObserver,MUnique.OpenMU.Network.IIpAddressResolver,Microsoft.Extensions.Logging.ILoggerFactory)">
@@ -180,6 +192,19 @@
         </member>
         <member name="M:MUnique.OpenMU.GameServer.DefaultTcpGameServerListener.Stop">
             <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.DefaultTcpGameServerListener.OnClientAcceptingAsync(MUnique.OpenMU.Network.ClientAcceptingEventArgs)">
+            <summary>
+            Refuses a connection when as many connections wait for their login as players may log in.
+            </summary>
+            <param name="e">The event args of the accepting socket.</param>
+            <returns>The completed task.</returns>
+            <remarks>
+            Only logged in players take a place, so a full server refuses the login (see LoginAction).
+            Connections which didn't log in yet don't take a place, but each of them holds a player
+            with its resources. They are limited by the maximum players as well, so that connections
+            which never log in can't use up the memory of the server.
+            </remarks>
         </member>
         <member name="T:MUnique.OpenMU.GameServer.DirectionExtensions">
             <summary>
@@ -267,6 +292,10 @@
         </member>
         <member name="P:MUnique.OpenMU.GameServer.GameServer.CurrentConnections">
             <inheritdoc/>
+            <remarks>
+            These are the logged in players, which are limited by <see cref="P:MUnique.OpenMU.GameServer.GameServer.MaximumConnections"/>.
+            Connections which are still at the login screen are not included.
+            </remarks>
         </member>
         <member name="P:MUnique.OpenMU.GameServer.GameServer.MUnique#OpenMU#Interfaces#IManageableServer#Id">
             <inheritdoc/>
@@ -293,6 +322,9 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.GameServer.GameServer.AllianceChatMessageAsync(System.UInt32,System.String,System.String)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.GameServer.WorldChatMessageAsync(System.String,System.String)">
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.GameServer.GameServer.LetterReceivedAsync(MUnique.OpenMU.Interfaces.LetterHeader)">
@@ -365,6 +397,12 @@
             <remarks>
             In contrast to <see cref="M:MUnique.OpenMU.GameServer.GameServer.Dispose"/>, this also stops the periodic tasks of the game context.
             </remarks>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.GameServer.ShowWorldChatMessageAsync(MUnique.OpenMU.GameLogic.Player,System.String,System.String)">
+            <summary>
+            Shows a message of the world chat. A message which was written in Discord is sent as external chat message
+            to the clients which support it.
+            </summary>
         </member>
         <member name="M:MUnique.OpenMU.GameServer.GameServer.MoveGuestPlayersOffMapsAsync">
             <summary>
@@ -441,6 +479,9 @@
             <inheritdoc />
         </member>
         <member name="P:MUnique.OpenMU.GameServer.GameServerContext.PvpEnabled">
+            <inheritdoc />
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.GameServerContext.AccessMode">
             <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.GameServer.GameServerContext.ToString">
@@ -554,7 +595,7 @@
             </summary>
             <param name="gameServers">The game servers of this process, by their id.</param>
         </member>
-        <member name="M:MUnique.OpenMU.GameServer.InProcessMapHostLocator.LocateAsync(MUnique.OpenMU.GameLogic.IGameServerContext,System.UInt16)">
+        <member name="M:MUnique.OpenMU.GameServer.InProcessMapHostLocator.LocateAsync(MUnique.OpenMU.GameLogic.IGameServerContext,MUnique.OpenMU.DataModel.Entities.Account,System.UInt16)">
             <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.GameServer.MaximumClientAttribute">
@@ -843,6 +884,20 @@
         <member name="M:MUnique.OpenMU.GameServer.MessageHandler.CashShop.CashShopStorageListRequestHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
             <inheritdoc/>
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeCommandHandlerPlugIn">
+            <summary>
+            Handles directional guild commands issued by Castle Siege alliance masters.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeCommandHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc />
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeCommandHandlerPlugIn.Key">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeCommandHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeDefenseBuyHandlerPlugIn">
             <summary>
             Handles requests to re-purchase destroyed Castle Siege defense structures.
@@ -1115,6 +1170,20 @@
         <member name="M:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeNpcListHandlerBase.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeOwnerLogoHandlerPlugIn">
+            <summary>
+            Handles the request for the guild logo of the castle owner.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeOwnerLogoHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc />
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeOwnerLogoHandlerPlugIn.Key">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeOwnerLogoHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeRegisteredGuildListHandlerPlugIn">
             <summary>
             Handles requests for the current Castle Siege guild registrations.
@@ -1167,6 +1236,20 @@
         </member>
         <member name="P:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeStatueListHandlerPlugIn.MonsterNumber">
             <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeStatusHandlerPlugIn">
+            <summary>
+            Handles Castle Siege status requests, which the client sends when the guardsman window opens.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeStatusHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc/>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeStatusHandlerPlugIn.Key">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeStatusHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeTaxChangeHandlerPlugIn">
             <summary>
@@ -1223,6 +1306,31 @@
         </member>
         <member name="M:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeUnregisterHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
             <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeWeaponExplosionHandlerPlugIn">
+            <summary>
+            Accepts the weapon explosion request, which the client sends when the projectile of a fired warfare machine lands.
+            </summary>
+            <remarks>
+            The original server applied the impact damage when this request arrived. OpenMU applies it on its own,
+            after the projectile's flight time (see <see cref="T:MUnique.OpenMU.GameLogic.CastleSiege.Actions.CastleSiegeMachineUseAction"/>), so the request has no effect:
+            <list type="bullet">
+              <item>The damage doesn't depend on the client, so a modified client can't trigger, repeat or suppress it.</item>
+              <item>The impact still happens when the operator disconnects while the projectile is in flight.</item>
+              <item>MuMain doesn't send a usable machine identifier: it packs <c>MAKELONG(o->Skill, o->Kind)</c> into the
+                    16-bit field, so only the low byte of the object id arrives, and it skips the request when either byte is zero.</item>
+            </list>
+            The handler exists so that the request is known and documented as intentionally handled by the server-side impact.
+            </remarks>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeWeaponExplosionHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc />
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeWeaponExplosionHandlerPlugIn.Key">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.CastleSiege.CastleSiegeWeaponExplosionHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.GameServer.MessageHandler.CharacterMoveBaseHandlerPlugIn">
             <summary>
@@ -1533,6 +1641,9 @@
         <member name="M:MUnique.OpenMU.GameServer.MessageHandler.CloseNpcDialogHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
             <inheritdoc/>
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.Cosmetics.CosmeticArmorHandlerPlugIn">
+            <summary>Handles opt-in cosmetic armor requests from custom clients.</summary>
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.MessageHandler.CraftingDialogCloseRequestHandlerPlugIn">
             <summary>
             Handler for chaos mix packets.
@@ -1545,6 +1656,48 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.GameServer.MessageHandler.CraftingDialogCloseRequestHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.DiscordIntegrationInfoRequestHandlerPlugIn">
+            <summary>
+            Handler for the request of the Discord integration info. The request also announces that the client supports the external chat messages.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.DiscordIntegrationInfoRequestHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc/>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.DiscordIntegrationInfoRequestHandlerPlugIn.Key">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.DiscordIntegrationInfoRequestHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.DiscordLinkCodeRequestHandlerPlugIn">
+            <summary>
+            Handler for the request of a code to link the account to a Discord user.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.DiscordLinkCodeRequestHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc/>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.DiscordLinkCodeRequestHandlerPlugIn.Key">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.DiscordLinkCodeRequestHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.DiscordUnlinkRequestHandlerPlugIn">
+            <summary>
+            Handler for the request to remove the link of the account to a Discord user.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.DiscordUnlinkRequestHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc/>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.DiscordUnlinkRequestHandlerPlugIn.Key">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.DiscordUnlinkRequestHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.GameServer.MessageHandler.Duel.DuelChannelJoinRequestHandlerPlugIn">
@@ -1696,6 +1849,18 @@
         </member>
         <member name="M:MUnique.OpenMU.GameServer.MessageHandler.EnterOnWerewolfHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
             <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.EventTimerRequestHandlerPlugIn">
+            <summary>Handles event schedule requests from the custom client.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.EventTimerRequestHandlerPlugIn.Key">
+            <inheritdoc />
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.EventTimerRequestHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.EventTimerRequestHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.GameServer.MessageHandler.Gens.GensGroupHandlerPlugIn">
             <summary>
@@ -2310,6 +2475,24 @@
         <member name="M:MUnique.OpenMU.GameServer.MessageHandler.Items.SellItemToNpcHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
             <inheritdoc/>
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.JewelBank.JewelBankHandlerPlugIn">
+            <summary>Handles the opt-in custom client's bank protocol.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.JewelBank.JewelBankHandlerPlugIn.Key">
+            <inheritdoc />
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.JewelBank.JewelBankHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc />
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.JewelBank.JewelBankHandlerPlugIn.Configuration">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.JewelBank.JewelBankHandlerPlugIn.CreateDefaultConfig">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.JewelBank.JewelBankHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.MessageHandler.Login.LogInHandlerPlugIn">
             <summary>
             Packet handler for login packets.
@@ -2566,6 +2749,74 @@
             <inheritdoc/>
         </member>
         <member name="M:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.ChaosCastleEnterHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfChaosRateBenefitRequestHandlerPlugIn">
+            <summary>
+            Handler for 0xBD/0x09 — CrywolfChaosRateBenefitRequest, which the client sends when it opens a crafting dialog.
+            The server responds with the additional success rate of the crywolf event.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfChaosRateBenefitRequestHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc/>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfChaosRateBenefitRequestHandlerPlugIn.Key">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfChaosRateBenefitRequestHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfContractRequestHandlerPlugIn">
+            <summary>
+            Handler for 0xBD/0x03 — CrywolfContractRequest, which an elf sends to contract an altar of the crywolf event.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfContractRequestHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc/>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfContractRequestHandlerPlugIn.Key">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfContractRequestHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfGroupHandlerPlugIn">
+            <summary>
+            Group packet handler for the 0xBD (Crywolf) packet group.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfGroupHandlerPlugIn.GroupKey">
+            <summary>
+            The group key for the crywolf packet group.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfGroupHandlerPlugIn.#ctor(MUnique.OpenMU.GameServer.IClientVersionProvider,MUnique.OpenMU.PlugIns.PlugInManager,Microsoft.Extensions.Logging.ILoggerFactory)">
+            <summary>
+            Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfGroupHandlerPlugIn"/> class.
+            </summary>
+            <param name="clientVersionProvider">The client version provider.</param>
+            <param name="manager">The manager.</param>
+            <param name="loggerFactory">The logger factory.</param>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfGroupHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc/>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfGroupHandlerPlugIn.Key">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfInfoRequestHandlerPlugIn">
+            <summary>
+            Handler for 0xBD/0x00 — CrywolfInfoRequest, which the client sends when it entered the crywolf map.
+            The server responds with the state of the crywolf event.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfInfoRequestHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc/>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfInfoRequestHandlerPlugIn.Key">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.CrywolfInfoRequestHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
             <inheritdoc/>
         </member>
         <member name="T:MUnique.OpenMU.GameServer.MessageHandler.MiniGames.DevilSquareEnterHandlerPlugIn">
@@ -3054,6 +3305,18 @@
         <member name="M:MUnique.OpenMU.GameServer.MessageHandler.PlayerShop.PlayerShopRequestItemListPacketHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
             <inheritdoc/>
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.PlayerShop.PlayerShopSetItemPriceExtendedHandlerPlugIn">
+            <summary>Handles authorized jewel and coin prices.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.PlayerShop.PlayerShopSetItemPriceExtendedHandlerPlugIn.Key">
+            <inheritdoc />
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.PlayerShop.PlayerShopSetItemPriceExtendedHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.PlayerShop.PlayerShopSetItemPriceExtendedHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.MessageHandler.PlayerShop.PlayerShopSetItemPricePacketHandlerPlugIn">
             <summary>
             Packet handler which sets prices for an item in the player shop (3F 01).
@@ -3091,6 +3354,18 @@
         </member>
         <member name="P:MUnique.OpenMU.GameServer.MessageHandler.PlayerShop.StoreHandlerGroupPlugIn.Key">
             <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.PlayerShop.StoreMailHandlerPlugIn">
+            <summary>Handles bounded combined-price and mail-claim requests.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.PlayerShop.StoreMailHandlerPlugIn.Key">
+            <inheritdoc />
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.PlayerShop.StoreMailHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.PlayerShop.StoreMailHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.GameServer.MessageHandler.Quests.ActiveQuestListRequestHandlerPlugIn">
             <summary>
@@ -3324,6 +3599,18 @@
         </member>
         <member name="M:MUnique.OpenMU.GameServer.MessageHandler.RageSkillAttackRequestHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
             <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.MessageHandler.RedeemCodes.RedeemCodeHandlerPlugIn">
+            <summary>Accepts redeem requests only from an authenticated in-game player.</summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.RedeemCodes.RedeemCodeHandlerPlugIn.Key">
+            <inheritdoc />
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.MessageHandler.RedeemCodes.RedeemCodeHandlerPlugIn.IsEncryptionExpected">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.MessageHandler.RedeemCodes.RedeemCodeHandlerPlugIn.HandlePacketAsync(MUnique.OpenMU.GameLogic.Player,System.Memory{System.Byte})">
+            <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.GameServer.MessageHandler.TalkNpcHandlerPlugIn">
             <summary>
@@ -4688,6 +4975,26 @@
               Looks up a localized string similar to Cash shop view.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeCommandHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Handles directional guild commands issued by Castle Siege alliance masters..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeCommandHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Castle Siege Guild Command Handler.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeCommandPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Forwards an alliance master's directional guild command to same-side players..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeCommandPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Castle Siege Guild Command View.
+            </summary>
+        </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeCrownAccessStatePlugIn_Description">
             <summary>
               Looks up a localized string similar to Sends Castle Siege Crown capture progress to the game client..
@@ -4848,6 +5155,16 @@
               Looks up a localized string similar to Castle Siege Join Side View.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeLifeStoneStatePlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Sends Castle Siege Life Stone creation progress to the game client..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeLifeStoneStatePlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Castle Siege Life Stone state view.
+            </summary>
+        </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeMachineGroupHandlerPlugIn_Description">
             <summary>
               Looks up a localized string similar to Routes Castle Siege warfare-machine packet subcodes..
@@ -4918,6 +5235,16 @@
               Looks up a localized string similar to Castle Siege Mark Registration View.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeMiniMapPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Sends Castle Siege player and NPC mini-map positions to alliance masters..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeMiniMapPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Castle Siege Mini-Map View.
+            </summary>
+        </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeNpcGroupHandlerPlugIn_Description">
             <summary>
               Looks up a localized string similar to Routes Castle Siege NPC-list packet subcodes..
@@ -4946,6 +5273,26 @@
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeNpcOperationResultPlugIn_Name">
             <summary>
               Looks up a localized string similar to Castle Siege NPC Operation Result View.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeOwnerLogoHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Handles the request for the guild logo of the castle owner, which the client sends when it enters the Castle Siege map..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeOwnerLogoHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Castle Siege owner logo request handler.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeOwnerLogoPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Sends the guild logo of the castle owner to the game client..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeOwnerLogoPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Castle Siege owner logo view.
             </summary>
         </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeOwnershipChangePlugIn_Description">
@@ -5028,6 +5375,26 @@
               Looks up a localized string similar to Castle Siege Guardian Statue List Handler.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeStatusHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Handles the Castle Siege status request which the client sends when the guardsman window opens..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeStatusHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Castle Siege status request handler.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeStatusPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Sends the Castle Siege state, schedule and castle owner to the game client..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeStatusPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Castle Siege status view.
+            </summary>
+        </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeSwitchInfoPlugIn_Description">
             <summary>
               Looks up a localized string similar to Sends Castle Siege Crown switch occupancy information to the game client..
@@ -5106,6 +5473,16 @@
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeUnregisterHandlerPlugIn_Name">
             <summary>
               Looks up a localized string similar to Castle Siege Unregister Handler.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeWeaponExplosionHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Accepts the weapon explosion request of the client. The impact damage of warfare machines is applied by the server when the projectile lands, so the request has no effect..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeWeaponExplosionHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Castle Siege weapon explosion handler.
             </summary>
         </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.ChangeOnlineStateHandlerPlugIn_Description">
@@ -5458,6 +5835,56 @@
               Looks up a localized string similar to Crafting Dialog Close Request Handler.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CrywolfChaosRateBenefitRequestHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Handles the request of the client for the additional success rate of the chaos machine..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CrywolfChaosRateBenefitRequestHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Crywolf Chaos Rate Benefit Request Handler.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CrywolfContractRequestHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Handles the request of an elf to contract an altar of the crywolf event..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CrywolfContractRequestHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Crywolf Contract Request Handler.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CrywolfEventViewPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Sends the state of the crywolf event, its altars and its result to the client..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CrywolfEventViewPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Crywolf Event View.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CrywolfGroupHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Handles the packets of the crywolf event..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CrywolfGroupHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Crywolf Group Handler.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CrywolfInfoRequestHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Handles the request of the client for the state of the crywolf event..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CrywolfInfoRequestHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Crywolf Info Request Handler.
+            </summary>
+        </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CurrentlyActiveQuestsPlugIn_Description">
             <summary>
               Looks up a localized string similar to The default implementation of the ICurrentlyActiveQuestsPlugIn which is forwarding everything to the game client with specific data packets..
@@ -5506,6 +5933,66 @@
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DevilSquareEnterHandlerPlugIn_Name">
             <summary>
               Looks up a localized string similar to Devil Square Enter Handler.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DiscordIntegrationInfoRequestHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Handles the request of the Discord integration info (F5 02)..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DiscordIntegrationInfoRequestHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Discord integration info request handler.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DiscordIntegrationViewPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Sends the Discord integration info, the link code and the messages written in Discord to the game client..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DiscordIntegrationViewPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Discord integration view.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DiscordLinkCodeRequestHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Handles the request of a code to link the account to a Discord user (F5 04)..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DiscordLinkCodeRequestHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Discord link code request handler.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DiscordUnlinkRequestHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Handles the request to remove the link of the account to a Discord user (F5 06)..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DiscordUnlinkRequestHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Discord unlink request handler.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DoppelgangerEnterRequestHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Handler for the request to enter the doppelganger event through the NPC Lugard..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DoppelgangerEnterRequestHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Doppelganger Enter Request Handler.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DoppelgangerEventViewPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Sends the doppelganger event packets (0xBF 0x0F - 0x14) to the client..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DoppelgangerEventViewPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Doppelganger Event View.
             </summary>
         </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DropItemHandlerPlugIn_Description">
@@ -5658,6 +6145,16 @@
               Looks up a localized string similar to Duel Stop Response Handler.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.EnterMarketPlace_Description">
+            <summary>
+              Looks up a localized string similar to Handler which warps a player between Lorencia and the Loren Market when using the &apos;Warp&apos; button of Market Union Member Julia..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.EnterMarketPlace_Name">
+            <summary>
+              Looks up a localized string similar to Enter Market Place Handler.
+            </summary>
+        </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.EnterOnGatekeeperHandlerPlugIn_Description">
             <summary>
               Looks up a localized string similar to Handler for EnterOnGatekeeperRequest packets..
@@ -5686,6 +6183,26 @@
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.EventQuestStateRequestHandlerPlugIn_Name">
             <summary>
               Looks up a localized string similar to Quest - Event quest state request.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.EventTimerRequestHandler_Description">
+            <summary>
+              Looks up a localized string similar to Returns configured event schedules to requesting custom clients..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.EventTimerRequestHandler_Name">
+            <summary>
+              Looks up a localized string similar to Event Timer Request.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.EventTimerView_Description">
+            <summary>
+              Looks up a localized string similar to Displays server event schedules in the custom client..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.EventTimerView_Name">
+            <summary>
+              Looks up a localized string similar to Event Timer View.
             </summary>
         </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.FriendAddedPlugIn_Description">
@@ -6048,6 +6565,16 @@
               Looks up a localized string similar to Item Durability Changed.
             </summary>
         </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.ItemExpirationViewPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Sends timed item expiration timestamps to Season 6 clients..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.ItemExpirationViewPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Item expiration display.
+            </summary>
+        </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.ItemMovedPlugIn_Description">
             <summary>
               Looks up a localized string similar to The default implementation of the IItemMovedPlugIn which is forwarding everything to the game client with specific data packets..
@@ -6216,26 +6743,6 @@
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.KanturuEnterRequestHandlerPlugIn_Name">
             <summary>
               Looks up a localized string similar to Kanturu Enter Request Handler.
-            </summary>
-        </member>
-        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DoppelgangerEnterRequestHandlerPlugIn_Description">
-            <summary>
-              Looks up a localized string similar to Handler for the request to enter the doppelganger event through the NPC Lugard..
-            </summary>
-        </member>
-        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DoppelgangerEnterRequestHandlerPlugIn_Name">
-            <summary>
-              Looks up a localized string similar to Doppelganger Enter Request Handler.
-            </summary>
-        </member>
-        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DoppelgangerEventViewPlugIn_Description">
-            <summary>
-              Looks up a localized string similar to Sends the doppelganger event packets (0xBF 0x0F - 0x14) to the client..
-            </summary>
-        </member>
-        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.DoppelgangerEventViewPlugIn_Name">
-            <summary>
-              Looks up a localized string similar to Doppelganger Event View.
             </summary>
         </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.KanturuEventViewPlugIn_Description">
@@ -6806,6 +7313,16 @@
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.PickupItemHandlerPlugIn075_Name">
             <summary>
               Looks up a localized string similar to PickupItemHandlerPlugIn 0.75.
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.PingHandlerPlugIn_Description">
+            <summary>
+              Looks up a localized string similar to Handles the ping which the client sends periodically, which reports that it&apos;s alive..
+            </summary>
+        </member>
+        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.PingHandlerPlugIn_Name">
+            <summary>
+              Looks up a localized string similar to Ping Handler.
             </summary>
         </member>
         <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.PlayerLeftGuildPlugIn_Description">
@@ -8428,28 +8945,6 @@
               Looks up a localized string similar to Whisper Message Handler.
             </summary>
         </member>
-        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeLifeStoneStatePlugIn_Description">
-            <summary>
-              Looks up a localized string similar to Sends Castle Siege Life Stone creation progress to the game client.
-            </summary>
-        </member>
-        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.CastleSiegeLifeStoneStatePlugIn_Name">
-            <summary>
-              Looks up a localized string similar to Castle Siege Life Stone state view.
-            </summary>
-        </member>
-        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.EnterMarketPlace_Name">
-            <summary>Gets the localized EnterMarketPlace_Name text.</summary>
-        </member>
-        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.EnterMarketPlace_Description">
-            <summary>Gets the localized EnterMarketPlace_Description text.</summary>
-        </member>
-        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.PingHandlerPlugIn_Name">
-            <summary>Gets the localized PingHandlerPlugIn_Name text.</summary>
-        </member>
-        <member name="P:MUnique.OpenMU.GameServer.Properties.PlugInResources.PingHandlerPlugIn_Description">
-            <summary>Gets the localized PingHandlerPlugIn_Description text.</summary>
-        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemotePlayerConnectionInfo">
             <summary>
             The <see cref="T:MUnique.OpenMU.Network.Analyzer.ICapturedConnectionInfo"/> of a <see cref="T:MUnique.OpenMU.GameServer.RemoteView.RemotePlayer"/>.
@@ -8694,6 +9189,21 @@
             sequence is its price sequence number. The client sends both back when the item should be used.
             </remarks>
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeCommandPlugIn">
+            <summary>
+            The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.CastleSiege.ICastleSiegeCommandPlugIn"/>
+            which forwards an alliance master's guild command to the game client.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeCommandPlugIn.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>
+            Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeCommandPlugIn"/> class.
+            </summary>
+            <param name="player">The player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeCommandPlugIn.ShowGuildCommandAsync(System.Byte,System.Byte,System.Byte,MUnique.OpenMU.GameLogic.Views.CastleSiege.CastleSiegeCommandType)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeCrownAccessStatePlugIn">
             <summary>
             The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.CastleSiege.ICastleSiegeCrownAccessStatePlugIn"/>
@@ -8862,6 +9372,24 @@
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeMarkRegistrationResultPlugIn.ShowMarkRegistrationResultAsync(MUnique.OpenMU.GameLogic.Views.CastleSiege.CastleSiegeMarkRegistrationResult,System.String,System.Int32)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeMiniMapPlugIn">
+            <summary>
+            The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.CastleSiege.ICastleSiegeMiniMapPlugIn"/>
+            which forwards mini-map position data to the game client.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeMiniMapPlugIn.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>
+            Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeMiniMapPlugIn"/> class.
+            </summary>
+            <param name="player">The player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeMiniMapPlugIn.ShowPlayerPositionsAsync(System.Collections.Generic.IReadOnlyList{MUnique.OpenMU.GameLogic.Views.CastleSiege.CastleSiegeMiniMapPlayerInfo})">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeMiniMapPlugIn.ShowNpcPositionsAsync(System.Collections.Generic.IReadOnlyList{MUnique.OpenMU.GameLogic.Views.CastleSiege.CastleSiegeMiniMapNpcInfo})">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeNpcListPlugIn">
             <summary>
             The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.CastleSiege.ICastleSiegeNpcListPlugIn"/>
@@ -8905,6 +9433,21 @@
             <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeNpcOperationResultPlugIn.ShowGateStateAsync(System.Boolean,System.UInt16)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeOwnerLogoPlugIn">
+            <summary>
+            The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.CastleSiege.ICastleSiegeOwnerLogoPlugIn"/>
+            which forwards the guild logo of the castle owner to the game client.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeOwnerLogoPlugIn.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>
+            Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeOwnerLogoPlugIn"/> class.
+            </summary>
+            <param name="player">The player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeOwnerLogoPlugIn.ShowOwnerLogoAsync(System.ReadOnlyMemory{System.Byte})">
             <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeOwnershipChangePlugIn">
@@ -8969,6 +9512,36 @@
         </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeRegistrationStatePlugIn.ShowRegistrationStateAsync(MUnique.OpenMU.GameLogic.Views.CastleSiege.CastleSiegeRegistrationStateResult,System.String,System.Int32,System.Boolean,System.Byte)">
             <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeStatusPlugIn">
+            <summary>
+            The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.CastleSiege.ICastleSiegeStatusPlugIn"/>
+            which forwards the Castle Siege status to the game client.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeStatusPlugIn.FailedResult">
+            <summary>
+            The result which tells the client that the status could not be determined.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeStatusPlugIn.SuccessResult">
+            <summary>
+            The result which tells the client to show the status.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeStatusPlugIn.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>
+            Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeStatusPlugIn"/> class.
+            </summary>
+            <param name="player">The player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeStatusPlugIn.ShowStatusAsync(MUnique.OpenMU.GameLogic.Views.CastleSiege.CastleSiegeStatus)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeStatusPlugIn.ClampToWireYear(System.DateTime)">
+            <summary>
+            Replaces the unset sentinel values with the default date, so the client never shows a year like 9999.
+            </summary>
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.CastleSiege.CastleSiegeSwitchInfoPlugIn">
             <summary>
@@ -9229,6 +9802,12 @@
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Character.ShowCharacterListExtendedPlugIn.ShowCharacterListAsync">
             <inheritdoc/>
         </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Character.ShowCharacterListExtendedPlugIn.RefreshCreationUnlockFlagsAsync(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>
+            Refreshes the class buttons after a character is added to or removed from the account.
+            </summary>
+            <param name="player">The player whose characters changed.</param>
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Character.ShowCharacterListPlugIn">
             <summary>
             The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.Character.IShowCharacterListPlugIn"/> which is forwarding everything to the game client with specific data packets.
@@ -9242,6 +9821,14 @@
         </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Character.ShowCharacterListPlugIn.ShowCharacterListAsync">
             <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Character.ShowCharacterListPlugIn.CreateUnlockFlags(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer,MUnique.OpenMU.DataModel.Entities.Account)">
+            <summary>
+            Gets the account's class unlocks for either character-list packet format.
+            </summary>
+            <param name="player">The remote player requesting the list.</param>
+            <param name="account">The account whose characters are listed.</param>
+            <returns>The classes that the client should make available.</returns>
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Character.ShowCharacterListPlugIn075">
             <summary>
@@ -9677,6 +10264,16 @@
             The prefix of a chat message to the gens.
             </summary>
         </member>
+        <member name="F:MUnique.OpenMU.GameServer.RemoteView.ChatViewPlugIn.GuildMessagePrefix">
+            <summary>
+            The prefix of a chat message to the guild.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.GameServer.RemoteView.ChatViewPlugIn.AllianceMessagePrefix">
+            <summary>
+            The prefix of a chat message to the alliance.
+            </summary>
+        </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.ChatViewPlugIn.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
             <summary>
             Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.ChatViewPlugIn"/> class.
@@ -9685,6 +10282,12 @@
         </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.ChatViewPlugIn.ChatMessageAsync(System.String,System.String,MUnique.OpenMU.GameLogic.Views.ChatMessageType)">
             <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.ChatViewPlugIn.TryShowAsExternalChatMessageAsync(System.String,System.String,MUnique.OpenMU.GameLogic.Views.ChatMessageType)">
+            <summary>
+            Sends a guild or alliance message of a sender which was bridged from Discord as external chat message,
+            when the client supports it. Then the client doesn't need to recognize the sender by its prefix.
+            </summary>
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.ConsumeSpecialItemPlugIn">
             <summary>
@@ -9698,6 +10301,45 @@
             <param name="player">The player.</param>
         </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.ConsumeSpecialItemPlugIn.ConsumeSpecialItemAsync(MUnique.OpenMU.DataModel.Entities.Item,System.UInt16)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.DiscordIntegrationViewPlugIn">
+            <summary>
+            The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.IDiscordIntegrationViewPlugIn"/> which sends the Discord
+            integration messages to the game client.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.GameServer.RemoteView.DiscordIntegrationViewPlugIn._isSupportedByClient">
+            <summary>
+            Set when the client requested the integration info. Only then it understands the external chat messages;
+            other clients get them as normal chat messages.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.DiscordIntegrationViewPlugIn.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>
+            Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.DiscordIntegrationViewPlugIn"/> class.
+            </summary>
+            <param name="player">The player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.DiscordIntegrationViewPlugIn.ShowDiscordIntegrationInfoAsync(MUnique.OpenMU.GameLogic.Discord.DiscordIntegrationInfo)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.DiscordIntegrationViewPlugIn.ShowDiscordLinkCodeAsync(MUnique.OpenMU.GameLogic.Discord.DiscordLinkCodeResult,System.String,System.TimeSpan)">
+            <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.DiscordIntegrationViewPlugIn.TryShowExternalChatMessageAsync(MUnique.OpenMU.GameLogic.Discord.ExternalChatScope,System.String,System.String)">
+            <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.Duel.DuelBettingView">
+            <summary>Sends a public duel betting snapshot to the custom client.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Duel.DuelBettingView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Sends a public duel betting snapshot to the custom client.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Duel.DuelBettingView.ShowAsync(System.UInt32,System.Boolean,System.String,System.Collections.Generic.IReadOnlyList{MUnique.OpenMU.GameLogic.DuelBetting.DuelBetBoardEntry},System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.String,System.Collections.Generic.IReadOnlyDictionary{MUnique.OpenMU.GameLogic.DuelBetting.DuelBetCurrency,MUnique.OpenMU.GameLogic.DuelBetting.DuelBetLimit})">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Duel.DuelBettingView.ShowInvitationAsync(MUnique.OpenMU.GameLogic.DuelBetting.DuelBetInvitation)">
             <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Duel.DuelEndedPlugIn">
@@ -9854,6 +10496,26 @@
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Duel.ShowDuelScoreUpdatePlugIn.UpdateScoreAsync(MUnique.OpenMU.GameLogic.DuelRoom)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.EventTimerView">
+            <summary>Sends schedules only in response to custom client requests.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.EventTimerView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.EventTimerView"/> class.</summary>
+            <param name="player">The receiving player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.EventTimerView.ShowAsync(System.UInt32,System.DateTime,System.Collections.Generic.IReadOnlyList{System.ValueTuple{System.String,System.DateTime}},System.Collections.Generic.IReadOnlyList{System.ValueTuple{System.String,System.DateTime}})">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.FeatureListView">
+            <summary>Tells the custom client which of its features are active.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.FeatureListView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.FeatureListView"/> class.</summary>
+            <param name="player">The receiving player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.FeatureListView.ShowAsync(MUnique.OpenMU.GameLogic.Features.FeatureListAnswer)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Gens.AssignPlayersToGensPlugIn">
             <summary>
             The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.Gens.IAssignPlayersToGensPlugIn"/> which is forwarding everything to the game client with specific data packets.
@@ -9908,6 +10570,22 @@
             <inheritdoc />
         </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Gens.GensViewPlugIn.ShowGensInfoAsync">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.GuideBookView">
+            <summary>Sends the Guide Book to the custom client.</summary>
+        </member>
+        <member name="F:MUnique.OpenMU.GameServer.RemoteView.GuideBookView.SerializerOptions">
+            <summary>
+            A refused request has no guide; its absent fields tell the client to keep the guide it has. The text stays
+            unescaped UTF-8, as <see cref="T:MUnique.OpenMU.GameLogic.GuideBook.GuideBookContent"/> measures it against the packet's size.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.GuideBookView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.GuideBookView"/> class.</summary>
+            <param name="player">The receiving player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.GuideBookView.ShowAsync(System.UInt32,System.String,MUnique.OpenMU.GameLogic.GuideBook.GuideBookShown)">
             <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Guild.AssignPlayersToGuildPlugIn">
@@ -10403,6 +11081,19 @@
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.BuyNpcItemFailedPlugIn.BuyNpcItemFailedAsync">
             <inheritdoc/>
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.CosmeticArmorView">
+            <summary>Sends the authoritative five skin slots to their owner.</summary>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.DailyRewardView">
+            <summary>Sends the daily login rewards of the current month and the days the account claimed.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.DailyRewardView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.DailyRewardView"/> class.</summary>
+            <param name="player">The receiving player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.DailyRewardView.ShowAsync(System.UInt32,System.String)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.EnumExtensions">
             <summary>
             Extension methods to convert enum values.
@@ -10435,6 +11126,16 @@
             </summary>
             <param name="result">The enum value.</param>
             <returns>The converted value.</returns>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.ExcellentCombinationView">
+            <summary>Sends combination quotes and committed results to the mobile client.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.ExcellentCombinationView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.ExcellentCombinationView"/> class.</summary>
+            <param name="player">The remote player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.ExcellentCombinationView.ShowAsync(System.UInt32,System.String,System.Boolean,System.Boolean,System.Boolean,MUnique.OpenMU.GameLogic.PlayerActions.Items.ExcellentCombinationConfiguration,System.Int32,System.Int32,MUnique.OpenMU.DataModel.Entities.Item)">
+            <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.ItemAppearPlugIn">
             <summary>
@@ -10477,6 +11178,23 @@
         </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.ItemDurabilityChangedPlugIn.ItemDurabilityChangedAsync(MUnique.OpenMU.DataModel.Entities.Item,System.Boolean)">
             <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.ItemExpirationViewPlugIn">
+            <summary>
+            Implements Season 6 period-item count and absolute Unix expiration packets.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.ItemExpirationViewPlugIn.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>
+            Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.ItemExpirationViewPlugIn"/> class.
+            </summary>
+            <param name="player">The player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.ItemExpirationViewPlugIn.ShowItemExpirationsAsync">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.ItemExpirationViewPlugIn.ShowItemExpirationAsync(MUnique.OpenMU.DataModel.Entities.Item)">
+            <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.ItemMovedPlugIn">
             <summary>
@@ -10590,6 +11308,34 @@
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.ItemUpgradedPlugIn.ItemUpgradedAsync(MUnique.OpenMU.DataModel.Entities.Item)">
             <inheritdoc/>
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.JewelBankView">
+            <summary>Sends confirmed bank snapshots to custom clients which requested them.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.JewelBankView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.JewelBankView"/> class.</summary>
+            <param name="player">The player receiving snapshots.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.JewelBankView.ShowAsync(System.UInt32,System.String,System.Collections.Generic.IReadOnlyList{MUnique.OpenMU.GameLogic.JewelBank.JewelBankRow})">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.MuunView">
+            <summary>Custom-client Muun collection and visible companion packets.</summary>
+        </member>
+        <member name="F:MUnique.OpenMU.GameServer.RemoteView.Inventory.MuunView.NeverExpires">
+            <summary>Tells the client that a Muun has no expiration.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.MuunView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes the receiving player's view.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.MuunView.ShowAsync(System.UInt32,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.MuunView.AttackAsync(MUnique.OpenMU.GameLogic.Player,MUnique.OpenMU.GameLogic.IAttackable,System.Byte)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.MuunView.AppearanceAsync(MUnique.OpenMU.GameLogic.Player)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.NpcItemBoughtPlugIn">
             <summary>
             The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.Inventory.INpcItemBoughtPlugIn"/> which is forwarding everything to the game client with specific data packets.
@@ -10632,6 +11378,19 @@
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.PlayerShopBuyRequestResultPlugIn.ShowResultAsync(MUnique.OpenMU.GameLogic.IIdentifiable,MUnique.OpenMU.GameLogic.Views.Inventory.ItemBuyResult,MUnique.OpenMU.DataModel.Entities.Item)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.RankTitleView">
+            <summary>Sends account WCoinC, rank title ownership and visible equipped titles.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.RankTitleView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.RankTitleView"/> class.</summary>
+            <param name="player">The receiving player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.RankTitleView.ShowAsync(System.UInt32,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.RankTitleView.AppearanceAsync(MUnique.OpenMU.GameLogic.Player)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.RequestedItemConsumptionFailedExtendedPlugIn">
             <summary>
             The extended implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.Inventory.IRequestedItemConsumptionFailedPlugIn"/> which is forwarding everything to the game client with specific data packets.
@@ -10662,6 +11421,25 @@
             <inheritdoc />
             <remarks>The server sends the current health/shield to the client, with <see cref="T:MUnique.OpenMU.Network.Packets.ServerToClient.ItemConsumptionFailed"/>.</remarks>
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.SkinShopView">
+            <summary>Sends skin prices and configured item attributes to custom clients.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.SkinShopView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.SkinShopView"/> class.</summary>
+            <param name="player">The receiving player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.SkinShopView.ShowAsync(System.UInt32,System.String,System.Boolean,System.Boolean)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.SkinShopView.Serialize(MUnique.OpenMU.GameLogic.Player,System.UInt32,System.String,System.Boolean,System.Boolean)">
+            <summary>Serializes the catalog with purchase attributes, independently of the tooltip feature.</summary>
+            <param name="player">The receiving player.</param>
+            <param name="requestId">The request identifier.</param>
+            <param name="status">The result text.</param>
+            <param name="includeCatalog">Whether the catalog is requested.</param>
+            <param name="compactCatalog">Whether the client accepts compact item rows.</param>
+            <returns>The response JSON.</returns>
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.UpdateInventoryListPlugIn">
             <summary>
             The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.Inventory.IUpdateInventoryListPlugIn"/> which is forwarding everything to the game client with specific data packets.
@@ -10676,6 +11454,10 @@
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.UpdateInventoryListPlugIn.UpdateInventoryListAsync">
             <inheritdoc/>
         </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.UpdateInventoryListPlugIn.GetInventoryItems(MUnique.OpenMU.GameLogic.Player)">
+            <summary>Includes full companion data outside the native bag while retaining normal store items.</summary>
+            <param name="player">The inventory owner.</param>
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Inventory.UpdateMoneyPlugIn">
             <summary>
             The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.Inventory.IUpdateMoneyPlugIn"/> which is forwarding everything to the game client with specific data packets.
@@ -10689,6 +11471,16 @@
         </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Inventory.UpdateMoneyPlugIn.UpdateMoneyAsync">
             <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.ItemBonusView">
+            <summary>Sends the picked items' attribute lines to the custom client.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.ItemBonusView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.ItemBonusView"/> class.</summary>
+            <param name="player">The receiving player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.ItemBonusView.ShowAsync(MUnique.OpenMU.GameLogic.ItemBonuses.ItemBonusAnswer)">
+            <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.ItemExtensions">
             <summary>
@@ -10872,6 +11664,12 @@
             Maximum socket options.
             </summary>
         </member>
+        <member name="F:MUnique.OpenMU.GameServer.RemoteView.ItemSerializerHelper.MaximumSphereLevelIndex">
+            <summary>
+            The maximum sphere level index which the client supports, which is one less than the highest socket option level.
+            Above that, the encoded socket byte would point to an undefined option or overflow.
+            </summary>
+        </member>
         <member name="F:MUnique.OpenMU.GameServer.RemoteView.ItemSerializerHelper.BlackFenrirFlag">
             <summary>
             The Black Fenrir flag.
@@ -11037,6 +11835,21 @@
             </remarks>
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.Login.ShowLoginResultExtendedPlugIn">
+            <summary>
+            Sends the reason for a channel access denial to supported clients.
+            </summary>
+            <param name="player">The player logging in.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Login.ShowLoginResultExtendedPlugIn.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>
+            Sends the reason for a channel access denial to supported clients.
+            </summary>
+            <param name="player">The player logging in.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Login.ShowLoginResultExtendedPlugIn.ShowLoginResultAsync(MUnique.OpenMU.GameLogic.Views.Login.LoginResult)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Login.ShowLoginResultPlugIn">
             <summary>
             The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.Login.IShowLoginResultPlugIn"/> which is forwarding everything to the game client with specific data packets.
@@ -11048,8 +11861,20 @@
             </summary>
             <param name="player">The player.</param>
         </member>
+        <member name="P:MUnique.OpenMU.GameServer.RemoteView.Login.ShowLoginResultPlugIn.Player">
+            <summary>
+            Gets the player logging in.
+            </summary>
+        </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Login.ShowLoginResultPlugIn.ShowLoginResultAsync(MUnique.OpenMU.GameLogic.Views.Login.LoginResult)">
             <inheritdoc/>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Login.ShowLoginResultPlugIn.ConvertResult(MUnique.OpenMU.GameLogic.Views.Login.LoginResult)">
+            <summary>
+            Gets the login result understood by clients which use the standard response.
+            </summary>
+            <param name="loginResult">The game server's result.</param>
+            <returns>The corresponding standard login result.</returns>
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Login.ShowLoginWindowPlugIn">
             <summary>
@@ -11064,6 +11889,22 @@
         </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Login.ShowLoginWindowPlugIn.ShowLoginWindowAsync">
             <inheritdoc/>
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.MarketView">
+            <summary>Sends the Marketplace to the custom client.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.MarketView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.MarketView"/> class.</summary>
+            <param name="player">The receiving player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.MarketView.SerializeItem(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer,MUnique.OpenMU.DataModel.Entities.Item)">
+            <summary>Serializes an item as the client's inventory list carries it.</summary>
+            <param name="player">The player whose client gets the bytes.</param>
+            <param name="item">The item.</param>
+            <returns>The bytes, hex.</returns>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.MarketView.ShowAsync(MUnique.OpenMU.GameLogic.Market.MarketAnswer)">
+            <inheritdoc />
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.MasterSkillExtensions">
             <summary>
@@ -11255,6 +12096,15 @@
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Messenger.ShowLetterPlugIn.ShowLetterAsync(MUnique.OpenMU.DataModel.Entities.LetterBody)">
             <inheritdoc/>
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.Messenger.StoreMailAttachmentPlugIn">
+            <summary>Marks server-owned mail attachments for the TwinMU claim button.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Messenger.StoreMailAttachmentPlugIn.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Marks server-owned mail attachments for the TwinMU claim button.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.Messenger.StoreMailAttachmentPlugIn.ShowAttachmentAsync(System.UInt16,System.Boolean)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.MiniGames.BloodCastleScoreTableViewPlugin">
             <summary>
             The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.MiniGames.IBloodCastleScoreTableViewPlugin"/> which is forwarding everything to the game client with specific data packets.
@@ -11310,6 +12160,14 @@
         </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.MiniGames.ChaosCastleStateViewPlugIn.UpdateStateAsync(MUnique.OpenMU.GameLogic.MiniGames.ChaosCastleStatus,System.TimeSpan,System.Int32,System.Int32)">
             <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.MiniGames.DevilSquareProgressView">
+            <summary>Streams live event progress while a participant remains in Devil Square.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.MiniGames.DevilSquareProgressView.StreamAsync(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer,MUnique.OpenMU.GameLogic.MiniGames.DevilSquareContext)">
+            <summary>Sends participant snapshots until the event ends or the player leaves.</summary>
+            <param name="player">The participant connection.</param>
+            <param name="game">The running game.</param>
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.MiniGames.DoppelgangerEventViewPlugIn">
             <summary>
@@ -11870,6 +12728,26 @@
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.NPC.ShowMessageOfObjectPlugIn.ShowMessageOfObjectAsync(System.String,MUnique.OpenMU.GameLogic.IIdentifiable)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.OfflineLevelingView">
+            <summary>Sends the offline leveling window's offer to the custom client.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.OfflineLevelingView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.OfflineLevelingView"/> class.</summary>
+            <param name="player">The receiving player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.OfflineLevelingView.ShowAsync(MUnique.OpenMU.GameLogic.Offline.OfflineLevelingAnswer)">
+            <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.PartySearchView">
+            <summary>Sends the Party Search to the custom client.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.PartySearchView.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.PartySearchView"/> class.</summary>
+            <param name="player">The receiving player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.PartySearchView.ShowAsync(System.UInt32,MUnique.OpenMU.GameLogic.PartySearch.PartySearchResult)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Party.PartyHealthViewPlugIn">
             <summary>
             The default implementation of the party view which is forwarding everything to the game client which specific data packets.
@@ -11985,6 +12863,9 @@
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.Pet.PetInfoViewPlugIn.ShowPetInfoAsync(MUnique.OpenMU.DataModel.Entities.Item,System.Byte,MUnique.OpenMU.GameLogic.PlayerActions.Items.PetStorageLocation)">
             <inheritdoc />
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.PlayerShop.CombinedStorePrices">
+            <summary>Sends the full price after the legacy inventory or shop snapshot.</summary>
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.PlayerShop.PlayerShopClosedPlugIn">
             <summary>
             The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.PlayerShop.IPlayerShopClosedPlugIn"/> which is forwarding everything to the game client with specific data packets.
@@ -12060,6 +12941,12 @@
         </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.PlayerShop.ShowShopsOfPlayersPlugIn.ShowShopsOfPlayersAsync(System.Collections.Generic.ICollection{MUnique.OpenMU.GameLogic.Player})">
             <inheritdoc />
+        </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.PlayerShop.StorePriceTypes">
+            <summary>Advertises supported prices to extended clients.</summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.PlayerShop.StorePriceTypes.SendAsync(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>Sends allowed currency types.</summary>
         </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.Quest.CharacterClassExtensions">
             <summary>
@@ -12674,9 +13561,64 @@
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.AppearanceChangedPlugIn.AppearanceChangedAsync(MUnique.OpenMU.GameLogic.Player,MUnique.OpenMU.DataModel.Entities.Item,System.Boolean)">
             <inheritdoc/>
         </member>
+        <member name="T:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn">
+            <summary>
+            The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Crywolf.ICrywolfEventViewPlugIn"/> which
+            sends the crywolf event packets (0xBD) to the client.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.FirstAltarKey">
+            <summary>
+            The key of the first altar, which the client expects. It uses the key minus this value as index into its altar states.
+            </summary>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
+            <summary>
+            Initializes a new instance of the <see cref="T:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn"/> class.
+            </summary>
+            <param name="player">The player.</param>
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.ShowStateAsync(MUnique.OpenMU.GameLogic.Crywolf.CrywolfOccupationState,MUnique.OpenMU.GameLogic.Crywolf.CrywolfState)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.ShowStatueAndAltarsAsync(System.Int32,System.Collections.Generic.IReadOnlyList{System.Byte})">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.ShowContractResultAsync(System.Boolean,System.Int32,System.Byte)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.ShowRemainingTimeAsync(System.TimeSpan)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.ShowBossMonsterInfoAsync(System.Int32,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.ShowPersonalRankAsync(System.Int32,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.ShowHeroListAsync(System.Collections.Generic.IReadOnlyList{MUnique.OpenMU.GameLogic.Crywolf.CrywolfHero})">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.ShowChaosRateBenefitAsync(System.Byte)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.ShowBallistaAttackAsync(MUnique.OpenMU.GameLogic.NPC.NonPlayerCharacter,MUnique.OpenMU.Pathfinding.Point)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.ShowMonsterSkillAsync(MUnique.OpenMU.GameLogic.IAttacker,MUnique.OpenMU.GameLogic.IIdentifiable,System.Int16)">
+            <inheritdoc />
+        </member>
+        <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.CrywolfEventViewPlugIn.ShowEffectAsync(MUnique.OpenMU.GameLogic.NPC.NonPlayerCharacter,MUnique.OpenMU.GameLogic.Crywolf.CrywolfEffect,System.Boolean)">
+            <inheritdoc />
+        </member>
         <member name="T:MUnique.OpenMU.GameServer.RemoteView.World.DeActivateMagicEffectPlugIn">
             <summary>
             The default implementation of the <see cref="T:MUnique.OpenMU.GameLogic.Views.World.IActivateMagicEffectPlugIn"/> which is forwarding everything to the game client with specific data packets.
+            </summary>
+        </member>
+        <member name="F:MUnique.OpenMU.GameServer.RemoteView.World.DeActivateMagicEffectPlugIn.GenericEffectType">
+            <summary>
+            Attribute hint zero leaves the bonus type unspecified; the client selects the buff by its magic-effect number.
             </summary>
         </member>
         <member name="M:MUnique.OpenMU.GameServer.RemoteView.World.DeActivateMagicEffectPlugIn.#ctor(MUnique.OpenMU.GameServer.RemoteView.RemotePlayer)">
